@@ -10,14 +10,17 @@ Deep learning is machine learning with neural networks that have many layers. Th
 
 ## The architectures
 
+The linked rows open full interactive courses: [Neural Networks](/labs/neural-networks.html) and [Sequence Models](/labs/sequence-models.html).
+
+
 | Architecture | What it is good at |
 |---|---|
-| Feedforward network (multilayer perceptron) | Tables of numbers; the building block inside larger networks |
+| [Feedforward network (multilayer perceptron)](/labs/neural-networks.html) | Tables of numbers; the building block inside larger networks |
 | CNN (LeNet, AlexNet, VGG, ResNet, EfficientNet) | Images: it slides learned filters across a picture to find edges, textures and shapes |
-| RNN, LSTM, GRU | Sequences such as text, speech and time series, read one step at a time |
-| Transformer (encoder, decoder, encoder-decoder) | Text, code and now most other data; it uses attention to relate every part of the input to every other part |
+| [RNN, LSTM, GRU](/labs/sequence-models.html) | Sequences such as text, speech and time series, read one step at a time |
+| [Transformer (encoder, decoder, encoder-decoder)](/labs/sequence-models.html) | Text, code and now most other data; it uses attention to relate every part of the input to every other part |
 | Vision transformer | Images, using the transformer design in place of convolutions |
-| Autoencoder | Compressing data and spotting anomalies |
+| [Autoencoder](/labs/neural-networks.html) | Compressing data and spotting anomalies |
 | VAE (variational autoencoder) | Generating new data from a learned, compressed space |
 | GAN (generative adversarial network) | Generating images by training two networks against each other |
 | Diffusion model | Generating images, audio and video by learning to remove noise step by step |

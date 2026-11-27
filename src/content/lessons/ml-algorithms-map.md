@@ -8,6 +8,8 @@ date: 2026-11-27
 
 There is no fixed count of machine learning algorithms. New ones are published all the time, and many are small variations of older ones. This page gives you two things: the short list worth learning properly, and a longer reference list so that an unfamiliar name is easy to place.
 
+> **Full interactive courses.** Every algorithm with a link below opens a complete course with animations, worked examples and quizzes. All of them are listed on the [Labs](/labs/) page.
+
 ## The 30 that cover most real work
 
 ### Regression and classification on tables of data
@@ -15,28 +17,28 @@ There is no fixed count of machine learning algorithms. New ones are published a
 Most business machine learning is done on tables: rows of customers, orders or sensor readings.
 
 1. [Linear regression](/labs/linear-regression.html) (full interactive course)
-2. Logistic regression
-3. Ridge and Lasso (linear models with regularisation)
-4. Decision tree
-5. Random forest
-6. Gradient boosting: XGBoost, LightGBM, CatBoost
-7. k-nearest neighbours
-8. Naive Bayes
-9. Support vector machine
+2. [Logistic regression](/labs/logistic-regression.html)
+3. Ridge and Lasso (linear models with regularisation): covered in the [Linear regression](/labs/linear-regression.html) and [Logistic regression](/labs/logistic-regression.html) courses
+4. [Decision tree](/labs/tree-ensembles.html)
+5. [Random forest](/labs/tree-ensembles.html)
+6. [Gradient boosting](/labs/tree-ensembles.html): XGBoost, LightGBM, CatBoost
+7. [k-nearest neighbours](/labs/knn-naive-bayes.html)
+8. [Naive Bayes](/labs/knn-naive-bayes.html)
+9. [Support vector machine](/labs/support-vector-machines.html)
 
 ### Clustering and other unsupervised methods
 
-10. k-means
-11. Hierarchical clustering
-12. DBSCAN
-13. Gaussian mixture models (fitted with expectation maximisation)
-14. PCA
-15. t-SNE and UMAP (for visualisation)
+10. [k-means](/labs/unsupervised-learning.html)
+11. [Hierarchical clustering](/labs/unsupervised-learning.html)
+12. [DBSCAN](/labs/unsupervised-learning.html)
+13. [Gaussian mixture models](/labs/unsupervised-learning.html) (fitted with expectation maximisation)
+14. [PCA](/labs/unsupervised-learning.html)
+15. [t-SNE and UMAP](/labs/unsupervised-learning.html) (for visualisation)
 
 ### Anomaly detection
 
 16. Isolation forest
-17. One-class SVM and local outlier factor
+17. [One-class SVM](/labs/support-vector-machines.html) and [local outlier factor](/labs/knn-naive-bayes.html)
 
 ### Association and recommendation
 
@@ -45,17 +47,17 @@ Most business machine learning is done on tables: rows of customers, orders or s
 
 ### Time series
 
-20. ARIMA and SARIMA
-21. Exponential smoothing (Holt-Winters)
+20. [ARIMA and SARIMA](/labs/time-series.html)
+21. [Exponential smoothing (Holt-Winters)](/labs/time-series.html)
 22. Prophet
 
 ### Deep learning
 
-23. Multilayer perceptron (a feedforward neural network)
+23. [Multilayer perceptron](/labs/neural-networks.html) (a feedforward neural network)
 24. CNN, for images
-25. LSTM and GRU, for sequences
-26. Transformer, for text and now most other data
-27. Autoencoder
+25. [LSTM and GRU](/labs/sequence-models.html), for sequences
+26. [Transformer](/labs/sequence-models.html), for text and now most other data
+27. [Autoencoder](/labs/neural-networks.html)
 28. Diffusion models, for generating images and audio
 
 ### Reinforcement learning

@@ -6,6 +6,8 @@ stage: 3
 date: 2026-11-27
 ---
 
+> **Interactive maths course.** The [Mathematics Atlas](/labs/mathematics.html) teaches all of this in 79 chapters, from a gentle start (S1–S12) to expert level, with animations and quizzes.
+
 ## How to use this roadmap
 
 Study the pillars in the order below and, inside each pillar, go L1 → L4. Practitioner level needs L0–L2; expert level adds L3 everywhere and L4 in one specialisation.
