@@ -7110,6 +7110,7 @@ function show(id, anchor) {
   let sec = document.getElementById(id);
   if (!sec || !sec.classList.contains('chapter')) sec = CHAPTERS[0];
   if (current !== sec) {
+    if (!current) CHAPTERS.forEach(c => { if (c !== sec) c.hidden = true; });
     if (current) { teardownWidgets(current); current.hidden = true; }
     sec.hidden = false; current = sec;
     renderMath(sec); setupCode(sec); setupQuizzes(sec); initWidgets(sec);
