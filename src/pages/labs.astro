@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Add a lab: put its HTML file in public/labs/ and add an entry here.
+// Example: { title: 'How a neuron learns', summary: 'Drag the weights and watch the output change.', href: '/labs/neuron.html' }
+const labs = [];
+---
+<Base title="Labs" description="Animated, interactive pages that show how AI ideas work.">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Labs</p>
+      <h1>See the ideas move</h1>
+      <p class="lead">Each lab is an interactive page: change a value and watch what the model does.</p>
+    </div>
+    <section class="section" style="padding-top: 40px">
+      <div class="cards">
+        {labs.map((lab) => (
+          <a class="card" href={lab.href}>
+            <span class="eyebrow">Lab</span>
+            <h3>{lab.title}</h3>
+            <p>{lab.summary}</p>
+          </a>
+        ))}
+        {labs.length === 0 && (
+          <div class="note empty">
+            <span class="meta">Coming next</span>
+            <h3>The first lab is being built.</h3>
+          </div>
+        )}
+      </div>
+    </section>
+  </div>
+</Base>

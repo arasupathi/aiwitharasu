@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { stages } from '../data/roadmap.js';
+
+const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [latest, ...rest] = lessons;
+const published = new Set(lessons.map((l) => l.data.stage));
+const firstOpen = stages.find((s) => !published.has(s.number))?.number;
+const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const pad = (n) => String(n).padStart(2, '0');
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Free. No sign-up. Updated as I learn.</p>
+        <h1>Learn AI from zero, one clear step at a time.</h1>
+        <p class="lead">I am learning AI from scratch and publishing everything I understand here: lessons in plain language, roadmaps that show what to study next, and animated labs that let you see how each idea works.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/learn/">Start with the basics</a>
+          <a class="btn btn-secondary" href="/roadmap/">See the roadmap</a>
+        </div>
+      </div>
+
+      <div class="path">
+        <div class="path-head">
+          <h2>The learning path</h2>
+          <span class="mono muted" style="font-size: 12px">{stages.length} stages</span>
+        </div>
+        <ol>
+          {stages.map((s) => (
+            <li class={published.has(s.number) ? 'done' : undefined}>
+              <span class="num">{pad(s.number)}</span>
+              <span class="name">{s.title}</span>
+              {published.has(s.number)
+                ? <span class="pill pill-done">Published</span>
+                : <span class="pill">{s.number === firstOpen ? 'Next' : 'Planned'}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-intro">
+      <h2>Four ways to learn here</h2>
+      <p>Read a lesson, follow a roadmap, play with a lab, or look up a term. Every part links to the others.</p>
+    </div>
+    <div class="cards">
+      <a class="card" href="/learn/">
+        <span class="eyebrow">Learn</span>
+        <h3>Courses</h3>
+        <p>Short lessons in order, from what AI is to how large language models work.</p>
+      </a>
+      <a class="card" href="/roadmap/">
+        <span class="eyebrow">Roadmap</span>
+        <h3>Roadmaps</h3>
+        <p>A map of what to study and in what order, so you never wonder what comes next.</p>
+      </a>
+      <a class="card" href="/labs/">
+        <span class="eyebrow">Labs</span>
+        <h3>Animated labs</h3>
+        <p>Interactive pages where you change a value and watch a model react.</p>
+      </a>
+      <a class="card" href="/glossary/">
+        <span class="eyebrow">Glossary</span>
+        <h3>AI terms</h3>
+        <p>Every term explained in one or two plain sentences, with a link to its lesson.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Latest notes</h2>
+      <a class="more" href="/learn/">All lessons</a>
+    </div>
+    <div class="notes">
+      {latest && (
+        <a class="feature" href={`/learn/${latest.id}/`}>
+          <span class="meta">{fmt(latest.data.date)} · Lesson {pad(latest.data.number)}</span>
+          <h3>{latest.data.title}</h3>
+          <p>{latest.data.description}</p>
+          <span class="go">Read the lesson</span>
+        </a>
+      )}
+      <div class="note-list">
+        {rest.slice(0, 2).map((l) => (
+          <a class="note" href={`/learn/${l.id}/`}>
+            <span class="meta">{fmt(l.data.date)} · Lesson {pad(l.data.number)}</span>
+            <h3>{l.data.title}</h3>
+          </a>
+        ))}
+        {rest.length < 2 && (
+          <div class="note empty">
+            <span class="meta">Coming next</span>
+            <h3>New lessons appear here as they are published.</h3>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap about">
+    <div class="about-copy">
+      <h2>Why this site exists</h2>
+      <p class="lead">I did not start as a programmer. I am learning AI step by step, and writing each idea down the way I wish it had been explained to me. If I can follow it, you can too.</p>
+    </div>
+    <div class="principles">
+      <div class="principle">
+        <span class="letter">A</span>
+        <div><h3>Always free</h3><p>No paywall, no account, no email wall.</p></div>
+      </div>
+      <div class="principle">
+        <span class="letter">B</span>
+        <div><h3>Plain language first</h3><p>The idea comes before the maths and the code.</p></div>
+      </div>
+      <div class="principle">
+        <span class="letter">C</span>
+        <div><h3>See it move</h3><p>Hard ideas get an animation or a lab, not only text.</p></div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { stages } from '../data/roadmap.js';
+
+const lessons = await getCollection('lessons', ({ data }) => !data.draft);
+const count = (n) => lessons.filter((l) => l.data.stage === n).length;
+const pad = (n) => String(n).padStart(2, '0');
+---
+<Base title="Roadmap" description="The order to learn AI in, from the basics to LLMs and agents.">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Roadmap</p>
+      <h1>From zero to building with AI</h1>
+      <p class="lead">Six stages, in the order I am learning them. A stage is marked published once its first lesson is live.</p>
+    </div>
+    <section class="section" style="padding-top: 40px">
+      <ol class="stage-list">
+        {stages.map((s) => (
+          <li class="stage">
+            <div class="stage-top">
+              <span class="eyebrow">Stage {pad(s.number)}</span>
+              <h2>{s.title}</h2>
+              <span class={count(s.number) ? 'pill pill-done' : 'pill'}>{count(s.number) ? 'Published' : 'Planned'}</span>
+            </div>
+            <p>{s.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
