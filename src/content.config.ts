@@ -8,6 +8,7 @@ const lessons = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    // stage = which roadmap stage (1 to 6); number = position inside that stage.
     number: z.number(),
     stage: z.number(),
     date: z.coerce.date(),
