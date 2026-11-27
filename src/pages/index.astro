@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import { stages } from '../data/roadmap.js';
 
 const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.data.stage - a.data.stage || a.data.number - b.data.number);
 const [latest, ...rest] = lessons;
 const published = new Set(lessons.map((l) => l.data.stage));
 const firstOpen = stages.find((s) => !published.has(s.number))?.number;
@@ -81,7 +81,7 @@ const pad = (n) => String(n).padStart(2, '0');
     <div class="notes">
       {latest && (
         <a class="feature" href={`/learn/${latest.id}/`}>
-          <span class="meta">{fmt(latest.data.date)} · Lesson {pad(latest.data.number)}</span>
+          <span class="meta">{fmt(latest.data.date)} · Lesson {latest.data.stage}.{latest.data.number}</span>
           <h3>{latest.data.title}</h3>
           <p>{latest.data.description}</p>
           <span class="go">Read the lesson</span>
@@ -90,7 +90,7 @@ const pad = (n) => String(n).padStart(2, '0');
       <div class="note-list">
         {rest.slice(0, 2).map((l) => (
           <a class="note" href={`/learn/${l.id}/`}>
-            <span class="meta">{fmt(l.data.date)} · Lesson {pad(l.data.number)}</span>
+            <span class="meta">{fmt(l.data.date)} · Lesson {l.data.stage}.{l.data.number}</span>
             <h3>{l.data.title}</h3>
           </a>
         ))}
