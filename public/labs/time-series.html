@@ -7159,7 +7159,7 @@ function show(id, anchor) {
     $$('.toc a').forEach(a => a.removeAttribute('aria-current'));
     const link = $(`.toc a[href="#${sec.id}"]`); if (link) { link.setAttribute('aria-current', 'page'); try { link.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ } }
     const where = $('.topbar .where'); if (where) where.textContent = sec.dataset.short || '';
-    document.title = (sec.dataset.short ? sec.dataset.short + ' · ' : '') + 'Unsupervised Learning Atlas';
+    document.title = (sec.dataset.short ? sec.dataset.short + ' · ' : '') + 'Time Series Atlas';
     store('last', sec.id);
     if (!anchor) window.scrollTo(0, 0);
   }
