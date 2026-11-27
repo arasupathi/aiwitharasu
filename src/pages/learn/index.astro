@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { stages } from '../../data/roadmap.js';
 
 const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.number - b.data.number);
+  .sort((a, b) => a.data.stage - b.data.stage || a.data.number - b.data.number);
 const pad = (n) => String(n).padStart(2, '0');
 ---
 <Base title="Learn" description="Every AI lesson on the site, in order, grouped by stage.">
@@ -31,7 +31,7 @@ const pad = (n) => String(n).padStart(2, '0');
               {items.length > 0 && (
                 <ul>
                   {items.map((l) => (
-                    <li><a href={`/learn/${l.id}/`}><span class="num">{pad(l.data.number)}</span>{l.data.title}</a></li>
+                    <li><a href={`/learn/${l.id}/`}><span class="num">{l.data.stage}.{l.data.number}</span>{l.data.title}</a></li>
                   ))}
                 </ul>
               )}
