@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { stages } from '../../data/roadmap.js';
+
+const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.number - b.data.number);
+const pad = (n) => String(n).padStart(2, '0');
+---
+<Base title="Learn" description="Every AI lesson on the site, in order, grouped by stage.">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Learn</p>
+      <h1>All lessons, in order</h1>
+      <p class="lead">Start at the top and work down. Each stage builds on the one before it.</p>
+    </div>
+    <section class="section" style="padding-top: 40px">
+      <ol class="stage-list">
+        {stages.map((s) => {
+          const items = lessons.filter((l) => l.data.stage === s.number);
+          return (
+            <li class="stage">
+              <div class="stage-top">
+                <span class="eyebrow">Stage {pad(s.number)}</span>
+                <h2>{s.title}</h2>
+                <span class={items.length ? 'pill pill-done' : 'pill'}>
+                  {items.length ? `${items.length} lesson${items.length > 1 ? 's' : ''}` : 'Planned'}
+                </span>
+              </div>
+              <p>{s.summary}</p>
+              {items.length > 0 && (
+                <ul>
+                  {items.map((l) => (
+                    <li><a href={`/learn/${l.id}/`}><span class="num">{pad(l.data.number)}</span>{l.data.title}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  </div>
+</Base>

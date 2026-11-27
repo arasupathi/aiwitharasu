@@ -1,0 +1,37 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { stages } from '../../data/roadmap.js';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
+    .sort((a, b) => a.data.number - b.data.number);
+  return lessons.map((lesson, i) => ({
+    params: { slug: lesson.id },
+    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] },
+  }));
+}
+
+const { lesson, prev, next } = Astro.props;
+const { Content } = await render(lesson);
+const stage = stages.find((s) => s.number === lesson.data.stage);
+const pad = (n) => String(n).padStart(2, '0');
+const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={lesson.data.title} description={lesson.data.description}>
+  <article class="lesson">
+    <header class="lesson-head">
+      <p class="eyebrow">Lesson {pad(lesson.data.number)}{stage && ` · Stage ${pad(stage.number)}: ${stage.title}`}</p>
+      <h1>{lesson.data.title}</h1>
+      <p class="lead">{lesson.data.description}</p>
+      <p class="meta">Published {date}</p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <nav class="lesson-nav" aria-label="Lessons">
+      {prev ? <a href={`/learn/${prev.id}/`}>Previous: {prev.data.title}</a> : <a href="/learn/">All lessons</a>}
+      {next ? <a href={`/learn/${next.id}/`}>Next: {next.data.title}</a> : <a href="/roadmap/">See the roadmap</a>}
+    </nav>
+  </article>
+</Base>
