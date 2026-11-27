@@ -14,7 +14,7 @@ There is no fixed count of machine learning algorithms. New ones are published a
 
 Most business machine learning is done on tables: rows of customers, orders or sensor readings.
 
-1. Linear regression
+1. [Linear regression](/labs/linear-regression.html) (full interactive course)
 2. Logistic regression
 3. Ridge and Lasso (linear models with regularisation)
 4. Decision tree
