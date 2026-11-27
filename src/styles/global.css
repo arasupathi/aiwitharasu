@@ -144,7 +144,7 @@ a.card:hover { border-color: var(--ink); color: inherit; }
 .stage p { color: var(--text); font-size: 16px; max-width: 44em; }
 .stage ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .stage ul a { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-weight: 500; }
-.stage ul .num { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.stage ul .num { font-family: var(--mono); font-size: 13px; color: var(--accent); min-width: 34px; }
 
 /* Lesson article */
 .lesson { max-width: 720px; margin: 0 auto; padding: 64px 24px 0; }
@@ -171,3 +171,9 @@ a.card:hover { border-color: var(--ink); color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .btn { transition: border-color 0.15s, opacity 0.15s; }
 }
+
+/* Maths formulas and task lists inside lessons */
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.prose .katex { color: var(--ink); }
+.prose li.task-list-item { list-style: none; margin-left: -24px; }
+.prose li.task-list-item input { margin-right: 8px; }
