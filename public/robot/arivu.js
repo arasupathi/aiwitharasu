@@ -1,4 +1,4 @@
-/* Arivu, the helper robot of aiwitharasu.com.
+/* Chitti, Arasu's agent on aiwitharasu.com (file name kept as arivu.js).
    Runs entirely in the visitor's browser: no AI service, no tracking, nothing sent anywhere.
    It chats casually, quizzes, shares facts and searches this site's lessons and courses
    (from /robot-index.json, built at deploy time).
@@ -12,7 +12,8 @@
   if (window.__arivu) return;
   window.__arivu = true;
 
-  var NAME = 'Arivu';                 // rename the robot here
+  var NAME = 'Chitti';                // rename the robot here
+  var ROLE = 'Arasu\'s agent';        // how the robot introduces itself
   var FIRST_HELLO_MS = 45000;
   var IDLE_MS = 120000;
   var MAX_POPS = 4;
@@ -159,7 +160,7 @@
   head.innerHTML = FACE_SVG;
   var who = el('div');
   who.appendChild(el('div', 'av-name', NAME));
-  who.appendChild(el('div', 'av-role', 'Helper robot · answers from this site'));
+  who.appendChild(el('div', 'av-role', ROLE + ' · answers from this site'));
   head.appendChild(who);
   var closeBtn = el('button', 'av-x', '×');
   closeBtn.type = 'button';
@@ -187,7 +188,7 @@
 
   var bot = el('button', 'arivu-bot');
   bot.type = 'button';
-  bot.setAttribute('aria-label', 'Chat with ' + NAME + ', the helper robot');
+  bot.setAttribute('aria-label', 'Chat with ' + NAME + ', ' + ROLE);
   bot.innerHTML = ROBOT_SVG;
 
   root.appendChild(panel); root.appendChild(bubble); root.appendChild(bot);
@@ -325,7 +326,7 @@
   }
   function greet() {
     var n = userName();
-    var lead = timeGreeting() + (n ? ', ' + n : '') + '! I\'m ' + NAME + ', the helper robot here.';
+    var lead = timeGreeting() + (n ? ', ' + n : '') + '! I\'m ' + NAME + ', ' + ROLE + ' on this site.';
     reply(lead + ' Ask me about any AI idea, like "what is overfitting" or "explain attention", and I\'ll point you to the right lesson. Or pick one of these:', mainChips());
     if (!n && Math.random() < 0.5) reply('By the way, what should I call you? Just type "call me" and your name.');
   }
@@ -535,7 +536,7 @@
       return reply(['This site is built by ', { b: 'Arasu' }, ', who is learning AI from scratch and publishing everything he learns here, free for everyone. More on the ', { a: 'About page', href: '/about/' }, '.'], mainChips());
     }
     if (/who are you|what are you|your name|are you (a )?(robot|bot|ai|human|real|chatgpt|gpt|claude)|what can you do|^help$|how do you work/.test(t)) {
-      return reply('I\'m ' + NAME + ', a small helper robot that lives in your browser. I\'m not a large language model: I can\'t chat about everything, but I can find any topic in this site\'s lessons and courses, quiz you, share facts and keep you company while you read.', mainChips());
+      return reply('I\'m ' + NAME + ', ' + ROLE + ': a small robot that lives in your browser and helps you find your way around Arasu\'s lessons. I\'m not a large language model: I can\'t chat about everything, but I can find any topic in this site\'s lessons and courses, quiz you, share facts and keep you company while you read.', mainChips());
     }
     if (/^(thanks|thank you|thx|ty|tnx|super|nice|great|awesome|cool|ok|okay|good|wow|perfect|got it)\b/.test(t) && words <= 4) {
       return reply(pick(['Happy to help!', 'Anytime!', 'You\'re welcome!']) + ' ' + pick(['Keep going, you\'re doing great.', 'I\'ll be in the corner if you need me.', 'One step at a time.']), mainChips());
@@ -588,13 +589,13 @@
         [{ label: 'Take me there', run: function () { location.href = previous.u; } }, { label: 'Ask a question', run: askPrompt }]);
     }
     if (course && c && c.id !== 'ch00') {
-      return pop(pick(['Hi' + (n ? ' ' + n : '') + '! I\'m ' + NAME + '. How is "' + c.title + '" going so far?', 'Hey, I\'m ' + NAME + '! Reading "' + c.title + '"? Want a quick question to check it\'s sinking in?']),
+      return pop(pick(['Hi' + (n ? ' ' + n : '') + '! I\'m ' + NAME + ', ' + ROLE + '. How is "' + c.title + '" going so far?', 'Hey, I\'m ' + NAME + ', ' + ROLE + '! Reading "' + c.title + '"? Want a quick question to check it\'s sinking in?']),
         [{ label: 'Quiz me', run: startQuiz }, { label: 'It\'s confusing', run: stuck }, { label: 'Fun fact', run: tellFact }]);
     }
     return pop(pick([
-      timeGreeting() + (n ? ', ' + n : '') + '! I\'m ' + NAME + ', the helper robot. Can I help you find something?',
-      'Hi, I\'m ' + NAME + '! New here? I can show you where to start, or quiz you on what you know.',
-      'Hello! I\'m ' + NAME + '. Fancy a 30-second AI quiz while you browse?',
+      timeGreeting() + (n ? ', ' + n : '') + '! I\'m ' + NAME + ', ' + ROLE + '. Can I help you find something?',
+      'Hi, I\'m ' + NAME + ', ' + ROLE + '! New here? I can show you where to start, or quiz you on what you know.',
+      'Hello! I\'m ' + NAME + ', ' + ROLE + '. Fancy a 30-second AI quiz while you browse?',
     ]), [{ label: 'Where should I start?', run: whereToStart }, { label: 'Quiz me', run: startQuiz }, { label: 'Just browsing', run: function () { reply('No problem! I\'ll be in the corner. Click me anytime.', mainChips()); } }]);
   }
   function chapterDone(info) {
