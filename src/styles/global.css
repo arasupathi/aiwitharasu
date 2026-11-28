@@ -256,3 +256,28 @@ a.card:hover { border-color: var(--ink); color: inherit; }
 .py-out.is-info .py-out-label { color: var(--muted); }
 .py-edit { display: block; width: 100%; margin: 1.2em 0 1em; padding: 16px 18px; border: 2px solid #1F8A5B; border-radius: 8px; background: #24292e; color: #e1e4e8; font: 14px/1.6 var(--mono); tab-size: 4; resize: vertical; }
 .site-nav { align-items: center; }
+
+/* ---- Animated lesson figures (drawn by /site/anim.js) ---- */
+:root { --a-blu: #2F6FDB; --a-grn: #1E8E5A; --a-pur: #7A4CC8; }
+@media (prefers-color-scheme: dark) { :root { --a-blu: #6FA1FF; --a-grn: #4CC38A; --a-pur: #B597F0; } }
+.prose figure.anim { margin: 28px 0; padding: 16px 16px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; position: relative; }
+.prose figure.anim figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.5; padding-right: 88px; }
+.anim-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.anim-replay { position: absolute; right: 12px; bottom: 10px; font: 500 12px var(--body); color: var(--muted); background: var(--ground); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.anim-replay:hover { color: var(--accent); border-color: var(--accent); }
+.anim-svg .f-surf { fill: var(--surface); } .anim-svg .f-gnd { fill: var(--ground); } .anim-svg .f-grid { fill: var(--grid); }
+.anim-svg .f-ink { fill: var(--ink); } .anim-svg .f-mut { fill: var(--muted); } .anim-svg .f-none { fill: none; }
+.anim-svg .f-acc { fill: var(--accent); } .anim-svg .f-blu { fill: var(--a-blu); } .anim-svg .f-grn { fill: var(--a-grn); } .anim-svg .f-pur { fill: var(--a-pur); }
+.anim-svg .f-acc-l { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.anim-svg .f-blu-l { fill: color-mix(in srgb, var(--a-blu) 14%, var(--surface)); }
+.anim-svg .f-grn-l { fill: color-mix(in srgb, var(--a-grn) 14%, var(--surface)); }
+.anim-svg .f-pur-l { fill: color-mix(in srgb, var(--a-pur) 14%, var(--surface)); }
+.anim-svg .f-mut-l { fill: color-mix(in srgb, var(--muted) 35%, var(--surface)); }
+.anim-svg .s-line { stroke: var(--line); } .anim-svg .s-ink { stroke: var(--ink); } .anim-svg .s-mut { stroke: var(--muted); }
+.anim-svg .s-acc { stroke: var(--accent); } .anim-svg .s-blu { stroke: var(--a-blu); } .anim-svg .s-grn { stroke: var(--a-grn); } .anim-svg .s-pur { stroke: var(--a-pur); }
+.anim-svg .s-acc-l { stroke: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.anim-svg .s-blu-l { stroke: color-mix(in srgb, var(--a-blu) 55%, var(--surface)); }
+.anim-svg .tx { fill: var(--text); font: 400 13px var(--body); }
+.anim-svg .tx-b { fill: var(--ink); font-weight: 600; } .anim-svg .tx-s { font-size: 11.5px; } .anim-svg .tx-m { font-family: var(--mono); }
+.anim-svg .tx-big { font-size: 17px; } .anim-svg .tx-q { font: 700 64px var(--display); fill: var(--muted); } .anim-svg .tx-q2 { font: 700 22px var(--display); fill: var(--ink); }
+.anim-svg .tx-acc { fill: var(--accent); } .anim-svg .tx-blu { fill: var(--a-blu); } .anim-svg .tx-grn { fill: var(--a-grn); } .anim-svg .tx-mut { fill: var(--muted); }
