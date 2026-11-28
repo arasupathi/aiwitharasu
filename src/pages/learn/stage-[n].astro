@@ -1,110 +1,131 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { stages } from '../../data/roadmap.js';
+import ProgressCard from '../../components/ProgressCard.astro';
+import { getCourse, readingTime } from '../../lib/course.js';
 import { curriculum } from '../../data/curriculum.js';
-import { labs } from '../../data/labs.js';
-import { quizzes } from '../../data/quizzes/index.js';
 
 export async function getStaticPaths() {
-  return curriculum.map((c) => ({ params: { n: String(c.number) }, props: { c } }));
+  return curriculum.map((c) => ({ params: { n: String(c.number) }, props: { n: c.number } }));
 }
-const { c } = Astro.props;
-const stage = stages.find((s) => s.number === c.number);
-const all = await getCollection('lessons', ({ data }) => !data.draft);
-const byId = Object.fromEntries(all.map((l) => [l.id, l]));
-const minutes = (l) => Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200));
-const ids = c.sections.flatMap((s) => s.lessons);
-const totalMin = ids.reduce((n, id) => n + (byId[id] ? minutes(byId[id]) : 0), 0);
-const courses = c.courses.map((k) => labs.find((l) => l.key === k)).filter(Boolean);
-const prevStage = curriculum.find((x) => x.number === c.number - 1);
-const nextStage = curriculum.find((x) => x.number === c.number + 1);
-const hours = totalMin >= 90 ? `about ${Math.round(totalMin / 60)} hours of reading` : `about ${totalMin} minutes of reading`;
+const { n } = Astro.props;
+const { stages } = await getCourse();
+const s = stages.find((x) => x.number === n);
+const prevStage = stages.find((x) => x.number === n - 1);
+const nextStage = stages.find((x) => x.number === n + 1);
+const quizCount = s.lessons.reduce((k, l) => k + l.quiz, 0);
+const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 ---
-<Base title={`Stage ${c.number}: ${stage.title}`} description={stage.summary} image={`/og/stage-${c.number}.jpg`} imageAlt={`AI with Arasu, Stage ${c.number}: ${stage.title}`}>
-  <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/learn/">Learn</a><span aria-hidden="true">›</span><span aria-current="page">Stage {c.number}</span></nav>
-    <header class="stage-hero">
-      <div>
-        <p class="eyebrow">Stage {c.number} of 6</p>
-        <h1>{stage.title}</h1>
-        <p class="lead">{stage.summary}</p>
-        <p class="stage-facts">
-          <span><strong>{ids.length}</strong> lesson{ids.length === 1 ? '' : 's'}</span>
-          <span><strong>{c.sections.length}</strong> section{c.sections.length === 1 ? '' : 's'}</span>
-          {courses.length > 0 && <span><strong>{courses.length}</strong> interactive course{courses.length === 1 ? '' : 's'}</span>}
-          <span>{hours}</span>
+<Base title={`Stage ${s.number}: ${s.title}`} description={s.summary} image={`/og/stage-${s.number}.jpg`} imageAlt={`AI with Arasu, Stage ${s.number}: ${s.title}`} stage={s.number} crumbs={[{ label: 'Learn', href: '/learn/' }, { label: `Stage ${s.number}: ${s.short}` }]}>
+  <div class="col" style={`--c:${s.colour}`}>
+    <ProgressCard lessons={s.lessons} scope="this stage" doneHref={nextStage ? `/learn/stage-${nextStage.number}/` : '/progress/'} />
+
+    <header class="st-hero">
+      <div class="st-text">
+        <span class="kick">Stage {s.number} of 6</span>
+        <h1>{s.title}</h1>
+        <p class="lead">{s.summary}</p>
+        <p class="st-facts">
+          <span><b>{s.lessons.length}</b> {s.lessons.length === 1 ? 'lesson' : 'lessons'}</span>
+          <span><b>{s.sections.length}</b> {s.sections.length === 1 ? 'section' : 'sections'}</span>
+          {s.courses.length > 0 && <span><b>{s.courses.length}</b> interactive {s.courses.length === 1 ? 'course' : 'courses'}</span>}
+          {quizCount > 0 && <span><b>{quizCount}</b> quiz questions</span>}
+          <span>{readingTime(s.minutes)} of reading</span>
         </p>
-        <div class="pg-bar pg-bar-big" data-stage-progress={ids.join(',')}>
-          <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {ids.length} done</span>
-        </div>
-        <a class="btn btn-primary stage-go" href={`/learn/${ids[0]}/`} data-stage-continue={ids.join(',')}>Start stage {c.number}</a>
       </div>
-      <aside class="stage-outcomes">
-        <h2>By the end you will be able to</h2>
-        <ul>{c.outcomes.map((o) => <li>{o}</li>)}</ul>
-      </aside>
+      <span class="cover cover-lg" aria-hidden="true"><b>{s.number}</b><span>{s.short}</span></span>
     </header>
 
-    {c.sections.map((sec, si) => {
-      let pos = c.sections.slice(0, si).reduce((n, s) => n + s.lessons.length, 0);
-      return (
-        <section class="stage-sec">
-          <h2><span class="sec-num">{si + 1}</span>{sec.title}<span class="sec-count">{sec.lessons.length} lesson{sec.lessons.length === 1 ? '' : 's'}</span></h2>
-          <ol class="lesson-rows">
-            {sec.lessons.map((id) => {
-              const l = byId[id];
-              if (!l) return null;
-              pos++;
-              return (
-                <li>
-                  <a href={`/learn/${id}/`} data-lesson-id={id}>
-                    <span class="num">{l.data.stage}.{l.data.number}</span>
-                    <span class="lr-main"><strong>{l.data.title}</strong><span class="muted">{l.data.description}</span></span>
-                    <span class="lr-meta">{minutes(l)} min{quizzes[id] ? ' · quiz' : ''}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+    <section class="card">
+      <span class="kick">Stage structure</span>
+      <div class="struct-grid">
+        {s.sections.map((sec) => (
+          <a href={`#section-${sec.n}`}>
+            <span class="sg-n">{String(sec.n).padStart(2, '0')}</span>
+            <strong>{sec.title}</strong>
+            <span class="sg-arrow" aria-hidden="true">→</span>
+            <small>{plural(sec.lessons.length, 'lesson')}</small>
+          </a>
+        ))}
+        {s.courses.length > 0 && (
+          <a href="#courses">
+            <span class="sg-n">+</span>
+            <strong>Go deeper: interactive courses</strong>
+            <span class="sg-arrow" aria-hidden="true">→</span>
+            <small>{plural(s.courses.length, 'course')}</small>
+          </a>
+        )}
+      </div>
+    </section>
+
+    <section class="card st-out">
+      <span class="kick">By the end of this stage you will be able to</span>
+      <ul>{s.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </section>
+
+    <div class="sec-head">Full curriculum</div>
+
+    {s.sections.map((sec) => (
+      <>
+        <section class="card mod-head" id={`section-${sec.n}`}>
+          <span class="mod-num">{String(sec.n).padStart(2, '0')}</span>
+          <h3>{sec.title}</h3>
+          <span class="mod-done" data-mod-done={sec.lessons.map((l) => l.id).join(',')}>0/{sec.lessons.length} done</span>
+          <p class="muted">{plural(sec.lessons.length, 'lesson')} · {readingTime(sec.lessons.reduce((k, l) => k + l.minutes, 0))}</p>
+          <span class="mod-bar"><span data-mod-fill></span></span>
         </section>
-      );
-    })}
-
-    {courses.length > 0 && (
-      <section class="stage-sec">
-        <h2><span class="sec-num">+</span>Go deeper: interactive courses<span class="sec-count">{courses.length}</span></h2>
-        <p class="muted sec-intro">Each course is a complete, animated walk through one topic, with quizzes and worked examples. Take them in any order once you have read the lessons above.</p>
-        <div class="course-grid">
-          {courses.map((k) => (
-            <a class="course-card" href={k.href}><strong>{k.title}</strong><span class="muted">{k.summary}</span><span class="next-meta">Open the course →</span></a>
+        <ol class="rows">
+          {sec.lessons.map((l) => (
+            <li class="row">
+              <a href={`/learn/${l.id}/`} data-lesson-id={l.id}>
+                <span class="box" aria-hidden="true"></span>
+                <span class="rn">{l.label}</span><span class="ra" aria-hidden="true">→</span>
+                <span class="rt">{l.title}</span>
+                <span class="rtags">
+                  <span class="tag">{l.minutes} min</span>
+                  {l.anim > 0 && <span class="tag">Animation</span>}
+                  {l.code && <span class="tag">Code</span>}
+                  {l.quiz > 0 && <span class="tag">Quiz</span>}
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ol>
+      </>
+    ))}
+
+    {s.courses.length > 0 && (
+      <>
+        <section class="card mod-head" id="courses">
+          <span class="mod-num">+</span>
+          <h3>Go deeper: interactive courses</h3>
+          <span class="mod-done">{plural(s.courses.length, 'course')}</span>
+          <p class="muted">Each course is a complete, animated walk through one topic, with quizzes and worked examples. Take them in any order once you have read the lessons above.</p>
+        </section>
+        <ol class="rows">
+          {s.courses.map((c, i) => (
+            <li class="row">
+              <a href={c.href}>
+                <span class="rn">{s.number}.C{i + 1}</span><span class="ra" aria-hidden="true">↗</span>
+                <span class="rt">{c.title}</span>
+                <span class="rtags"><span class="tag">{c.chapters} chapters</span><span class="tag">Interactive</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
+
+    {s.practice.length > 0 && (
+      <section class="card st-practice">
+        <span class="kick">Practise this stage</span>
+        <div>{s.practice.map((p) => <a class="btn-line" href={p.href}>{p.label} →</a>)}</div>
       </section>
     )}
 
-    {c.practice.length > 0 && (
-      <section class="stage-sec">
-        <h2><span class="sec-num">✎</span>Practise this stage</h2>
-        <div class="practice-row">{c.practice.map((p) => <a class="chip-link" href={p.href}>{p.label} →</a>)}</div>
-      </section>
-    )}
-
-    <nav class="stage-nav" aria-label="Stages">
-      {prevStage ? <a href={`/learn/stage-${prevStage.number}/`}>← Stage {prevStage.number}: {prevStage.short}</a> : <a href="/learn/">← All stages</a>}
-      {nextStage ? <a href={`/learn/stage-${nextStage.number}/`}>Stage {nextStage.number}: {nextStage.short} →</a> : <a href="/practice/">Practice →</a>}
+    <nav class="st-nav" aria-label="Stages">
+      {prevStage ? <a class="card" href={`/learn/stage-${prevStage.number}/`}><small>← Previous stage</small><strong>{prevStage.number} · {prevStage.short}</strong></a> : <a class="card" href="/learn/"><small>← Back</small><strong>All stages</strong></a>}
+      {nextStage ? <a class="card st-next" href={`/learn/stage-${nextStage.number}/`}><small>Next stage →</small><strong>{nextStage.number} · {nextStage.short}</strong></a> : <a class="card st-next" href="/practice/"><small>Next →</small><strong>Practice and projects</strong></a>}
     </nav>
   </div>
-  <script is:inline>
-    (function () {
-      var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}'); } catch (e) { done = {}; }
-      document.querySelectorAll('[data-stage-continue]').forEach(function (a) {
-        var ids = a.getAttribute('data-stage-continue').split(',');
-        var n = ids.filter(function (i) { return done[i]; }).length;
-        var next = ids.find(function (i) { return !done[i]; });
-        if (n === ids.length) { a.textContent = 'Stage complete · review from the start'; }
-        else if (n > 0 && next) { a.href = '/learn/' + next + '/'; a.textContent = 'Continue where you left off'; }
-      });
-    })();
-  </script>
+  <script is:inline src="/site/modprogress.js"></script>
 </Base>

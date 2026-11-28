@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css';
 import { stages } from '../../data/roadmap.js';
 import { quizzes } from '../../data/quizzes/index.js';
 import { placeOf } from '../../data/curriculum.js';
+import { stageColours } from '../../lib/course.js';
 
 export async function getStaticPaths() {
   const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
@@ -32,15 +33,25 @@ const body = lesson.body ?? '';
 const hasCode = /```python/.test(body);
 const animCount = (body.match(/data-anim=/g) || []).length;
 const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null;
+const colour = stageColours[lesson.data.stage - 1];
+const secIds = place ? place.section.lessons : [lesson.id];
+const secPos = secIds.indexOf(lesson.id) + 1;
+const secNum = place ? place.stage.sections.indexOf(place.section) + 1 : 1;
+const crumbs = [{ label: 'Learn', href: '/learn/' }, { label: `Stage ${lesson.data.stage}`, href: `/learn/stage-${lesson.data.stage}/` }, { label: lesson.data.title }];
+const arrowL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
+const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 ---
-<Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`}>
-  <article class="lesson">
-    <header class="lesson-head">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/learn/">Learn</a><span aria-hidden="true">›</span><a href={`/learn/stage-${lesson.data.stage}/`}>Stage {lesson.data.stage}{stage && `: ${stage.title}`}</a>{place && <><span aria-hidden="true">›</span><span>{place.section.title}</span></>}</nav>
-      <p class="eyebrow">Lesson {label}{place && ` · ${place.position} of ${place.total} in this stage`}</p>
+<Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`} stage={lesson.data.stage} crumbs={crumbs} bodyClass="has-lessonbar">
+  <article class="lesson col" style={`--c:${colour}`}>
+    <a class="ls-back" href={`/learn/stage-${lesson.data.stage}/${place ? `#section-${secNum}` : ''}`}>← Stage {lesson.data.stage}{place && ` / ${place.section.title}`}</a>
+    <header class="card lesson-head">
+      <span class="kick">Lesson {label}{place && ` · ${place.position} of ${place.total} in this stage`}</span>
       <h1>{lesson.data.title}</h1>
       <p class="lead">{lesson.data.description}</p>
-      <p class="meta">Published {date} · {mins} min read</p>
+      <div class="lh-row">
+        <button class="pg-btn lh-done" type="button" data-lesson-done={lesson.id} aria-pressed="false"><span class="pg-check" aria-hidden="true"></span><span data-ld-label>Mark complete</span></button>
+        <span class="meta">Published {date} · {mins} min read</span>
+      </div>
     </header>
     <aside class="glance" aria-label="This lesson at a glance">
       <div class="glance-facts">
@@ -57,8 +68,11 @@ const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null
         </details>
       )}
     </aside>
-    <div class="prose">
-      <Content />
+    <div class="sec-head">Lesson</div>
+    <div class="card lesson-body">
+      <div class="prose">
+        <Content />
+      </div>
     </div>
     <script is:inline src="/site/codeblocks.js"></script>
     <script is:inline src="/site/pyrun.js" defer></script>
@@ -89,10 +103,32 @@ const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null
         <span class="next-meta">{minutes(next)} min read <span aria-hidden="true">→</span></span>
       </a>
     )}
-    <nav class="lesson-nav" aria-label="Lessons">
-      {prev ? <a href={`/learn/${prev.id}/`}>Previous: {prev.data.title}</a> : <a href="/learn/">All lessons</a>}
-      <a href={`/learn/stage-${lesson.data.stage}/`}>Stage {lesson.data.stage} overview</a>
-      {next ? <a href={`/learn/${next.id}/`}>Next: {next.data.title}</a> : <a href="/roadmap/">See the roadmap</a>}
-    </nav>
   </article>
+  <nav class="lessonbar" aria-label="Lesson navigation" style={`--c:${colour}`}>
+    <span class="lb-stage">Stage {lesson.data.stage}</span>
+    <div class="lb-mid">
+      <a class="lb-arrow" href={prev ? `/learn/${prev.id}/` : '/learn/'} aria-label={prev ? `Previous lesson: ${prev.data.title}` : 'All stages'} set:html={arrowL}></a>
+      <a class="lb-sec" href={`/learn/stage-${lesson.data.stage}/#section-${secNum}`} title="Open this section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>{place ? place.section.title : `Stage ${lesson.data.stage}`}</span><small>{secPos}/{secIds.length}</small></a>
+      <a class="lb-arrow" href={next ? `/learn/${next.id}/` : '/roadmap/'} aria-label={next ? `Next lesson: ${next.data.title}` : 'See the roadmap'} set:html={arrowR}></a>
+    </div>
+    <div class="lb-right">
+      <button class="lb-check" type="button" data-lesson-done={lesson.id} aria-pressed="false" aria-label="Mark this lesson as complete" title="Mark complete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+      {next ? <a class="btn-dark" href={`/learn/${next.id}/`}><span class="lb-next-label">Next</span> <span aria-hidden="true">→</span></a> : <a class="btn-dark" href="/roadmap/">Roadmap →</a>}
+    </div>
+  </nav>
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('[data-lesson-done]'); if (!btns.length) return;
+      var id = btns[0].getAttribute('data-lesson-done'), main = document.querySelector('[data-progress-toggle]');
+      function read() { try { return JSON.parse(localStorage.getItem('aiwa:done') || '{}') || {}; } catch (e) { return {}; } }
+      function paint() {
+        var on = !!read()[id];
+        btns.forEach(function (b) { b.classList.toggle('is-done', on); b.setAttribute('aria-pressed', String(on)); var l = b.querySelector('[data-ld-label]'); if (l) l.textContent = on ? 'Completed' : 'Mark complete'; });
+      }
+      btns.forEach(function (b) { b.addEventListener('click', function () { if (main) { main.click(); } else { var d = read(); if (d[id]) delete d[id]; else d[id] = Date.now(); try { localStorage.setItem('aiwa:done', JSON.stringify(d)); } catch (e) {} } paint(); }); });
+      if (main) main.addEventListener('click', function () { setTimeout(paint, 0); });
+      window.addEventListener('aiwa:lesson-done', paint);
+      paint();
+    })();
+  </script>
 </Base>
