@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessonsTa')).sort((a, b) => a.data.stage - b.data.stage || a.data.number - b.data.number);
+  return lessons.map((lesson, i) => ({ params: { slug: lesson.id }, props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] } }));
+}
+const { lesson, prev, next } = Astro.props;
+const { Content, headings } = await render(lesson);
+const toc = headings.filter((h) => h.depth === 2);
+const label = `${lesson.data.stage}.${lesson.data.number}`;
+---
+<Base lang="ta" title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, பாடம் ${label}: ${lesson.data.title}`}>
+  <article class="lesson">
+    <header class="lesson-head">
+      <p class="eyebrow">பாடம் {label} · நிலை 01: AI அடிப்படைகள் · தமிழ்</p>
+      <h1>{lesson.data.title}</h1>
+      <p class="lead">{lesson.data.description}</p>
+      <p class="lang-switch"><a href={`/learn/${lesson.id}/`} hreflang="en" lang="en">Read this lesson in English</a><span class="muted"> · படங்களில் உள்ள சொற்கள் ஆங்கிலத்தில் உள்ளன; கீழே உள்ள விளக்கம் தமிழில்.</span></p>
+    </header>
+    {toc.length >= 5 && (
+      <details class="toc">
+        <summary>இந்தப் பக்கத்தில் <span class="muted">({toc.length} பகுதிகள்)</span></summary>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
+    <div class="prose"><Content /></div>
+    <script is:inline src="/site/anim.js" defer></script>
+    <a class="next-card" href={`/learn/${lesson.id}/#quiz-title`}>
+      <span class="eyebrow">வினாடி வினா (ஆங்கிலத்தில்)</span>
+      <strong>உங்கள் புரிதலைச் சோதியுங்கள்</strong>
+      <span class="muted">இந்தப் பாடத்தின் 5 கேள்விகள் கொண்ட வினாடி வினா ஆங்கிலப் பக்கத்தில் உள்ளது. 4 அல்லது அதற்கு மேல் சரியாகப் பதிலளித்தால் பாடம் முடிந்ததாகக் குறிக்கப்படும்.</span>
+    </a>
+    {next && (
+      <a class="next-card" href={`/ta/learn/${next.id}/`}>
+        <span class="eyebrow">அடுத்த பாடம் · {next.data.stage}.{next.data.number}</span>
+        <strong>{next.data.title}</strong>
+        <span class="muted">{next.data.description}</span>
+      </a>
+    )}
+    <nav class="lesson-nav" aria-label="பாடங்கள்">
+      {prev ? <a href={`/ta/learn/${prev.id}/`}>முந்தையது: {prev.data.title}</a> : <a href="/learn/">எல்லாப் பாடங்களும்</a>}
+      {next ? <a href={`/ta/learn/${next.id}/`}>அடுத்தது: {next.data.title}</a> : <a href="/learn/python-00-start-here/">அடுத்தது: நிலை 2, Python (ஆங்கிலத்தில்)</a>}
+    </nav>
+  </article>
+</Base>
