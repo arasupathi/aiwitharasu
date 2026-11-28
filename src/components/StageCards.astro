@@ -1,0 +1,41 @@
+---
+// Six stage cards with book-like covers, in the style of a course shelf.
+import { readingTime } from '../lib/course.js';
+interface Props { stages: any[] }
+const { stages } = Astro.props;
+---
+<div class="stage-cards">
+  {stages.map((s) => (
+    <a class="card stage-card" href={`/learn/stage-${s.number}/`} style={`--c:${s.colour}`} data-sc-ids={s.ids.join(',')}>
+      <div class="sc-top">
+        <span class="cover" aria-hidden="true"><b>{s.number}</b><span>{s.short}</span></span>
+        <span class="sc-main">
+          <strong>{s.title}</strong>
+          <span class="sc-meta"><b data-sc-done>0</b> / {s.lessons.length} lesson{s.lessons.length === 1 ? '' : 's'} · {readingTime(s.minutes)}</span>
+          <span class="sc-start" data-sc-start>Start with: {s.lessons[0]?.title}</span>
+        </span>
+        <span class="btn-line sc-go" data-sc-btn>Open</span>
+      </div>
+      <span class="sc-bar"><span data-sc-fill></span></span>
+      <span class="sc-chips">
+        <span>{s.sections.length} section{s.sections.length === 1 ? '' : 's'}</span>
+        {s.courses.length > 0 && <span>{s.courses.length} interactive course{s.courses.length === 1 ? '' : 's'}</span>}
+        {s.lessons.some((l) => l.code) && <span>Runnable code</span>}
+        <span>{s.lessons.reduce((n, l) => n + l.quiz, 0)} quiz questions</span>
+      </span>
+    </a>
+  ))}
+</div>
+<script is:inline>
+  (function () {
+    var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}') || {}; } catch (e) { done = {}; }
+    document.querySelectorAll('[data-sc-ids]').forEach(function (a) {
+      var ids = a.getAttribute('data-sc-ids').split(','), n = ids.filter(function (i) { return done[i]; }).length;
+      if (!n) return;
+      a.querySelector('[data-sc-done]').textContent = n;
+      a.querySelector('[data-sc-fill]').style.width = (100 * n / ids.length).toFixed(1) + '%';
+      a.querySelector('[data-sc-btn]').textContent = n === ids.length ? 'Review' : 'Continue';
+      if (n === ids.length) a.querySelector('[data-sc-start]').textContent = 'Stage complete';
+    });
+  })();
+</script>

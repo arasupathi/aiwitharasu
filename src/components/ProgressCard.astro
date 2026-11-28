@@ -1,0 +1,42 @@
+---
+// "Your progress" card. Pass the lessons (in reading order) it should count.
+interface Props { lessons: { id: string; short: string; title: string }[]; scope?: string; doneHref?: string }
+const { lessons, scope = 'the course', doneHref = '/progress/' } = Astro.props;
+const first = lessons[0];
+const data = JSON.stringify(lessons.map((l) => [l.id, l.short, l.title])).replace(/</g, '\\u003c');
+---
+<section class="card prog-card" data-prog-card data-done-href={doneHref}>
+  <div>
+    <span class="kick">Your progress</span>
+    <strong data-pc-title>Nothing finished yet.</strong>
+    <p data-pc-sub>Finish one short lesson to start your streak. <span class="muted">0 of {lessons.length} lessons in {scope}</span></p>
+    <div class="pc-track"><span class="pc-fill" data-pc-fill></span></div>
+  </div>
+  <a class="btn-dark" href={`/learn/${first.id}/`} data-pc-btn>Start: {first.title.length > 34 ? `Lesson ${first.short}` : first.title} <span aria-hidden="true">→</span></a>
+  <script type="application/json" is:inline set:html={data}></script>
+</section>
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-prog-card]').forEach(function (card) {
+      if (card.dataset.ready) return; card.dataset.ready = '1';
+      var list = JSON.parse(card.querySelector('script').textContent);
+      var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}') || {}; } catch (e) { done = {}; }
+      var n = list.filter(function (l) { return done[l[0]]; }).length;
+      if (!n) return;
+      var next = list.find(function (l) { return !done[l[0]]; });
+      var btn = card.querySelector('[data-pc-btn]');
+      card.querySelector('[data-pc-fill]').style.width = (100 * n / list.length).toFixed(1) + '%';
+      if (next) {
+        card.querySelector('[data-pc-title]').textContent = n + ' of ' + list.length + ' lessons done.';
+        card.querySelector('[data-pc-sub]').textContent = 'Next up: lesson ' + next[1] + ', ' + next[2] + '.';
+        btn.href = '/learn/' + next[0] + '/';
+        btn.innerHTML = 'Continue: lesson ' + next[1] + ' <span aria-hidden="true">→</span>';
+      } else {
+        card.querySelector('[data-pc-title]').textContent = 'All ' + list.length + ' lessons done.';
+        card.querySelector('[data-pc-sub]').textContent = 'Well done. Your certificate is on your progress page.';
+        btn.href = card.dataset.doneHref;
+        btn.innerHTML = 'See my progress <span aria-hidden="true">→</span>';
+      }
+    });
+  })();
+</script>
