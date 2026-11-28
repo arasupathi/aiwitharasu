@@ -544,7 +544,7 @@
     if (/\b(fact|trivia|did you know|something interesting)\b/.test(t)) return tellFact();
     if (/\b(quiz|test me|question me|practice|practise|ask me)\b/.test(t)) return startQuiz();
     if (/who (made|built|created|designed) (you|this)|who is arasu|about (this )?site|about arasu|who runs/.test(t)) {
-      return reply(['This site is built by ', { b: 'Arasu' }, ', who is learning AI from scratch and publishing everything he learns here, free for everyone. More on the ', { a: 'About page', href: '/about/' }, '.'], mainChips());
+      return reply(['This site is built by ', { b: 'Arasu' }, ', who is learning AI from scratch and publishing everything he learns here. More on the ', { a: 'About page', href: '/about/' }, '.'], mainChips());
     }
     if (/who are you|what are you|your name|are you (a )?(robot|bot|ai|human|real|chatgpt|gpt|claude)|what can you do|^help$|how do you work/.test(t)) {
       return reply('I\'m ' + NAME + ', ' + ROLE + ': a small robot that lives in your browser and helps you find your way around Arasu\'s lessons. I\'m not a large language model: I can\'t chat about everything, but I can find any topic in this site\'s lessons and courses, quiz you, share facts and keep you company while you read.', mainChips());
