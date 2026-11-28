@@ -349,11 +349,11 @@ def require_role(role):
         return wrapper
     return decorator
 
-@require_role("dba")
+@require_role("admin")
 def drop_table(user, table):
     return f"{user['name']} dropped {table}"
 
-admin = {"name": "Ana", "roles": ["dba"]}
+admin = {"name": "Ana", "roles": ["admin"]}
 intern = {"name": "Ben", "roles": []}
 
 print(drop_table(admin, "temp_orders"))
@@ -363,7 +363,7 @@ except PermissionDenied as err:
     print("Blocked:", err)
 # Output:
 # Ana dropped temp_orders
-# Blocked: Ben needs role 'dba'
+# Blocked: Ben needs role 'admin'
 ```
 
 The important design point: `drop_table` contains only the real work. The rule about who may call it lives in one reusable place.
@@ -890,12 +890,12 @@ print("Server report")
 with indented(1) as say:
     say("db01: OK")
     with indented(2) as say2:
-        say2("tablespace USERS 71%")
+        say2("disk /data 71%")
     say("web01: OK")
 # Output:
 # Server report
 #     db01: OK
-#         tablespace USERS 71%
+#         disk /data 71%
 #     web01: OK
 ```
 

@@ -552,8 +552,8 @@ Here is the same idea on something closer to real life, printing a folder tree s
 
 ```python
 tree = {
-    "u01": {
-        "app": {"oracle": {}, "grid": {}},
+    "data": {
+        "app": {"models": {}, "logs": {}},
         "backup": {},
     },
     "home": {"ann": {}, "bob": {}},
@@ -566,10 +566,10 @@ def show_tree(folders, depth=0):
 
 show_tree(tree)
 # Output:
-# u01/
+# data/
 #     app/
-#         oracle/
-#         grid/
+#         models/
+#         logs/
 #     backup/
 # home/
 #     ann/
@@ -834,7 +834,7 @@ def add_tag(tag, tags=[]):
 
 ```python
 disk = {
-    "logs": {"alert.log": 120, "old": {"alert_1.log": 300, "alert_2.log": 280}},
+    "logs": {"app.log": 120, "old": {"app_1.log": 300, "app_2.log": 280}},
     "data": {"users.dbf": 2048, "system.dbf": 1024},
     "readme.txt": 1,
 }
@@ -980,7 +980,7 @@ print(power(5, 0))
 
 ```python
 disk = {
-    "logs": {"alert.log": 120, "old": {"alert_1.log": 300, "alert_2.log": 280}},
+    "logs": {"app.log": 120, "old": {"app_1.log": 300, "app_2.log": 280}},
     "data": {"users.dbf": 2048, "system.dbf": 1024},
     "readme.txt": 1,
 }

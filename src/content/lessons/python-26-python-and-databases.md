@@ -1,6 +1,6 @@
 ---
 title: "Python and Databases"
-description: "Almost every serious program stores data somewhere, and very often that somewhere is a database. In this chapter you will learn to create, query and change a database from Python: first with SQLite, which is built into Python and needs no server, and then with Oracle Database through the python-oracledb driver. You will also learn why bind variables matter so much for security and performance, how to manage transactions and connection pools, and how SQLAlchemy lets you work with databases at a higher level."
+description: "Almost every serious program stores data somewhere, and very often that somewhere is a database. In this chapter you will learn to create, query and change a database from Python: first with SQLite, which is built into Python and needs no server, and then with a PostgreSQL server through the psycopg driver. You will also learn why placeholders matter so much for security and performance, how to manage transactions and connection pools, and how SQLAlchemy lets you work with databases at a higher level."
 number: 26
 stage: 2
 date: 2026-11-28
@@ -10,7 +10,7 @@ This chapter assumes you know a little SQL (`SELECT`, `INSERT`, `UPDATE`, `DELET
 
 ## The big picture: how Python talks to a database
 
-Every database library in Python follows the same pattern, described in a standard called the **DB-API** (PEP 249). Learn it once and it works for SQLite, Oracle, PostgreSQL, MySQL and more.
+Every database library in Python follows the same pattern, described in a standard called the **DB-API** (PEP 249). Learn it once and it works for SQLite, PostgreSQL, MySQL and more.
 
 1. **Connect.** You open a **connection**, a live link to the database, like dialling a phone call.
 2. **Get a cursor.** A **cursor** is the object that sends SQL statements and walks through the results, like a finger running down a list of rows.
@@ -144,7 +144,7 @@ conn.close()
 
 ### Named placeholders
 
-Instead of `?`, SQLite also accepts named placeholders that start with a colon. You then pass a dictionary. This is clearer when a statement has many values, and it is the same style Oracle uses.
+Instead of `?`, SQLite also accepts named placeholders that start with a colon. You then pass a dictionary. This is clearer when a statement has many values.
 
 ```python
 import sqlite3
@@ -254,358 +254,285 @@ print(rows)
 
 With a placeholder, the SQL text and the value are sent to the database **separately**. The database parses the statement first, then plugs the value in purely as data. However many quotes the user types, the value can only ever be compared as a name; it can never become SQL code. That is why no amount of careful "escaping" by hand is as safe as a placeholder.
 
-In Oracle these placeholders are called **bind variables**, and we will now see that they bring a second big benefit: speed.
+With a server database these placeholders are often called **bind parameters** or **query parameters**, and we will now see that they bring a second benefit: speed.
 
-## Oracle Database with python-oracledb
+## A server database: PostgreSQL with psycopg
 
-Oracle Database is a big, server-based database used by banks, airlines and large companies. Python talks to it through the **python-oracledb** driver, which is the successor of the older `cx_Oracle` package. Install it in your virtual environment ([Chapter 15](/learn/python-15-modules-packages-pip-and-virtual-environments/)):
+SQLite is perfect for one program on one computer. When many users or programs must share the same data at the same time, you use a **server database**: a separate program, usually on another machine, that many clients connect to over the network. **PostgreSQL** is a popular free, open-source example, and Python talks to it through the **psycopg** driver (version 3). Install it in your virtual environment ([Chapter 15](/learn/python-15-modules-packages-pip-and-virtual-environments/)):
 
 ```bash
-python -m pip install oracledb
+python -m pip install "psycopg[binary]" psycopg-pool
 ```
 
-### Thin mode and Thick mode
-
-python-oracledb can run in two modes:
-
-- **Thin mode** is the default. The driver is written in pure Python and talks to the database directly over the network. **You do not need to install Oracle Instant Client or any other Oracle software.** `pip install oracledb` is all it takes. Thin mode supports Oracle Database 12.1 and later.
-- **Thick mode** uses the Oracle Client libraries (for example Oracle Instant Client) that you install separately. You switch it on by calling `oracledb.init_oracle_client()` once, before opening any connection. You only need it for a few features Thin mode lacks, or for very old database versions.
-
-```python
-import oracledb
-
-# Thick mode, only if you need it (call before any connect):
-# oracledb.init_oracle_client()                          # Linux: libraries found via ldconfig/LD_LIBRARY_PATH
-# oracledb.init_oracle_client(lib_dir=r"C:\oracle\instantclient_23_5")   # Windows/macOS
-
-print("Thin mode?", oracledb.is_thin_mode())
-# Output:
-# Thin mode? True
-```
-
-Everything below uses Thin mode.
+The `[binary]` extra brings a ready-built copy of the PostgreSQL client library, so nothing else needs installing. `psycopg-pool` adds connection pools, covered below. The examples in this section need a running PostgreSQL server, so they have no Run button: try them on your own computer.
 
 ### Getting a database to practise on
 
-You need an Oracle database to connect to. If you do not have one at work, Oracle offers **Oracle Database Free**, a no-cost edition you can run on your own computer, for example as a container image. It comes with a pluggable database whose service name is `FREEPDB1`, listening on port 1521. Create a practice user there (your DBA, or the image's documentation, can show you how). The examples assume a user called `shop` and the connection string `localhost:1521/FREEPDB1`.
+The easiest way is the official PostgreSQL container image, if you have Docker:
+
+```bash
+docker run --name pg-practice -e POSTGRES_PASSWORD=practice -p 5432:5432 -d postgres
+```
+
+That starts a server on your own computer, listening on port 5432, with a user called `postgres`. The examples assume a database called `postgres` on `localhost`. These are practice values only; a real server gets a strong password.
 
 ### Connecting safely
 
-You need three things: a user name, a password, and a **DSN** (data source name), which says where the database is. The simplest DSN form is the **Easy Connect** string:
+psycopg takes a **connection string** that lists where the server is and who you are:
 
 ```
-host:port/service_name
+host=localhost port=5432 dbname=postgres user=postgres
 ```
-
-for example `dbhost.example.com:1521/SALESPDB`. The service name identifies which database on that server you want.
 
 Never write a real password into your source code. Code gets copied, emailed and committed to version control. Read it from an **environment variable** (a named value set in your shell, outside the program) or ask for it with `getpass`, which reads a password without showing it on screen.
 
-```python
+```py
 import getpass
 import os
-import oracledb
+import psycopg
 
-user = os.environ.get("DB_USER", "shop")
-dsn = os.environ.get("DB_DSN", "localhost:1521/FREEPDB1")
-password = os.environ.get("DB_PASSWORD") or getpass.getpass(f"Password for {user}: ")
+conninfo = os.environ.get("DB_CONNINFO", "host=localhost port=5432 dbname=postgres user=postgres")
+password = os.environ.get("DB_PASSWORD") or getpass.getpass("Database password: ")
 
-with oracledb.connect(user=user, password=password, dsn=dsn) as conn:
-    print("Connected to Oracle", conn.version)
+with psycopg.connect(conninfo, password=password) as conn:
     with conn.cursor() as cur:
-        cur.execute("SELECT sysdate, user FROM dual")
+        cur.execute("SELECT now(), current_user")
         now, who = cur.fetchone()
-        print(f"Database time {now:%Y-%m-%d %H:%M}, logged in as {who}")
+        print(f"Server time {now:%Y-%m-%d %H:%M}, logged in as {who}")
 
 # Output (example):
-# Connected to Oracle 23.26.0.0.0
-# Database time 2026-10-24 10:15, logged in as SHOP
+# Server time 2026-11-28 10:15, logged in as postgres
 ```
 
 **What happened:**
 
-- `oracledb.connect(user=..., password=..., dsn=...)` opened a connection. Always pass these as keyword arguments, as shown.
-- Using `with` for the connection closes it automatically when the block ends. Using `with` for the cursor closes the cursor too.
-- `dual` is Oracle's built-in one-row table, handy for asking the database simple questions.
-- The `DATE` came back as a normal Python `datetime` ([Chapter 19](/learn/python-19-working-with-data/)), so f-string date formatting works on it.
+- `psycopg.connect(...)` opened a connection. Extra keyword arguments such as `password=` are added to the connection string.
+- Using `with` for the connection means: when the block ends, psycopg **commits** if no error happened, **rolls back** if one did, and then **closes** the connection. (This is a little different from `sqlite3`, whose `with conn:` does not close.)
+- Using `with` for the cursor closes the cursor too.
+- The timestamp came back as a normal Python `datetime` ([Chapter 19](/learn/python-19-working-with-data/)), so f-string date formatting works on it.
 
 To set the environment variables for one terminal session:
 
 ```bash
 # Linux / macOS
-export DB_USER=shop
-export DB_DSN=localhost:1521/FREEPDB1
+export DB_CONNINFO="host=localhost port=5432 dbname=postgres user=postgres"
 export DB_PASSWORD='your-password-here'
 
 # Windows PowerShell
-$env:DB_USER = "shop"
-$env:DB_DSN = "localhost:1521/FREEPDB1"
+$env:DB_CONNINFO = "host=localhost port=5432 dbname=postgres user=postgres"
 $env:DB_PASSWORD = "your-password-here"
 ```
 
 In later examples we will use a small helper so we do not repeat this code. Save it as `db.py`:
 
-```python
+```py
 # db.py
 import getpass
 import os
-import oracledb
+import psycopg
+
+CONNINFO = os.environ.get("DB_CONNINFO", "host=localhost port=5432 dbname=postgres user=postgres")
+
+def get_password():
+    return os.environ.get("DB_PASSWORD") or getpass.getpass("Database password: ")
 
 def get_connection():
-    user = os.environ.get("DB_USER", "shop")
-    dsn = os.environ.get("DB_DSN", "localhost:1521/FREEPDB1")
-    password = os.environ.get("DB_PASSWORD") or getpass.getpass(f"Password for {user}: ")
-    return oracledb.connect(user=user, password=password, dsn=dsn)
+    return psycopg.connect(CONNINFO, password=get_password())
 ```
 
-### Creating a table and querying it
+### Creating a table and adding rows
 
-```python
+psycopg uses `%s` as its placeholder, or `%(name)s` for a named one with a dictionary. These are real placeholders, not Python string formatting: the values still travel separately from the SQL. Always pass the values as the second argument to `execute()`, never with the `%` operator yourself.
+
+```py
 from db import get_connection
 
 with get_connection() as conn:
     with conn.cursor() as cur:
         cur.execute("""
-            CREATE TABLE employees (
-                emp_id    NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                name      VARCHAR2(50) NOT NULL,
-                dept      VARCHAR2(20) NOT NULL,
-                salary    NUMBER(10,2) NOT NULL
+            CREATE TABLE IF NOT EXISTS employees (
+                emp_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                name    TEXT NOT NULL,
+                dept    TEXT NOT NULL,
+                salary  NUMERIC(10,2) NOT NULL
             )
         """)
-        print("Table created")
+        # Positional placeholders
+        cur.execute(
+            "INSERT INTO employees (name, dept, salary) VALUES (%s, %s, %s)",
+            ("Asha", "IT", 72000),
+        )
+        # Named placeholders with a dictionary
+        cur.execute(
+            "INSERT INTO employees (name, dept, salary) VALUES (%(name)s, %(dept)s, %(salary)s)",
+            {"name": "Ben", "dept": "HR", "salary": 51000},
+        )
+        cur.executemany(
+            "INSERT INTO employees (name, dept, salary) VALUES (%s, %s, %s)",
+            [("Chen", "IT", 68000), ("Dana", "Sales", 49000), ("Eli", "Sales", 53000)],
+        )
+    print("5 employees added")   # the with block committed for us
 ```
 
-Note that in Oracle, SQL statements you send from Python must **not** end with a semicolon. `CREATE TABLE` is a DDL statement (it defines structure), and Oracle commits DDL automatically. Run this script once; a second run fails with `ORA-00955: name is already used by an existing object`.
+### Why placeholders also make a database faster
 
-### Bind variables in Oracle
+Before any database can run a SQL statement, it must **parse** it: check the syntax, check permissions, and work out an **execution plan** (the step-by-step method it will use to find the data). That work costs time. Most server databases can **prepare** a statement once and then run it again and again with different values, skipping that work. psycopg does this automatically: once the same query text has been run a few times on a connection (5 by default, set by `conn.prepare_threshold`), it prepares it on the server and reuses it.
 
-Oracle bind variables are written as a colon followed by a name, such as `:dept`. python-oracledb lets you supply the values in three ways:
+That only works if the SQL text is identical each time:
 
-```python
-from db import get_connection
-
-with get_connection() as conn:
-    with conn.cursor() as cur:
-        # 1. A dictionary of names to values
-        cur.execute(
-            "INSERT INTO employees (name, dept, salary) VALUES (:name, :dept, :salary)",
-            {"name": "Asha", "dept": "IT", "salary": 72000},
-        )
-        # 2. Keyword arguments
-        cur.execute(
-            "INSERT INTO employees (name, dept, salary) VALUES (:name, :dept, :salary)",
-            name="Ben", dept="HR", salary=51000,
-        )
-        # 3. A sequence, matched by position
-        cur.execute(
-            "INSERT INTO employees (name, dept, salary) VALUES (:1, :2, :3)",
-            ["Chen", "IT", 68000],
-        )
-    conn.commit()
-    print("3 employees added")
-```
-
-All three are equivalent. The dictionary form is the most common and the most readable.
-
-### Why bind variables also make Oracle faster
-
-Before Oracle can run a SQL statement, it must **parse** it: check the syntax, check permissions, and work out an **execution plan** (the step-by-step method it will use to find the data). That work is expensive. Oracle keeps parsed statements in a memory area called the **shared pool**, part of the database's System Global Area. When exactly the same SQL text arrives again, Oracle finds it in the shared pool and reuses it. This is a **soft parse**. Building everything from scratch is a **hard parse**.
-
-Compare two ways of looking up 10,000 employees by id:
-
-```python
+```py
 # BAD: every statement has different text
 for emp_id in ids:
     cur.execute(f"SELECT name FROM employees WHERE emp_id = {emp_id}")
-# Oracle sees 10,000 different statements:
+# The server sees 10,000 different statements:
 #   ... WHERE emp_id = 1
 #   ... WHERE emp_id = 2
-#   ... WHERE emp_id = 3
-# -> 10,000 hard parses, and the shared pool fills with near-identical copies.
+# -> each one parsed and planned from scratch.
 
-# GOOD: one statement text, different bind values
+# GOOD: one statement text, different values
 for emp_id in ids:
-    cur.execute("SELECT name FROM employees WHERE emp_id = :id", {"id": emp_id})
-# Oracle sees one statement:  ... WHERE emp_id = :id
-# -> parsed once, then reused.
+    cur.execute("SELECT name FROM employees WHERE emp_id = %s", (emp_id,))
+# The server sees one statement:  ... WHERE emp_id = $1
+# -> prepared once, then reused.
 ```
 
-On a busy system, the "bad" version burns CPU on parsing and causes contention on shared pool memory, slowing down everyone using the database, not just your program. python-oracledb adds a further boost: it keeps a **statement cache** on the client side (20 statements by default), so a statement you run repeatedly on the same connection does not even have to be sent for parsing again.
+So placeholders give you two wins at once: **safety** (no SQL injection) and **performance** (statement reuse). Use them for every value, every time.
 
-So bind variables give you two wins at once: **safety** (no SQL injection) and **performance** (statement reuse). Use them for every value, every time.
-
-One limit to remember: binds stand for **values only**. You cannot bind a table name, column name or SQL keyword. If you genuinely need a variable table name, check it against a fixed allow-list in your code before putting it into the SQL text.
+One limit to remember: placeholders stand for **values only**. You cannot use one for a table name, column name or SQL keyword. If you genuinely need a variable table name, check it against a fixed allow-list in your code before putting it into the SQL text.
 
 ### Fetching results
 
-```python
+```py
 from db import get_connection
 
 with get_connection() as conn:
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT name, salary FROM employees WHERE dept = :dept ORDER BY salary DESC",
-            dept="IT",
+            "SELECT name, salary FROM employees WHERE dept = %s ORDER BY salary DESC",
+            ("IT",),
         )
-        first = cur.fetchone()
-        print("Top earner in IT:", first)
+        print("Top earner in IT:", cur.fetchone())
+        print("Others:", cur.fetchmany(10))
 
-        rest = cur.fetchmany(10)          # up to 10 more rows
-        print("Others:", rest)
-
-        cur.execute("SELECT dept, COUNT(*), AVG(salary) FROM employees GROUP BY dept")
-        print([col[0] for col in cur.description])   # column names
+        cur.execute("SELECT dept, COUNT(*), AVG(salary) FROM employees GROUP BY dept ORDER BY dept")
+        print([col.name for col in cur.description])     # column names
         for dept, count, avg_sal in cur:
-            print(f"{dept:<4} {count:>3} {avg_sal:>10,.2f}")
+            print(f"{dept:<6}{count:>3} {avg_sal:>10,.2f}")
 
-# Output (with the three rows inserted earlier):
-# Top earner in IT: ('Asha', 72000)
-# Others: [('Chen', 68000)]
-# ['DEPT', 'COUNT(*)', 'AVG(SALARY)']
-# HR     1  51,000.00
-# IT     2  70,000.00
+# Output:
+# Top earner in IT: ('Asha', Decimal('72000.00'))
+# Others: [('Chen', Decimal('68000.00'))]
+# ['dept', 'count', 'avg']
+# HR      1  51,000.00
+# IT      2  70,000.00
+# Sales   2  51,000.00
 ```
 
 **What happened:**
 
 - The fetch methods work exactly as in SQLite. `fetchmany(10)` returned only one row because only one remained.
-- `cur.description` is a list describing each result column; the first item of each entry is the column name. Oracle returns unquoted names in upper case.
-- Iterating over the cursor fetches rows in batches behind the scenes. The batch size is `cur.arraysize` (100 by default). For very large result sets you can raise it, for example `cur.arraysize = 1000`, to cut down network **round trips** (each trip to the database and back costs time).
+- `NUMERIC` columns come back as Python `Decimal` values, which keep money amounts exact.
+- `cur.description` describes each result column; `.name` is its name.
 
-Two practical tips. Use `fetchall()` only when you know the result is small, because it loads every row into memory. And to get rows as dictionaries, set a row factory:
+To get rows as dictionaries, pass a **row factory** when you make the cursor:
 
-```python
-cur.execute("SELECT emp_id, name, dept FROM employees")
-columns = [col[0].lower() for col in cur.description]
-cur.rowfactory = lambda *values: dict(zip(columns, values))
-for row in cur:
-    print(row)
-# Output (example):
-# {'emp_id': 1, 'name': 'Asha', 'dept': 'IT'}
-# {'emp_id': 2, 'name': 'Ben', 'dept': 'HR'}
-# {'emp_id': 3, 'name': 'Chen', 'dept': 'IT'}
-```
-
-### Loading many rows with executemany
-
-```python
+```py
+from psycopg.rows import dict_row
 from db import get_connection
 
-new_staff = [
-    {"name": "Dana",  "dept": "Sales", "salary": 49000},
-    {"name": "Eli",   "dept": "Sales", "salary": 53000},
-    {"name": "Farah", "dept": "IT",    "salary": 81000},
-    {"name": "Goran", "dept": "HR",    "salary": 47000},
-]
-
 with get_connection() as conn:
-    with conn.cursor() as cur:
-        cur.executemany(
-            "INSERT INTO employees (name, dept, salary) VALUES (:name, :dept, :salary)",
-            new_staff,
-        )
-        print(cur.rowcount, "rows inserted")
-    conn.commit()
-
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT emp_id, name, dept FROM employees ORDER BY emp_id LIMIT 2")
+        for row in cur:
+            print(row)
 # Output:
-# 4 rows inserted
+# {'emp_id': 1, 'name': 'Asha', 'dept': 'IT'}
+# {'emp_id': 2, 'name': 'Ben', 'dept': 'HR'}
 ```
 
-`executemany()` sends all the rows to Oracle in one batch, which is dramatically faster than calling `execute()` in a loop, because it needs one round trip instead of thousands. If some rows might fail (say, a duplicate key), pass `batcherrors=True`; the good rows go in and `cur.getbatcherrors()` tells you which rows failed and why.
+### Commit and rollback
 
-### Commit and rollback in Oracle
+Inside a `with psycopg.connect(...)` block, psycopg starts a transaction for you and commits it when the block ends. When you want control over smaller units of work, use `conn.transaction()`: it commits its own block on success and rolls it back if an exception escapes, without closing the connection.
 
-python-oracledb does **not** commit automatically. Changes made with `INSERT`, `UPDATE` and `DELETE` stay invisible to other sessions until you call `conn.commit()`. If your program ends or the connection closes without a commit, Oracle rolls the changes back.
-
-```python
-import oracledb
+```py
+import psycopg
 from db import get_connection
 
 def give_raise(conn, dept, percent):
-    with conn.cursor() as cur:
-        try:
-            cur.execute(
-                "UPDATE employees SET salary = salary * (1 + :pct / 100) WHERE dept = :dept",
-                pct=percent, dept=dept,
-            )
-            print(f"{cur.rowcount} rows updated in {dept}")
-            if cur.rowcount == 0:
-                raise ValueError(f"No employees in {dept}")
-            conn.commit()
-        except (oracledb.DatabaseError, ValueError) as err:
-            conn.rollback()
-            print("Rolled back:", err)
+    try:
+        with conn.transaction():
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE employees SET salary = salary * (1 + %s / 100.0) WHERE dept = %s",
+                    (percent, dept),
+                )
+                print(f"{cur.rowcount} rows updated in {dept}")
+                if cur.rowcount == 0:
+                    raise ValueError(f"No employees in {dept}")
+    except (psycopg.Error, ValueError) as err:
+        print("Rolled back:", err)
 
 with get_connection() as conn:
     give_raise(conn, "IT", 5)
     give_raise(conn, "Legal", 5)
 
 # Output:
-# 3 rows updated in IT
+# 2 rows updated in IT
 # 0 rows updated in Legal
 # Rolled back: No employees in Legal
 ```
 
-**What happened:** the IT update touched three rows and was committed. Legal has no employees, so the update touched zero rows; we treated that as an error and rolled back.
-
-`cur.rowcount` tells you how many rows the last statement affected. Every Oracle error raised by the driver is a subclass of `oracledb.DatabaseError`, and the message starts with the familiar `ORA-` code, so catching that class covers them all. For example, inserting a `NULL` name gives `ORA-01400: cannot insert NULL into ("SHOP"."EMPLOYEES"."NAME")`.
-
-There is a `conn.autocommit = True` setting that commits after every statement. It is convenient for quick scripts, but it removes your ability to group changes into one transaction, so leave it off for anything that matters.
+`cur.rowcount` tells you how many rows the last statement affected. Every error raised by the driver is a subclass of `psycopg.Error`, so catching that class covers them all. For example, inserting a `NULL` name raises `psycopg.errors.NotNullViolation`.
 
 ### Connection pools
 
-Opening an Oracle connection is slow compared with running a query: a network handshake, authentication, and a new server session. A web application that connected afresh for every request would spend most of its time connecting. A **connection pool** solves this. It opens a set of connections once and lends them out. When your code is done, the connection goes back to the pool instead of being closed, like a library lending books rather than printing a new copy for each reader.
+Opening a server connection is slow compared with running a query: a network handshake, authentication, and a new server session. A web application that connected afresh for every request would spend most of its time connecting. A **connection pool** solves this. It opens a set of connections once and lends them out. When your code is done, the connection goes back to the pool instead of being closed, like a library lending books rather than printing a new copy for each reader.
 
-```python
-import getpass
-import os
+```py
 from concurrent.futures import ThreadPoolExecutor
-import oracledb
+from psycopg_pool import ConnectionPool
+from db import CONNINFO, get_password
 
-pool = oracledb.create_pool(
-    user=os.environ.get("DB_USER", "shop"),
-    password=os.environ.get("DB_PASSWORD") or getpass.getpass("Password: "),
-    dsn=os.environ.get("DB_DSN", "localhost:1521/FREEPDB1"),
-    min=2,          # connections opened at the start
-    max=5,          # never more than this
-    increment=1,    # how many to add when more are needed
+pool = ConnectionPool(
+    CONNINFO,
+    kwargs={"password": get_password()},
+    min_size=2,     # connections kept open
+    max_size=5,     # never more than this
+    open=True,
 )
 
 def salary_total(dept):
-    with pool.acquire() as conn:            # borrow a connection
-        with conn.cursor() as cur:
-            cur.execute("SELECT NVL(SUM(salary), 0) FROM employees WHERE dept = :d", d=dept)
-            return dept, cur.fetchone()[0]
+    with pool.connection() as conn:          # borrow a connection
+        row = conn.execute(
+            "SELECT COALESCE(SUM(salary), 0) FROM employees WHERE dept = %s", (dept,)
+        ).fetchone()
+        return dept, row[0]
     # leaving the 'with' returns the connection to the pool
 
 with ThreadPoolExecutor(max_workers=4) as ex:
     for dept, total in ex.map(salary_total, ["IT", "HR", "Sales", "Legal"]):
         print(f"{dept:<6} {total:>12,.2f}")
-
-print("Open connections:", pool.opened, "Busy:", pool.busy)
 pool.close()
 
-# Output (example):
-# IT       232,050.00
-# HR        98,000.00
+# Output (after the 5% IT raise):
+# IT       147,000.00
+# HR        51,000.00
 # Sales    102,000.00
 # Legal          0.00
-# Open connections: 4 Busy: 0
 ```
 
 **What happened:**
 
-- `oracledb.create_pool(...)` takes the same `user`, `password` and `dsn` arguments as `connect()`, plus sizing options.
-- `pool.acquire()` lends you a connection; the `with` block hands it back automatically.
-- We combined the pool with the thread pool from [Chapter 25](/learn/python-25-concurrency/). Each thread borrowed its own connection. Note that a single connection should be used by only one thread at a time; a pool is the right way to give each thread one.
-- `pool.close()` closes all pooled connections when the program ends.
+- `ConnectionPool(...)` takes the same connection string, with extra connection arguments in `kwargs`, plus sizing options.
+- `pool.connection()` lends you a connection; the `with` block hands it back automatically (committing on success, like a normal connection block).
+- We combined the pool with the thread pool from [Chapter 25](/learn/python-25-concurrency/). Each thread borrowed its own connection. A single connection should be used by only one thread at a time; a pool is the right way to give each thread one.
+- `conn.execute(...)` is a shortcut that makes a cursor for you, just like in `sqlite3`.
 
-Use a pool whenever a long-running program (a web service, a monitoring daemon) runs many short database jobs. For a script that connects once, does its work and exits, a plain `connect()` is fine.
+Use a pool whenever a long-running program (a web service, a background worker) runs many short database jobs. For a script that connects once, does its work and exits, a plain `connect()` is fine.
 
 ## SQLAlchemy: a higher-level toolkit
 
-Writing raw SQL through a driver gives you full control. But in bigger applications you may want help building queries, mapping rows to Python objects, and switching between databases. **SQLAlchemy** is Python's most popular library for this. It sits on top of the drivers you have just learned (`sqlite3`, `oracledb`, and others).
+Writing raw SQL through a driver gives you full control. But in bigger applications you may want help building queries, mapping rows to Python objects, and switching between databases. **SQLAlchemy** is Python's most popular library for this. It sits on top of the drivers you have just learned (`sqlite3`, `psycopg`, and others).
 
 ```bash
 python -m pip install sqlalchemy
@@ -622,28 +549,28 @@ Everything starts with an **engine**, which knows how to reach your database and
 from sqlalchemy import create_engine
 
 engine = create_engine("sqlite:///shop2.db")            # SQLite file
-# Oracle with python-oracledb (Thin mode):
-# "oracle+oracledb://shop:PASSWORD@localhost:1521/?service_name=FREEPDB1"
+# PostgreSQL with psycopg 3:
+# "postgresql+psycopg://postgres:PASSWORD@localhost:5432/postgres"
 ```
 
-For Oracle, build the URL with `URL.create()`, so the password is never typed into the code and special characters in it need no escaping:
+For a server database, build the URL with `URL.create()`, so the password is never typed into the code and special characters in it need no escaping:
 
 ```python
 import os
 from sqlalchemy import create_engine, URL
 
 url = URL.create(
-    "oracle+oracledb",
+    "postgresql+psycopg",
     username=os.environ["DB_USER"],
     password=os.environ["DB_PASSWORD"],
     host="localhost",
-    port=1521,
-    query={"service_name": "FREEPDB1"},
+    port=5432,
+    database="postgres",
 )
 engine = create_engine(url)
 ```
 
-The examples below use SQLite so you can run them right away. The same code works against Oracle by changing only the engine.
+The examples below use SQLite so you can run them right away. The same code works against PostgreSQL by changing only the engine.
 
 ### Core: tables and statements in Python
 
@@ -692,7 +619,7 @@ with engine.connect() as conn:
 
 - `Table(...)` described the table in Python; `metadata.create_all(engine)` created it.
 - `engine.begin()` opened a connection inside a transaction that commits when the block ends, or rolls back on an error.
-- `select(...).where(...)` built a query. Printing it shows the SQL. Notice `:price_1`: SQLAlchemy **always uses bind variables** for values, so you get injection safety and statement reuse for free.
+- `select(...).where(...)` built a query. Printing it shows the SQL. Notice `:price_1`: SQLAlchemy **always uses placeholders** for values, so you get injection safety and statement reuse for free.
 - `text()` lets you write raw SQL when you prefer, still with `:name` binds. `.scalar()` returns the first column of the first row.
 - Rows behave like tuples but also allow `row.name` access.
 
@@ -752,7 +679,7 @@ with Session(engine) as session:
 - `session.scalars(stmt)` runs a query and gives you `Server` objects rather than tuples. `.one()` insists on exactly one result.
 - Changing `db01.disk_used_pct` and committing generated the `UPDATE` automatically. `session.get(Server, id)` fetches by primary key.
 
-When should you use what? Raw drivers are perfect for scripts, DBA tools and performance-critical code where you want exact SQL. SQLAlchemy Core is good when you build queries dynamically. The ORM shines in applications with many related tables and business logic. Many projects mix them.
+When should you use what? Raw drivers are perfect for scripts, small tools and performance-critical code where you want exact SQL. SQLAlchemy Core is good when you build queries dynamically. The ORM shines in applications with many related tables and business logic. Many projects mix them.
 
 ## Common mistakes
 
@@ -765,7 +692,7 @@ conn.close()
 # No error, but the row is still there next time.
 ```
 
-Fix: call `conn.commit()` before closing (or use `with conn:` in sqlite3). The same is true in Oracle.
+Fix: call `conn.commit()` before closing (or use `with conn:` in sqlite3). Any driver behaves the same way: uncommitted changes are lost.
 
 **2. Building SQL with f-strings**
 
@@ -776,7 +703,7 @@ cur.execute(f"SELECT * FROM employees WHERE name = '{name}'")
 # ...and is open to SQL injection.
 ```
 
-Fix: `cur.execute("SELECT * FROM employees WHERE name = :name", {"name": name})`.
+Fix: `cur.execute("SELECT * FROM employees WHERE name = ?", (name,))` in sqlite3, or `%s` in psycopg.
 
 **3. Passing one value without a tuple**
 
@@ -788,44 +715,42 @@ conn.execute("SELECT * FROM products WHERE name = ?", "Mug")
 
 A string is itself a sequence, so its three letters were treated as three values. Fix: `("Mug",)`.
 
-**4. Ending Oracle SQL with a semicolon**
+**4. Formatting the SQL yourself with %**
 
 ```python
-cur.execute("SELECT * FROM employees;")
-# oracledb.exceptions.DatabaseError: ORA-00911: invalid character
+cur.execute("SELECT * FROM employees WHERE name = '%s'" % name)
 ```
 
-(Recent Oracle releases word this message more helpfully, but the cause is the same.) Semicolons belong to SQL\*Plus, not to SQL itself. Fix: remove it. The exception is a PL/SQL block, which must end with `END;`.
+It looks like a psycopg placeholder, but the `%` operator pasted the value into the text before psycopg ever saw it, so it is open to injection again. Fix: pass the values separately, `cur.execute("SELECT * FROM employees WHERE name = %s", (name,))`, with no quotes around `%s`.
 
-**5. Trying to bind a table name**
+**5. Trying to use a placeholder for a table name**
 
 ```python
-cur.execute("SELECT COUNT(*) FROM :tab", tab="EMPLOYEES")
-# ORA-00903: invalid table name
+conn.execute("SELECT COUNT(*) FROM ?", ("products",))
+# sqlite3.OperationalError: near "?": syntax error
 ```
 
-Binds are for values only. Fix: validate the name against an allow-list, then build the text: `if tab in {"EMPLOYEES", "DEPTS"}: cur.execute(f"SELECT COUNT(*) FROM {tab}")`.
+Placeholders are for values only. Fix: validate the name against an allow-list, then build the text: `if tab in {"products", "orders"}: conn.execute(f"SELECT COUNT(*) FROM {tab}")`.
 
 **6. Hard-coding passwords**
 
 ```python
-conn = oracledb.connect(user="shop", password="Summer2026!", dsn="...")
+conn = psycopg.connect("host=db.example.com user=app password=Summer2026!")
 ```
 
-No error, but the password now lives in every copy of the file. Fix: read it from an environment variable or `getpass.getpass()`, or use a wallet or secrets manager as your organisation prefers.
+No error, but the password now lives in every copy of the file. Fix: read it from an environment variable or `getpass.getpass()`, or use a secrets manager.
 
 ## Summary
 
 - All Python database drivers follow the DB-API: connect, cursor, execute, fetch, commit or roll back, close.
 - `sqlite3` is built in and needs no server. Use `?` or `:name` placeholders, `executemany()` for bulk inserts, `row_factory = sqlite3.Row` for name access, and `with conn:` for automatic commit/rollback.
-- **Never** put values into SQL with string formatting. Placeholders (bind variables) prevent SQL injection.
-- python-oracledb runs in **Thin mode** by default, with no Oracle Client needed; Thick mode is enabled with `oracledb.init_oracle_client()`.
-- Connect with `oracledb.connect(user=..., password=..., dsn="host:port/service_name")`, and keep passwords in environment variables or `getpass`.
-- Oracle binds (`:name`) can be passed as a dict, as keyword arguments, or by position. They also let Oracle reuse parsed statements from the shared pool, avoiding costly hard parses.
-- `fetchone()`, `fetchmany(n)`, `fetchall()` and iterating the cursor read results; `cur.arraysize` tunes batch size.
-- `executemany()` loads many rows in one round trip. Commit explicitly; uncommitted work is rolled back when the connection closes.
-- `oracledb.create_pool()` plus `pool.acquire()` reuses connections in long-running programs.
-- SQLAlchemy Core builds SQL in Python; the ORM maps classes to tables. Both use bind variables automatically.
+- **Never** put values into SQL with string formatting. Placeholders prevent SQL injection.
+- For a server database such as PostgreSQL, `psycopg.connect(conninfo, password=...)` opens a connection; keep passwords in environment variables or `getpass`. Its placeholders are `%s` and `%(name)s`.
+- Placeholders also let the server prepare a statement once and reuse it, instead of parsing it again every time.
+- `fetchone()`, `fetchmany(n)`, `fetchall()` and iterating the cursor read results.
+- `executemany()` loads many rows at once. A `with` block on a psycopg connection commits on success and rolls back on error; `conn.transaction()` gives you smaller units.
+- `psycopg_pool.ConnectionPool` plus `pool.connection()` reuses connections in long-running programs.
+- SQLAlchemy Core builds SQL in Python; the ORM maps classes to tables. Both use placeholders automatically.
 
 ## Exercises
 
@@ -834,9 +759,9 @@ No error, but the password now lives in every copy of the file. Fix: read it fro
 3. **Name access.** Rewrite Exercise 1's query using `sqlite3.Row` and print each student as `"Name: X, Grade: Y"` using column names.
 4. **Injection test.** Write a function `find_student(conn, name)` that uses a placeholder. Show that calling it with `"x' OR '1'='1"` returns an empty list.
 5. **Safe transfer.** Create an `accounts(owner TEXT, balance REAL)` table with two accounts. Write `transfer(conn, src, dst, amount)` that rolls back and prints a message if the source balance would go below zero, and commits otherwise. Test both cases.
-6. **Log loader.** Given a list of log lines like `"2026-10-24 10:01:22 ERROR disk full on /u01"`, parse each into `(date, time, level, message)` and load them into a SQLite table with `executemany()`. Then print a count per level using `GROUP BY`.
-7. **Oracle query with binds.** Write a python-oracledb script (Thin mode) that reads the password with `getpass`, connects with an Easy Connect DSN from an environment variable, and prints every employee in a department given on the command line (`sys.argv[1]`), using a bind variable.
-8. **Spot the parsing problem.** Explain, in two or three sentences, what happens in Oracle's shared pool when this loop runs 50,000 times, and rewrite it: `cur.execute(f"UPDATE stock SET qty = qty - 1 WHERE item_id = {item_id}")`.
+6. **Log loader.** Given a list of log lines like `"2026-10-24 10:01:22 ERROR disk full on /data"`, parse each into `(date, time, level, message)` and load them into a SQLite table with `executemany()`. Then print a count per level using `GROUP BY`.
+7. **Server query with placeholders.** Write a psycopg script that reads the password with `getpass`, takes the connection string from an environment variable, and prints every employee in a department given on the command line (`sys.argv[1]`), using a placeholder.
+8. **Spot the parsing problem.** Explain, in two or three sentences, what goes wrong when this loop runs 50,000 times, and rewrite it: `cur.execute(f"UPDATE stock SET qty = qty - 1 WHERE item_id = {item_id}")`.
 9. **ORM inventory (challenge).** With SQLAlchemy ORM and SQLite, define an `Item` class with `id`, `name`, `qty`, and `reorder_level`. Add four items, then query and print every item whose `qty` is below its `reorder_level`. Finally, "restock" those items by setting `qty` to `reorder_level * 2` and commit.
 
 ## Solutions
@@ -954,10 +879,10 @@ print(conn.execute("SELECT * FROM accounts").fetchall())
 import sqlite3
 
 lines = [
-    "2026-10-24 10:01:22 ERROR disk full on /u01",
+    "2026-10-24 10:01:22 ERROR disk full on /data",
     "2026-10-24 10:02:05 INFO backup started",
     "2026-10-24 10:05:40 WARNING high CPU on db01",
-    "2026-10-24 10:07:13 ERROR listener not responding",
+    "2026-10-24 10:07:13 ERROR web service not responding",
     "2026-10-24 10:09:59 INFO backup finished",
 ]
 
@@ -980,28 +905,25 @@ for level, count in conn.execute(
 
 **7.**
 
-```python
+```py
 import getpass
 import os
 import sys
-import oracledb
+import psycopg
 
 def main():
     if len(sys.argv) != 2:
         print("Usage: python by_dept.py DEPT")
         sys.exit(1)
     dept = sys.argv[1]
-    user = os.environ.get("DB_USER", "shop")
-    dsn = os.environ.get("DB_DSN", "localhost:1521/FREEPDB1")
-    password = getpass.getpass(f"Password for {user}@{dsn}: ")
+    conninfo = os.environ.get("DB_CONNINFO", "host=localhost dbname=postgres user=postgres")
+    password = getpass.getpass("Database password: ")
 
-    with oracledb.connect(user=user, password=password, dsn=dsn) as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT name, salary FROM employees WHERE dept = :dept ORDER BY name",
-                dept=dept,
-            )
-            rows = cur.fetchall()
+    with psycopg.connect(conninfo, password=password) as conn:
+        rows = conn.execute(
+            "SELECT name, salary FROM employees WHERE dept = %s ORDER BY name",
+            (dept,),
+        ).fetchall()
     if not rows:
         print(f"No employees in {dept}")
     for name, salary in rows:
@@ -1011,12 +933,12 @@ if __name__ == "__main__":
     main()
 ```
 
-**8.** Each loop iteration produces SQL text with a different literal number, so Oracle treats all 50,000 statements as different. Each must be hard parsed, and each parsed copy takes space in the shared pool, wasting CPU and memory and causing contention for other sessions. With a bind variable, the text is identical every time and Oracle reuses one parsed statement. Even better, send all ids in one batch:
+**8.** Each loop iteration produces SQL text with a different literal number, so the database treats all 50,000 statements as different and must parse and plan every one, wasting CPU on the server. It is also open to injection if `item_id` ever comes from a user. With a placeholder, the text is identical every time and the server can reuse one prepared statement. Even better, send all ids in one call:
 
 ```python
 cur.executemany(
-    "UPDATE stock SET qty = qty - 1 WHERE item_id = :item_id",
-    [{"item_id": i} for i in item_ids],
+    "UPDATE stock SET qty = qty - 1 WHERE item_id = %s",
+    [(i,) for i in item_ids],
 )
 conn.commit()
 ```

@@ -12,11 +12,11 @@ In [Chapter 6](/learn/python-06-strings-in-depth/) you learned string methods li
 
 - "Find every phone number" — but you do not know the numbers.
 - "Is this a valid date like 2026-03-14?" — any date, not one particular date.
-- "Pull out every error code that looks like `ORA-` followed by five digits."
+- "Pull out every error code that looks like `ERR-` followed by five digits."
 
 A **regular expression** (usually shortened to **regex**) is a small pattern that describes the shape of the text you want. Think of it as a very precise "wanted" poster: not "find John Smith", but "find a man, about six feet tall, with a beard and a red hat". The regex engine then walks through the text and finds everything that fits the description.
 
-Regular expressions are not unique to Python. The same ideas work in `grep`, in text editors such as VS Code (search with the `.*` button turned on), in SQL (`REGEXP_LIKE` in Oracle, for example), and in almost every programming language. Time spent learning them pays off everywhere.
+Regular expressions are not unique to Python. The same ideas work in `grep`, in text editors such as VS Code (search with the `.*` button turned on), in SQL (`REGEXP_LIKE` or `~` in many databases), and in almost every programming language. Time spent learning them pays off everywhere.
 
 ## The `re` module and raw strings
 
@@ -92,11 +92,11 @@ A **quantifier** follows a piece of pattern and says how many times it may repea
 ['1234', '9876']
 >>> re.findall(r"colou?r", "color or colour?")
 ['color', 'colour']
->>> re.findall(r"ORA-\d{5}", "Hit ORA-01555 then ORA-600 then ORA-00060")
-['ORA-01555', 'ORA-00060']
+>>> re.findall(r"ERR-\d{5}", "Hit ERR-01555 then ERR-600 then ERR-00060")
+['ERR-01555', 'ERR-00060']
 ```
 
-**What happened:** look closely at the second example. `\d{4}` found `9876` inside `98765`, because it only asks for four digits in a row and does not care what comes next. The last example found two Oracle-style error codes with exactly five digits and ignored `ORA-600`, which has only three. Fixing the "inside a longer number" problem is the job of anchors and boundaries.
+**What happened:** look closely at the second example. `\d{4}` found `9876` inside `98765`, because it only asks for four digits in a row and does not care what comes next. The last example found two error codes with exactly five digits and ignored `ERR-600`, which has only three. Fixing the "inside a longer number" problem is the job of anchors and boundaries.
 
 ### Anchors and boundaries: "where"
 
@@ -372,11 +372,11 @@ import re
 log = """INFO start
 error: disk full
 WARN slow query
-Error: listener down"""
+Error: web server down"""
 
 print(re.findall(r"^error.*$", log, flags=re.IGNORECASE | re.MULTILINE))
 # Output:
-# ['error: disk full', 'Error: listener down']
+# ['error: disk full', 'Error: web server down']
 ```
 
 Combine flags with `|`. Without `re.MULTILINE`, `^` would only match at the very start of the whole text.
@@ -386,9 +386,9 @@ If you use the same pattern many times, for example inside a loop over a million
 ```python
 import re
 
-ERROR_CODE = re.compile(r"\bORA-(\d{5})\b")
+ERROR_CODE = re.compile(r"\bERR-(\d{5})\b")
 
-lines = ["ORA-01555: snapshot too old", "Completed", "ORA-00060: deadlock detected"]
+lines = ["ERR-01555: request timed out", "Completed", "ERR-00060: deadlock detected"]
 for line in lines:
     m = ERROR_CODE.search(line)
     if m:
@@ -491,70 +491,70 @@ for e in errors:
 
 **What happened:** one verbose, commented pattern describes the whole line. Named groups turn each line into a dictionary. Lines that do not fit are counted rather than crashing the program. The timestamp is parsed with `strptime` from [Chapter 19](/learn/python-19-working-with-data/) (`%b` is the short month name, `%z` the offset). `Counter`, a dictionary that counts things, comes from the `collections` module; [Chapter 21](/learn/python-21-a-tour-of-the-standard-library/) covers it properly, but `most_common(n)` already speaks for itself.
 
-## Worked example: an Oracle-style alert log
+## Worked example: a multi-line application log
 
-Database servers keep an "alert log" of important events. Here is a simplified excerpt in the style of an Oracle alert log, where each timestamp line is followed by one or more message lines:
+Many servers keep an event log where each timestamp line is followed by one or more message lines. Here is a simplified excerpt from an imaginary web application's log, with its own error codes such as `ERR-01555`:
 
 ```python
 import re
 from collections import defaultdict
 
-alert_log = """\
+app_log = """\
 2026-03-14T02:00:01.120+00:00
-Thread 1 advanced to log sequence 4512
+Worker pool resized to 8 workers
 2026-03-14T02:14:55.870+00:00
-ORA-01555: snapshot too old: rollback segment number 7 with name "_SYSSMU7$" too small
+ERR-01555: request timed out: worker 7 waited 30 s for "orders-api"
 2026-03-14T03:02:10.004+00:00
-Errors in file /u01/app/oracle/diag/rdbms/prod/PROD1/trace/PROD1_ora_31337.trc:
-ORA-00600: internal error code, arguments: [kcbz_check_objd_typ], [0], [], [], []
+Crash report written to /var/log/shopapp/crash/worker_31337.dump:
+ERR-00600: internal error, arguments: [cache_index_check], [0], [], [], []
 2026-03-14T03:40:22.300+00:00
-ORA-01653: unable to extend table APP.ORDERS by 1024 in tablespace USERS
+ERR-01653: disk full: could not write 1024 KB to /data/uploads
 2026-03-14T04:05:00.000+00:00
-ORA-01555: snapshot too old: rollback segment number 3 with name "_SYSSMU3$" too small
+ERR-01555: request timed out: worker 3 waited 30 s for "payments-api"
 """
 
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+[+-]\d{2}:\d{2}$")
-ORA = re.compile(r"\b(ORA-\d{5}):\s*(.*)")
-TRACE = re.compile(r"Errors in file (\S+\.trc)")
+ERR = re.compile(r"\b(ERR-\d{5}):\s*(.*)")
+DUMP = re.compile(r"Crash report written to (\S+\.dump)")
 ARGS = re.compile(r"\[([^\]]*)\]")
 
 current_time = None
-pending_trace = None
+pending_dump = None
 by_code = defaultdict(list)
 
-for line in alert_log.splitlines():
+for line in app_log.splitlines():
     if TIMESTAMP.match(line):
         current_time = line[:19]
-        pending_trace = None
+        pending_dump = None
         continue
-    if t := TRACE.search(line):
-        pending_trace = t.group(1)
+    if d := DUMP.search(line):
+        pending_dump = d.group(1)
         continue
-    if m := ORA.search(line):
+    if m := ERR.search(line):
         code, message = m.groups()
         entry = {"time": current_time, "message": message[:45]}
-        if code == "ORA-00600":
+        if code == "ERR-00600":
             entry["first_arg"] = ARGS.findall(message)[0]
-            entry["trace"] = pending_trace
+            entry["dump"] = pending_dump
         by_code[code].append(entry)
 
 for code in sorted(by_code):
     events = by_code[code]
     print(f"{code}  x{len(events)}  last at {events[-1]['time']}")
-internal = by_code["ORA-00600"][0]
-print("ORA-00600 first argument:", internal["first_arg"])
-print("Trace file:", internal["trace"].rsplit("/", 1)[-1])
+internal = by_code["ERR-00600"][0]
+print("ERR-00600 first argument:", internal["first_arg"])
+print("Crash dump:", internal["dump"].rsplit("/", 1)[-1])
 # Output:
-# ORA-00600  x1  last at 2026-03-14T03:02:10
-# ORA-01555  x2  last at 2026-03-14T04:05:00
-# ORA-01653  x1  last at 2026-03-14T03:40:22
-# ORA-00600 first argument: kcbz_check_objd_typ
-# Trace file: PROD1_ora_31337.trc
+# ERR-00600  x1  last at 2026-03-14T03:02:10
+# ERR-01555  x2  last at 2026-03-14T04:05:00
+# ERR-01653  x1  last at 2026-03-14T03:40:22
+# ERR-00600 first argument: cache_index_check
+# Crash dump: worker_31337.dump
 ```
 
-**What happened:** this example handles a format where one event spans several lines. We remember the most recent timestamp in `current_time` and attach it to each error that follows. A "Errors in file" line is remembered as `pending_trace` so that the next `ORA-00600` can be linked to its trace file. `ARGS.findall` pulls out the bracketed arguments; for an internal error like this, the first argument is what support engineers search for. `defaultdict(list)` (also from `collections`, [Chapter 21](/learn/python-21-a-tour-of-the-standard-library/)) creates an empty list the first time a code is seen.
+**What happened:** this example handles a format where one event spans several lines. We remember the most recent timestamp in `current_time` and attach it to each error that follows. A "Crash report written to" line is remembered as `pending_dump` so that the next `ERR-00600` can be linked to its crash dump file. `ARGS.findall` pulls out the bracketed arguments; for an internal error like this, the first argument is what an engineer would search for. `defaultdict(list)` (also from `collections`, [Chapter 21](/learn/python-21-a-tour-of-the-standard-library/)) creates an empty list the first time a code is seen.
 
-Two small new things appear here. The **walrus operator** `:=` (Python 3.8+) assigns and tests in one step: `if m := ORA.search(line):` means "store the result in `m`, and continue only if it is not `None`." It is a neat fit for regex code. And `rsplit("/", 1)[-1]` is a plain string method: split once from the right and keep the last piece, the file name.
+Two small new things appear here. The **walrus operator** `:=` (Python 3.8+) assigns and tests in one step: `if m := ERR.search(line):` means "store the result in `m`, and continue only if it is not `None`." It is a neat fit for regex code. And `rsplit("/", 1)[-1]` is a plain string method: split once from the right and keep the last piece, the file name.
 
 Notice the balance: regex where the shape varies (codes, timestamps, bracketed arguments), plain string methods where the job is simple. That is good practice.
 
@@ -565,7 +565,7 @@ Regex is powerful, but a clever regex that nobody can read is a liability. Befor
 | Task | Simpler tool |
 | --- | --- |
 | Does the text contain "ERROR"? | `"ERROR" in line` |
-| Does it start with a prefix? | `line.startswith("ORA-")` |
+| Does it start with a prefix? | `line.startswith("ERR-")` |
 | Split on one fixed separator | `line.split(",")` |
 | Replace fixed text | `text.replace("foo", "bar")` |
 | Is this all digits? | `text.isdigit()` |
@@ -621,11 +621,11 @@ print(re.findall(r"192.168.1.1", "ip 192.168.1.1 and 192x168y1z1"))
 
 ```python
 import re
-print(re.findall(r'"(.*)"', 'name="Asha" role="DBA"'))
-# Output: ['Asha" role="DBA']
+print(re.findall(r'"(.*)"', 'name="Asha" role="admin"'))
+# Output: ['Asha" role="admin']
 ```
 
-Fix: make it lazy, `r'"(.*?)"'`, or exclude the quote: `r'"([^"]*)"'`. Both give `['Asha', 'DBA']`.
+Fix: make it lazy, `r'"(.*?)"'`, or exclude the quote: `r'"([^"]*)"'`. Both give `['Asha', 'admin']`.
 
 **6. Validating with `search` instead of `fullmatch`.**
 
@@ -757,7 +757,7 @@ lines = [
     "2026-03-14 10:00 INFO started",
     "2026-03-14 10:01 error disk full",
     "2026-03-14 10:02 Warning slow query",
-    "2026-03-14 10:03 ERROR listener down",
+    "2026-03-14 10:03 ERROR web server down",
     "2026-03-14 10:04 informational banner",
 ]
 counts = Counter()

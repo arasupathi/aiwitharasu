@@ -61,7 +61,7 @@ What it tells you:
 
 **Worked example: a shopping bill.** You buy 2 pens, 3 notebooks and 1 eraser. Prices are ₹10, ₹40 and ₹5. The bill is the dot product (2, 3, 1) · (10, 40, 5) = 20 + 120 + 5 = ₹145.
 
-**Why ML needs it:** a simple model computes "weights · inputs", which is exactly this shopping bill. Search engines and Oracle AI Vector Search compare meanings with dot products.
+**Why ML needs it:** a simple model computes "weights · inputs", which is exactly this shopping bill. Search engines and vector databases compare meanings with dot products.
 
 ### Try it
 

@@ -14,7 +14,7 @@ A useful comparison: a shell script is like a quick note on a sticky pad. A Pyth
 
 ## Running other programs with subprocess
 
-Sooner or later your script needs to run another program: `ping`, `df`, `git`, `sqlplus`, a backup tool. The `subprocess` module does this. Its main function is `subprocess.run()`.
+Sooner or later your script needs to run another program: `ping`, `df`, `git`, `ffmpeg`, a backup tool. The `subprocess` module does this. Its main function is `subprocess.run()`.
 
 A **process** is a running program. When your Python script starts another program, that program is a **child process**. It has its own output streams: **stdout** (normal output) and **stderr** (error messages), plus a **return code**, a number that is 0 when everything went well and non-zero when something failed.
 
@@ -211,7 +211,7 @@ def run_remote(host: str, user: str, command: str, key_file: str | None = None) 
         client.close()
 
 if __name__ == "__main__":
-    print(run_remote("db01.example.com", "oracle", "df -h /u01"))
+    print(run_remote("web01.example.com", "deploy", "df -h /data"))
 ```
 
 **What happened.** `exec_command()` starts the command on the server and returns three file-like objects. We waited for the exit status, then read everything the command printed. The `finally` block makes sure the connection is closed even if something fails. If the server's host key is not in `known_hosts`, `RejectPolicy` raises `paramiko.SSHException` and nothing is sent, which is exactly what you want.
@@ -228,10 +228,10 @@ import paramiko
 client = paramiko.SSHClient()
 client.load_system_host_keys()
 client.set_missing_host_key_policy(paramiko.RejectPolicy())
-client.connect("db01.example.com", username="oracle", timeout=10)
+client.connect("web01.example.com", username="deploy", timeout=10)
 try:
     with client.open_sftp() as sftp:
-        sftp.get("/u01/app/oracle/diag/alert.log", "alert_db01.log")  # download
+        sftp.get("/var/log/shopapp/app.log", "app_web01.log")  # download
         sftp.put("check_script.sh", "/tmp/check_script.sh")           # upload
         for entry in sftp.listdir_attr("/tmp"):
             print(entry.filename, entry.st_size)
@@ -396,7 +396,7 @@ max_age_days = 7
 
 [alerts]
 disk_warning_percent = 85
-recipients = ["ops@example.com", "dba@example.com"]
+recipients = ["ops@example.com", "admin@example.com"]
 
 [[servers]]
 name = "db01"
@@ -420,7 +420,7 @@ for server in cfg["servers"]:
     print(server["name"], server["port"])
 # Output:
 # 7
-# ['ops@example.com', 'dba@example.com']
+# ['ops@example.com', 'admin@example.com']
 # db01 22
 # db02 2222
 ```
@@ -623,11 +623,11 @@ Each call added another handler to the same logger. Fix: configure logging exact
 **5. Using AutoAddPolicy "to make the error go away".**
 
 ```python
-client.connect("db01.example.com", username="oracle")
+client.connect("web01.example.com", username="deploy")
 # paramiko.ssh_exception.SSHException: Server 'db01.example.com' not found in known_hosts
 ```
 
-Switching to `AutoAddPolicy()` hides the message but trusts any server, including a fake one. Fix: run `ssh oracle@db01.example.com` once from a terminal, check and accept the fingerprint, then keep `RejectPolicy` and `load_system_host_keys()`.
+Switching to `AutoAddPolicy()` hides the message but trusts any server, including a fake one. Fix: run `ssh deploy@web01.example.com` once from a terminal, check and accept the fingerprint, then keep `RejectPolicy` and `load_system_host_keys()`.
 
 **6. A cron job that works by hand but not from cron.** There is no error message, the job simply does nothing, or the log says `ModuleNotFoundError: No module named 'paramiko'`. cron used the system Python, not your venv. Fix: put the full path of the venv's interpreter in the crontab line, and redirect output to a file so you can see errors.
 
@@ -789,7 +789,7 @@ print(m.get_content())
 ```python
 import paramiko
 
-def run_on_servers(hosts: list[str], command: str, user: str = "oracle") -> dict[str, str]:
+def run_on_servers(hosts: list[str], command: str, user: str = "deploy") -> dict[str, str]:
     results: dict[str, str] = {}
     for host in hosts:
         client = paramiko.SSHClient()

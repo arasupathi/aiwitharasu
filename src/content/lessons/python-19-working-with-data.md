@@ -271,7 +271,7 @@ from pathlib import Path
 config = {
     "database": {"host": "db01.example.com", "port": 1521, "service": "ORCLPDB1"},
     "thresholds": {"disk_pct": 90, "cpu_pct": 85},
-    "notify": ["dba-team@example.com"],
+    "notify": ["ops-team@example.com"],
 }
 
 with open("config.json", "w", encoding="utf-8") as f:

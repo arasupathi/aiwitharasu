@@ -494,7 +494,7 @@ report.to_csv("store_report.csv", index=False)
 
 ### pandas and databases
 
-pandas works well with the databases from [Chapter 26](/learn/python-26-python-and-databases/). `to_sql()` writes a DataFrame into a table, and `read_sql()` runs a query and gives you the result as a DataFrame. pandas accepts a `sqlite3` connection directly; for other databases, including Oracle, pass a SQLAlchemy engine (for example one built with `URL.create("oracle+oracledb", ...)` as shown in [Chapter 26](/learn/python-26-python-and-databases/)).
+pandas works well with the databases from [Chapter 26](/learn/python-26-python-and-databases/). `to_sql()` writes a DataFrame into a table, and `read_sql()` runs a query and gives you the result as a DataFrame. pandas accepts a `sqlite3` connection directly; for other databases, such as PostgreSQL, pass a SQLAlchemy engine (for example one built with `URL.create("postgresql+psycopg", ...)` as shown in [Chapter 26](/learn/python-26-python-and-databases/)).
 
 ```python
 import sqlite3

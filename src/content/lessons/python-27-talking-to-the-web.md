@@ -194,7 +194,7 @@ To send JSON, pass a Python object as `json=`. `requests` converts it and sets t
 ```python
 import requests
 
-ticket = {"title": "Tablespace USERS 92% full", "priority": "high", "host": "db02"}
+ticket = {"title": "Disk /data 92% full", "priority": "high", "host": "db02"}
 response = requests.post("https://httpbin.org/post", json=ticket, timeout=10)
 
 print(response.status_code)
@@ -204,7 +204,7 @@ print(echo["headers"]["Content-Type"])
 
 # Output:
 # 200
-# {'host': 'db02', 'priority': 'high', 'title': 'Tablespace USERS 92% full'}
+# {'host': 'db02', 'priority': 'high', 'title': 'Disk /data 92% full'}
 # application/json
 ```
 
@@ -829,7 +829,7 @@ import os
 import requests
 
 token = os.environ.get("API_TOKEN", "test")
-ticket = {"title": "Listener down", "host": "db03", "severity": "critical"}
+ticket = {"title": "Web server down", "host": "db03", "severity": "critical"}
 r = requests.post("https://httpbin.org/post", json=ticket,
                   headers={"Authorization": f"Bearer {token}"}, timeout=10)
 r.raise_for_status()
@@ -837,7 +837,7 @@ echo = r.json()
 print(echo["json"])
 print(echo["headers"]["Authorization"])
 # Output:
-# {'host': 'db03', 'severity': 'critical', 'title': 'Listener down'}
+# {'host': 'db03', 'severity': 'critical', 'title': 'Web server down'}
 # Bearer test
 ```
 

@@ -465,7 +465,7 @@ with open("cfg.json", encoding="utf-8") as f:
 | `smtplib`, `email` | sending mail | 29 |
 | `timeit`, `cProfile`, `pstats` | measuring speed | 30 |
 
-Popular third-party packages: `requests` / `httpx` (HTTP), `fastapi` (APIs), `sqlalchemy` (databases), `oracledb` (Oracle), `pandas` / `numpy` / `matplotlib` (data), `pytest` (tests), `paramiko` (SSH), `ruff` / `mypy` (code quality).
+Popular third-party packages: `requests` / `httpx` (HTTP), `fastapi` (APIs), `sqlalchemy` (databases), `psycopg` (PostgreSQL), `pandas` / `numpy` / `matplotlib` (data), `pytest` (tests), `paramiko` (SSH), `ruff` / `mypy` (code quality).
 
 ### Command-line essentials
 

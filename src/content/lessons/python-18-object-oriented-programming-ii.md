@@ -228,12 +228,12 @@ class SmsNotifier(Notifier):
         print(f"SMS to {self.number}: {message[:20]}")
 
 
-channels = [EmailNotifier("dba-team@example.com"), SmsNotifier("+15550100")]
+channels = [EmailNotifier("ops-team@example.com"), SmsNotifier("+15550100")]
 for ch in channels:
-    ch.alert("Tablespace USERS is 97% full")
+    ch.alert("Disk /data is 97% full")
 # Output:
-# Email to dba-team@example.com: ALERT: Tablespace USERS is 97% full
-# SMS to +15550100: ALERT: Tablespace US
+# Email to ops-team@example.com: ALERT: Disk /data is 97% full
+# SMS to +15550100: ALERT: Disk /data is
 ```
 
 **What happened:** `Notifier` inherits from `ABC`, and `send` is marked `@abstractmethod`. The method body is just a docstring, which is enough to make it valid Python. Every child must provide its own `send`. The shared `alert` method is written once and works for every kind of notifier.
@@ -730,7 +730,7 @@ This runs, but it is a design mistake: you cannot give one car a different engin
 5. **Inventory as a container.** Write a class `Stock` that wraps a dictionary of item names to quantities. Support `len(stock)`, `"bolts" in stock`, `stock["bolts"]`, and `for name in stock`.
 6. **Frozen coordinates.** Write a frozen dataclass `City(name, lat, lon)`. Put three cities into a set, including one duplicate, and show the set has two members. Show that changing an attribute raises an error.
 7. **Abstract reports.** Write an abstract class `Report` with an abstract method `rows()` and a normal method `render()` that prints a title and each row. Write `DiskReport` and `UserReport` subclasses with their own `rows()`. Show that `Report()` cannot be created.
-8. **Challenge: alert-log severity.** Write a dataclass `Alert` with fields `severity: int`, `code: str` and `text: str`, using `order=True` so that alerts sort by severity first (hint: field order decides). Add a `__str__` like `"[3] ORA-01555 snapshot too old"`. Write a class `AlertBook` (composition) holding alerts, with `add()`, `__len__`, `__iter__`, and a method `worst(n)` returning the `n` highest-severity alerts.
+8. **Challenge: alert severity.** Write a dataclass `Alert` with fields `severity: int`, `code: str` and `text: str`, using `order=True` so that alerts sort by severity first (hint: field order decides). Add a `__str__` like `"[3] ERR-01555 request timed out"`. Write a class `AlertBook` (composition) holding alerts, with `add()`, `__len__`, `__iter__`, and a method `worst(n)` returning the `n` highest-severity alerts.
 
 ## Solutions
 
@@ -979,18 +979,18 @@ class AlertBook:
 
 
 book = AlertBook()
-book.add(Alert(3, "ORA-01555", "snapshot too old"))
-book.add(Alert(5, "ORA-00600", "internal error"))
-book.add(Alert(1, "ORA-28002", "password will expire"))
-book.add(Alert(4, "ORA-01653", "unable to extend table"))
+book.add(Alert(3, "ERR-01555", "request timed out"))
+book.add(Alert(5, "ERR-00600", "internal error"))
+book.add(Alert(1, "ERR-28002", "password will expire"))
+book.add(Alert(4, "ERR-01653", "disk full"))
 
 print(len(book), "alerts")
 for a in book.worst(2):
     print(a)
 # Output:
 # 4 alerts
-# [5] ORA-00600 internal error
-# [4] ORA-01653 unable to extend table
+# [5] ERR-00600 internal error
+# [4] ERR-01653 disk full
 ```
 
 With `order=True`, dataclasses compare fields from top to bottom, so moving `severity` to the first position makes it the main sort key.

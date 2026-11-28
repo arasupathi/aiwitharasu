@@ -928,7 +928,7 @@ class LogEntry:
 lines = [
     "2026-03-01 10:15:02|INFO|Backup started",
     "2026-03-01 10:15:40|ERROR|Disk full on /u01",
-    "2026-03-01 10:16:00|CRITICAL|Listener down",
+    "2026-03-01 10:16:00|CRITICAL|Web server down",
 ]
 entries = [LogEntry.from_line(l) for l in lines]
 for e in entries:
@@ -936,7 +936,7 @@ for e in entries:
         print(e.timestamp, e.message)
 # Output:
 # 2026-03-01 10:15:40 Disk full on /u01
-# 2026-03-01 10:16:00 Listener down
+# 2026-03-01 10:16:00 Web server down
 ```
 
 `split("|", 2)` splits at most twice, so a message that itself contains `|` stays in one piece.

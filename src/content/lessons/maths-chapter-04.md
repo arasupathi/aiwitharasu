@@ -71,7 +71,7 @@ Cosine similarity is cos θ used as a score for "how alike are these two things?
 - Asha vs Bala: dot = 20 + 20 + 0 = 40. Lengths √41 ≈ 6.40 and √42 ≈ 6.48. Similarity ≈ 40 ÷ 41.5 ≈ **0.96**, very alike.
 - Asha vs Chitra: dot = 0 + 4 + 0 = 4. Lengths 6.40 and √26 ≈ 5.10. Similarity ≈ 4 ÷ 32.6 ≈ **0.12**, very different.
 
-A film app would recommend Bala's favourites to Asha. Oracle AI Vector Search does this same calculation on text and image vectors.
+A film app would recommend Bala's favourites to Asha. Vector databases do this same calculation on text and image vectors.
 
 ### Try it
 

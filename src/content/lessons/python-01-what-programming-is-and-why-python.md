@@ -118,7 +118,7 @@ for number in range(1, 4):
 
 **It comes with "batteries included".** Python ships with a large **standard library**: ready-made code for dates and times, files and folders, maths, reading CSV and JSON files, sending web requests, compressing files, and much more. You will tour it in [Chapter 21](/learn/python-21-a-tour-of-the-standard-library/).
 
-**It has a huge ecosystem.** Beyond the standard library, there are hundreds of thousands of free add-on **packages** written by other people. Need to read Excel files, draw charts, connect to Oracle, or build a website? Someone has already written a package for it. You will learn to install packages in [Chapter 15](/learn/python-15-modules-packages-pip-and-virtual-environments/).
+**It has a huge ecosystem.** Beyond the standard library, there are hundreds of thousands of free add-on **packages** written by other people. Need to read Excel files, draw charts, train a machine-learning model, or build a website? Someone has already written a package for it. You will learn to install packages in [Chapter 15](/learn/python-15-modules-packages-pip-and-virtual-environments/).
 
 **It runs everywhere, is free, and scales with you.** The same code generally runs on Windows, macOS and Linux. Beginners write ten-line scripts in it; large companies run enormous systems on it.
 
@@ -131,7 +131,7 @@ Here is a quick tour, so you can see where this course is heading.
 - **Automation and scripting.** Renaming a thousand files, cleaning up old logs, checking whether servers are reachable, filling in a spreadsheet every Monday. This is where many people get their first real payoff from Python. (Chapters 14, 21 and 29.)
 - **Data analysis.** Loading a large CSV, finding averages and trends, and drawing charts. ([Chapter 28](/learn/python-28-data-analysis-with-numpy-pandas-and-matplotlib/).)
 - **Web development and APIs.** Building websites and the services that apps talk to. ([Chapter 27](/learn/python-27-talking-to-the-web/).)
-- **Working with databases.** Querying, loading and checking data in SQLite, Oracle, PostgreSQL and others. ([Chapter 26](/learn/python-26-python-and-databases/).)
+- **Working with databases.** Querying, loading and checking data in SQLite, PostgreSQL and others. ([Chapter 26](/learn/python-26-python-and-databases/).)
 - **System administration and DevOps.** Many operations teams use Python to glue tools together and to automate routine checks. Our capstone project in [Chapter 31](/learn/python-31-capstone-project/) is a database health-check tool.
 - **Machine learning and AI.** Most of the popular AI tools are driven from Python.
 
