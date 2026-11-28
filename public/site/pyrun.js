@@ -7,8 +7,6 @@
   'use strict';
   var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
   var blocks = document.querySelectorAll('.prose pre[data-language="python"]');
-  if (!blocks.length) return;
-
   var pyPromise = null, ns = null, busy = false;
   function loadScript(src) {
     return new Promise(function (ok, fail) {
@@ -27,6 +25,10 @@
     }
     return pyPromise;
   }
+
+  // other pages (the weekly challenge) can borrow the same Python: window.aiwaPython(statusFn) -> Promise<pyodide>
+  window.aiwaPython = getPython;
+  if (!blocks.length) return;
 
   function clean(code) {
     // a few lesson examples show interactive-prompt style ">>> x"; strip the prompts
