@@ -3,7 +3,7 @@
 // A stage shows "Published" automatically once a lesson uses its number.
 export const stages = [
   { number: 1, title: 'AI basics and the key terms', summary: 'What AI is, how machine learning and deep learning fit inside it, and the words you will hear everywhere.' },
-  { number: 2, title: 'Python for beginners', summary: 'Enough Python to read and run AI code: variables, loops, functions, and the main data libraries.' },
+  { number: 2, title: 'Python from zero to advanced', summary: 'A complete Python course: from your first print() to functions, classes, files, testing, databases, web APIs, pandas and a capstone project.' },
   { number: 3, title: 'The maths behind machine learning', summary: 'Vectors, matrices, probability and gradients, explained with pictures before formulas.' },
   { number: 4, title: 'Machine learning', summary: 'How a model learns from data: regression, classification, training, testing and common mistakes.' },
   { number: 5, title: 'Deep learning and neural networks', summary: 'Neurons, layers, backpropagation, and why depth lets a network learn harder patterns.' },
