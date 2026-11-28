@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import 'katex/dist/katex.min.css';
 import { stages } from '../../data/roadmap.js';
+import { quizzes } from '../../data/quizzes/index.js';
 
 export async function getStaticPaths() {
   const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
@@ -20,6 +21,14 @@ const stage = stages.find((s) => s.number === lesson.data.stage);
 const pad = (n) => String(n).padStart(2, '0');
 const label = `${lesson.data.stage}.${lesson.data.number}`;
 const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const minutes = (l) => Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200));
+const mins = minutes(lesson);
+const quiz = quizzes[lesson.id];
+const quizJson = quiz ? JSON.stringify(quiz).replace(/</g, '\\u003c') : '';
+const nextLabel = next ? `${next.data.stage}.${next.data.number}` : '';
+const taIds = new Set((await getCollection('lessonsTa')).map((l) => l.id));
+const hasTa = taIds.has(lesson.id);
+const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null;
 ---
 <Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`}>
   <article class="lesson">
@@ -27,7 +36,8 @@ const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', mont
       <p class="eyebrow">Lesson {label}{stage && ` · Stage ${pad(stage.number)}: ${stage.title}`}</p>
       <h1>{lesson.data.title}</h1>
       <p class="lead">{lesson.data.description}</p>
-      <p class="meta">Published {date}</p>
+      <p class="meta">Published {date} · {mins} min read</p>
+      {hasTa && <p class="lang-switch"><a href={`/ta/learn/${lesson.id}/`} hreflang="ta" lang="ta">இந்தப் பாடத்தைத் தமிழில் படிக்க</a></p>}
     </header>
     {toc.length >= 5 && (
       <details class="toc">
@@ -38,44 +48,31 @@ const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', mont
     <div class="prose">
       <Content />
     </div>
-    <script is:inline>
-      // Code blocks: mark program output, and add a Copy button to the rest.
-      document.querySelectorAll('.prose pre').forEach((pre) => {
-        const code = pre.querySelector('code') || pre;
-        const first = (code.textContent || '').split('\n')[0].trim();
-        const wrap = document.createElement('div');
-        wrap.className = 'code-wrap';
-        pre.parentNode.insertBefore(wrap, pre);
-        wrap.appendChild(pre);
-        if (/^#\s*Output\b/i.test(first)) {
-          wrap.classList.add('is-output');
-          const label = first.replace(/^#\s*/, '').replace(/:$/, '');
-          const firstLine = code.querySelector('.line');
-          if (firstLine) { const nl = firstLine.nextSibling; firstLine.remove(); if (nl && nl.nodeType === 3) nl.remove(); } else code.textContent = code.textContent.replace(/^[^\n]*\n/, '');
-          const tag = document.createElement('span');
-          tag.className = 'code-tag';
-          tag.textContent = label;
-          wrap.prepend(tag);
-          return;
-        }
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'code-copy';
-        btn.textContent = 'Copy';
-        btn.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')); btn.textContent = 'Copied'; }
-          catch (e) { btn.textContent = 'Select and copy'; }
-          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-        });
-        wrap.appendChild(btn);
-      });
-    </script>
+    <script is:inline src="/site/codeblocks.js"></script>
     <script is:inline src="/site/pyrun.js" defer></script>
     <script is:inline src="/site/anim.js" defer></script>
+    {quiz && (
+      <section class="quiz" data-quiz-id={lesson.id} aria-labelledby="quiz-title">
+        <div class="quiz-head"><h2 id="quiz-title">Check your understanding</h2><span class="quiz-best" hidden></span></div>
+        <p class="muted">{quiz.length} quick questions. Score {Math.ceil(quiz.length * 0.8)} or more to complete this lesson. Stuck? Ask Chitti for a hint.</p>
+        <div class="quiz-list"></div>
+        <div class="quiz-result" hidden></div>
+        <script type="application/json" is:inline set:html={quizJson}></script>
+      </section>
+    )}
+    <script is:inline src="/site/quiz.js" defer></script>
     <div class="pg-done-row">
       <button class="pg-btn" type="button" data-progress-toggle={lesson.id} aria-pressed="false"><span class="pg-check" aria-hidden="true"></span><span class="pg-label">Mark this lesson as complete</span></button>
       <span class="muted pg-note">Saved in this browser only.</span>
     </div>
+    {next && (
+      <a class="next-card" href={`/learn/${next.id}/`}>
+        <span class="eyebrow">Up next · Lesson {nextLabel}{next.data.stage !== lesson.data.stage && nextStage ? ` · starts Stage ${nextStage.number}: ${nextStage.title}` : ''}</span>
+        <strong>{next.data.title}</strong>
+        <span class="muted">{next.data.description}</span>
+        <span class="next-meta">{minutes(next)} min read <span aria-hidden="true">→</span></span>
+      </a>
+    )}
     <nav class="lesson-nav" aria-label="Lessons">
       {prev ? <a href={`/learn/${prev.id}/`}>Previous: {prev.data.title}</a> : <a href="/learn/">All lessons</a>}
       {next ? <a href={`/learn/${next.id}/`}>Next: {next.data.title}</a> : <a href="/roadmap/">See the roadmap</a>}
