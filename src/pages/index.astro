@@ -3,643 +3,320 @@ import { getCollection } from 'astro:content';
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../layouts/Base.astro';
-import { stages } from '../data/roadmap.js';
 import { labs } from '../data/labs.js';
-import { terms } from '../data/glossary.js';
+import { curriculum } from '../data/curriculum.js';
+import { quizzes } from '../data/quizzes/index.js';
 
-const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.data.stage - a.data.stage || a.data.number - b.data.number);
-const [latest, ...rest] = lessons;
-const perStage = (n) => lessons.filter((l) => l.data.stage === n).length;
-const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const pad = (n) => String(n).padStart(2, '0');
+const all = await getCollection('lessons', ({ data }) => !data.draft);
+const byId = Object.fromEntries(all.map((l) => [l.id, l]));
+const order = curriculum.flatMap((c) => c.sections.flatMap((s) => s.lessons)).filter((id) => byId[id]);
+const lessonList = order.map((id) => ({ id, stage: byId[id].data.stage, label: `${byId[id].data.stage}.${byId[id].data.number}`, title: byId[id].data.title }));
+const stageIds = curriculum.map((c) => ({ n: c.number, short: c.short, ids: c.sections.flatMap((s) => s.lessons) }));
 
-// Count the chapters inside the interactive courses (public/labs/*.html) at build time.
 const chapterCount = (href) => {
   try {
     const html = fs.readFileSync(path.join(process.cwd(), 'public', href.replace(/^\//, '')), 'utf8');
     return (html.match(/<section class="chapter" id="[a-z]+\d+"/g) || []).length;
   } catch { return 0; }
 };
-const courses = labs.map((c) => ({ ...c, slug: c.href.replace(/^\/labs\/|\.html$/g, ''), chapters: chapterCount(c.href) }));
-const totalChapters = courses.reduce((n, c) => n + c.chapters, 0);
-const firstPython = lessons.filter((l) => l.data.stage === 2).sort((a, b) => a.data.number - b.data.number)[0];
-const pythonCount = perStage(2);
+const totalChapters = labs.reduce((n, c) => n + chapterCount(c.href), 0);
+const quizTotal = Object.values(quizzes).reduce((n, q) => n + q.length, 0);
 
-const stats = [
-  { n: lessons.length, label: 'lessons' },
-  { n: courses.length, label: 'interactive courses' },
-  { n: totalChapters, label: 'animated chapters' },
-  { n: terms.length, label: 'glossary terms' },
+// Nila's question of the day: picked from the stage 1 quizzes.
+const qPool = ['ai-06-training-testing-overfitting', 'ai-03-data-and-learning', 'ai-04-three-ways-to-learn', 'ai-05-neural-networks', 'ai-07-generative-ai-and-llms', 'ai-02-ai-ml-deep-learning-genai']
+  .flatMap((id) => (quizzes[id] || []).map((q) => ({ ...q, lesson: id })));
+
+const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const plates = [
+  { n: 1, name: 'AI basics', c: '#FF7A6B', t: '#FFC3BB' },
+  { n: 2, name: 'Python', c: '#FFC94D', t: '#FFE3A3' },
+  { n: 3, name: 'Maths', c: '#4DA8FF', t: '#B5DAFF' },
+  { n: 4, name: 'Machine learning', c: '#3DD6A0', t: '#A9F0D6' },
+  { n: 5, name: 'Deep learning', c: '#A98BFF', t: '#D8CCFF' },
+  { n: 6, name: 'LLMs and agents', c: '#FF8FC7', t: '#FFCDE6' },
 ];
-
-// One small looping animation per course (SVG, 120 × 72).
-const icons = {
-  'mathematics': `<path class="ic-draw" d="M6 36 C 20 6, 34 6, 48 36 S 76 66, 90 36 S 104 6, 114 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="6" y1="36" x2="114" y2="36" class="ic-axis"/>`,
-  'linear-regression': `<g class="ic-pts"><circle cx="16" cy="56" r="3.5"/><circle cx="30" cy="50" r="3.5"/><circle cx="44" cy="44" r="3.5"/><circle cx="58" cy="40" r="3.5"/><circle cx="72" cy="30" r="3.5"/><circle cx="86" cy="27" r="3.5"/><circle cx="100" cy="18" r="3.5"/></g><line class="ic-fit" x1="8" y1="60" x2="112" y2="14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
-  'logistic-regression': `<line x1="6" y1="62" x2="114" y2="62" class="ic-axis"/><path class="ic-draw" d="M6 60 C 46 60, 50 12, 60 12 C 70 12, 74 12, 114 12" transform="translate(0 0)" fill="none" stroke="currentColor" stroke-width="3"/><circle class="ic-ride" r="5" cx="0" cy="0"/>`,
-  'tree-ensembles': `<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path class="ic-grow g1" d="M60 66 V44"/><path class="ic-grow g2" d="M60 44 L36 28 M60 44 L84 28"/><path class="ic-grow g3" d="M36 28 L24 12 M36 28 L46 12 M84 28 L74 12 M84 28 L96 12"/></g><g class="ic-leaves"><circle cx="24" cy="10" r="4"/><circle cx="46" cy="10" r="4"/><circle cx="74" cy="10" r="4"/><circle cx="96" cy="10" r="4"/></g>`,
-  'knn-naive-bayes': `<g class="ic-pts"><circle cx="22" cy="20" r="3.5"/><circle cx="34" cy="52" r="3.5"/><circle cx="88" cy="18" r="3.5"/><circle cx="96" cy="50" r="3.5"/><circle cx="72" cy="58" r="3.5"/><circle cx="46" cy="14" r="3.5"/></g><circle class="ic-radar" cx="60" cy="36" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="36" r="5" class="ic-query"/>`,
-  'support-vector-machines': `<rect class="ic-margin" x="-60" y="-7" width="120" height="14" transform="translate(60 36) rotate(-24)"/><line x1="10" y1="58" x2="110" y2="14" stroke="currentColor" stroke-width="3"/><g class="ic-a"><circle cx="20" cy="22" r="4"/><circle cx="36" cy="14" r="4"/><circle cx="30" cy="34" r="4"/></g><g class="ic-b"><circle cx="86" cy="56" r="4"/><circle cx="100" cy="44" r="4"/><circle cx="76" cy="64" r="4"/></g>`,
-  'unsupervised-learning': `<g class="ic-cluster"><circle class="c1" cx="60" cy="36" r="4"/><circle class="c2" cx="60" cy="36" r="4"/><circle class="c3" cx="60" cy="36" r="4"/><circle class="c4" cx="60" cy="36" r="4"/><circle class="c5" cx="60" cy="36" r="4"/><circle class="c6" cx="60" cy="36" r="4"/><circle class="c7" cx="60" cy="36" r="4"/><circle class="c8" cx="60" cy="36" r="4"/><circle class="c9" cx="60" cy="36" r="4"/></g>`,
-  'time-series': `<line x1="6" y1="62" x2="114" y2="62" class="ic-axis"/><path class="ic-draw" d="M6 50 L16 40 L26 46 L36 30 L46 38 L56 24 L66 32 L76 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="ic-fc" d="M76 20 L86 26 L96 14 L106 20 L114 10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 5"/>`,
-  'neural-networks': `<g class="ic-edges" stroke="currentColor" stroke-width="1.2"><line x1="14" y1="18" x2="60" y2="12"/><line x1="14" y1="18" x2="60" y2="36"/><line x1="14" y1="18" x2="60" y2="60"/><line x1="14" y1="54" x2="60" y2="12"/><line x1="14" y1="54" x2="60" y2="36"/><line x1="14" y1="54" x2="60" y2="60"/><line x1="60" y1="12" x2="106" y2="36"/><line x1="60" y1="36" x2="106" y2="36"/><line x1="60" y1="60" x2="106" y2="36"/></g><g class="ic-nodes"><circle class="n1" cx="14" cy="18" r="6"/><circle class="n1" cx="14" cy="54" r="6"/><circle class="n2" cx="60" cy="12" r="6"/><circle class="n2" cx="60" cy="36" r="6"/><circle class="n2" cx="60" cy="60" r="6"/><circle class="n3" cx="106" cy="36" r="7"/></g>`,
-  'sequence-models': `<g class="ic-tokens"><rect x="4" y="48" width="22" height="14" rx="4"/><rect x="34" y="48" width="22" height="14" rx="4"/><rect x="64" y="48" width="22" height="14" rx="4"/><rect x="94" y="48" width="22" height="14" rx="4"/></g><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path class="ic-arc a1" d="M15 46 Q 45 6, 75 46"/><path class="ic-arc a2" d="M45 46 Q 75 10, 105 46"/><path class="ic-arc a3" d="M15 46 Q 60 -8, 105 46"/></g>`,
-  'python': `<text x="8" y="30" class="ic-code">&gt;&gt;&gt; print("hi")</text><text x="8" y="54" class="ic-code ic-out">hi</text><rect class="ic-caret" x="70" y="40" width="8" height="16"/>`,
-};
-const coursePitch = {
-  'mathematics': 'Start here if formulas scare you.',
-  'linear-regression': 'Your first real algorithm.',
-  'logistic-regression': 'Yes/no predictions, done properly.',
-  'tree-ensembles': 'The models that win on tables.',
-  'knn-naive-bayes': 'Learning by remembering.',
-  'support-vector-machines': 'The widest possible gap.',
-  'unsupervised-learning': 'Finding groups with no labels.',
-  'time-series': 'Forecasting what comes next.',
-  'neural-networks': 'From one neuron to deep nets.',
-  'sequence-models': 'RNNs, attention, transformers.',
-};
-const latestNews = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 ---
-<Base>
-  <!-- ===================== hero ===================== -->
-  <section class="home-hero" aria-labelledby="home-title">
-    <canvas class="home-net" aria-hidden="true"></canvas>
-    <div class="wrap home-hero-inner">
-      <div class="home-hero-copy">
-        <p class="home-kicker"><span class="home-dot" aria-hidden="true"></span> Plain language · Animated · Updated as I learn</p>
-        <h1 id="home-title">Learn AI from zero.<br /><span class="home-rot-wrap">Understand <span class="home-rot" aria-live="off">neural networks</span></span></h1>
-        <p class="home-lead">Plain-language lessons, {pythonCount} Python lessons and {courses.length} interactive courses where you <em>watch</em> every idea move. Written by someone who started where you are.</p>
-        <div class="home-actions">
-          <a class="home-btn home-btn-primary" href="/learn/">Start learning</a>
-          <a class="home-btn home-btn-ghost" href="/labs/">Explore the animated courses</a>
+<Base title="Learn AI from zero" description="Six stages of short, plain-language AI lessons with animations, runnable code and quizzes, from the first idea to building agents.">
+  <div class="d3">
+    <div class="d3-grid">
+
+      <section class="d3-t d3-hero">
+        <span class="d3-k d3-orange">A growing course, with new lessons every week</span>
+        <h1>Understand AI properly, from the first idea to building agents.</h1>
+        <p>Six stages of short, plain-language lessons. Every idea is drawn and animated, every piece of code runs in your browser, and every lesson ends with a quiz so you know it stuck. Written by a working engineer who is learning alongside you.</p>
+        <div class="d3-ctas">
+          <a class="d3-btn d3-btn-main" href="/learn/stage-1/">Start with stage 1</a>
+          <a class="d3-btn" href="/learn/">Browse all {order.length} lessons</a>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- ===================== counters ===================== -->
-  <section class="wrap home-stats" aria-label="What is on this site">
-    {stats.map((s) => (
-      <div class="home-stat">
-        <span class="home-num" data-to={s.n}>{s.n}</span>
-        <span class="home-stat-label">{s.label}</span>
-      </div>
-    ))}
-    <div class="home-stat">
-      <span class="home-num">6</span>
-      <span class="home-stat-label">stages, basics to agents</span>
-    </div>
-  </section>
-
-  <!-- ===================== live demo ===================== -->
-  <section class="wrap section home-demo" aria-labelledby="demo-title">
-    <div class="home-demo-copy">
-      <p class="eyebrow">Watch AI learn</p>
-      <h2 id="demo-title">This is a model learning, right now.</h2>
-      <p>The orange line starts as a bad guess. Every step, <strong>gradient descent</strong> nudges its slope and height to shrink the red gaps between line and points. The chart underneath is the error falling. That is all "training" means.</p>
-      <div class="home-demo-read mono" aria-live="off">
-        <span>step <b data-k="step">0</b></span>
-        <span>error <b data-k="loss">–</b></span>
-        <span>slope <b data-k="w">–</b></span>
-        <span>height <b data-k="b">–</b></span>
-      </div>
-      <div class="home-actions">
-        <button class="home-btn home-btn-small" type="button" data-act="new">New data</button>
-        <a class="home-more" href="/labs/linear-regression.html">Learn exactly how this works →</a>
-      </div>
-    </div>
-    <div class="home-demo-stage">
-      <canvas class="home-gd" aria-label="Animation: a straight line fitting itself to scattered points while the error falls" role="img"></canvas>
-    </div>
-  </section>
-
-  <!-- ===================== learning path ===================== -->
-  <section class="wrap section" aria-labelledby="path-title">
-    <div class="section-head">
-      <div class="section-intro">
-        <p class="eyebrow">The learning path</p>
-        <h2 id="path-title">Six stages, from zero to building with AI</h2>
-      </div>
-      <a class="more" href="/roadmap/">See the full roadmap</a>
-    </div>
-    <div class="home-path">
-      <svg class="home-road" viewBox="0 0 1100 220" preserveAspectRatio="none" aria-hidden="true">
-        <path id="home-road-path" d="M40 150 C 160 30, 260 30, 370 110 S 580 200, 700 110 S 930 20, 1060 90" fill="none" />
-        <path class="home-road-dash" d="M40 150 C 160 30, 260 30, 370 110 S 580 200, 700 110 S 930 20, 1060 90" fill="none" />
-        <circle class="home-road-dot" r="9"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#home-road-path" /></animateMotion></circle>
-      </svg>
-      <ol class="home-stages">
-        {stages.map((s) => {
-          const n = perStage(s.number);
-          return (
-            <li class={n ? 'is-live' : ''}>
-              <a href={`/learn/stage-${s.number}/`}>
-                <span class="home-stage-num">{pad(s.number)}</span>
-                <span class="home-stage-title">{s.title}</span>
-                <span class="home-stage-meta">{n ? `${n} lesson${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
-                {n > 0 && <span class="pg-bar pg-bar-mini" data-stage-progress={lessons.filter((l) => l.data.stage === s.number).map((l) => l.id).join(',')} data-hide-empty hidden><span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text"></span></span>}
+      <section class="d3-t d3-stack-tile" aria-label="The six stages">
+        <span class="d3-k">The course, drawn as the layers of a model</span>
+        <div class="d3-scene">
+          <div class="d3-stack">
+            {plates.map((p, i) => (
+              <a class="d3-plate" href={`/learn/stage-${p.n}/`} style={`transform: translateZ(${i * 48}px); --c: ${p.c}; --t: ${p.t}`}>
+                <span>{p.n} · {p.name}</span>
               </a>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  </section>
+            ))}
+            <span class="d3-core" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="d3-guides-mini">
+          <svg width="62" height="74" viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="hcw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D1DD"/></linearGradient></defs><rect x="15" y="10" width="80" height="56" rx="22" fill="url(#hcw)"/><rect x="26" y="22" width="58" height="30" rx="14" fill="#101828"/><circle cx="43" cy="37" r="7" fill="#5CC8F0"/><circle cx="67" cy="37" r="7" fill="#5CC8F0"/><rect x="28" y="70" width="54" height="40" rx="14" fill="url(#hcw)"/><circle cx="55" cy="90" r="8" fill="#101828"/><rect x="34" y="112" width="14" height="14" rx="4" fill="#344054"/><rect x="62" y="112" width="14" height="14" rx="4" fill="#344054"/></svg>
+          <svg width="62" height="74" viewBox="0 0 110 130" aria-hidden="true"><defs><radialGradient id="hnw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#B7A6FF"/><stop offset="1" stop-color="#5B3FC4"/></radialGradient></defs><circle cx="55" cy="60" r="42" fill="url(#hnw)"/><rect x="24" y="38" width="62" height="30" rx="15" fill="#1A1440"/><path d="M34 56 Q42 44 50 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 56 Q68 44 76 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="114" rx="5" ry="8" fill="#FFB86B"/><ellipse cx="68" cy="114" rx="5" ry="8" fill="#FFB86B"/></svg>
+          <span>Chitti and Nila guide you through every layer. Click a layer to open that stage.</span>
+        </div>
+      </section>
 
-  <!-- ===================== courses ===================== -->
-  <section class="wrap section" aria-labelledby="courses-title">
-    <div class="section-head">
-      <div class="section-intro">
-        <p class="eyebrow">Interactive courses</p>
-        <h2 id="courses-title">Every algorithm, animated</h2>
-        <p>Each course is a complete book with moving 2D and 3D figures, sliders to play with, worked examples and quizzes.</p>
+      <a class="d3-t d3-continue" href={`/learn/${order[0]}/`} data-continue>
+        <span class="d3-row"><span class="d3-small" data-c-kicker>Start here</span>
+          <svg width="50" height="50" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" fill="none" stroke="rgba(10,15,28,.18)" stroke-width="6"/><circle data-c-ring cx="28" cy="28" r="23" fill="none" stroke="#0A0F1C" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 145" transform="rotate(-90 28 28)"/></svg></span>
+        <strong data-c-title>Lesson {lessonList[0].label}: {lessonList[0].title}</strong>
+        <span data-c-sub>The first of {order.length} lessons. About ten minutes, no maths.</span>
+      </a>
+
+      <a class="d3-t d3-path" href="/progress/">
+        <span class="d3-row"><span class="d3-k">Your path through the six stages</span><span class="d3-muted" data-path-total>0 of {order.length} lessons done</span></span>
+        <span class="d3-bars">
+          {stageIds.map((s) => (
+            <span class="d3-bar" data-path-stage={s.ids.join(',')}>
+              <span class="d3-track"><span class="d3-fill"></span></span>
+              <strong>{s.short}</strong>
+              <span class="d3-muted" data-path-text>Not started</span>
+            </span>
+          ))}
+        </span>
+        <span class="d3-muted">Finish a stage to unlock its certificate on your progress page.</span>
+      </a>
+
+      <div class="d3-t d3-nila" data-nila-q>
+        <span class="d3-small">Nila's question of the day</span>
+        <strong data-q></strong>
+        <span class="d3-opts" data-opts></span>
+        <span class="d3-small" data-fb aria-live="polite"></span>
+        <script type="application/json" is:inline set:html={json(qPool)}></script>
       </div>
-      <a class="more" href="/labs/">All courses</a>
-    </div>
-    <div class="home-courses">
-      {firstPython && (
-        <a class="home-course is-python" href={`/learn/${firstPython.id}/`}>
-          <svg viewBox="0 0 120 72" class="home-ic" aria-hidden="true" set:html={icons['python']} />
-          <span class="home-course-meta">{pythonCount} lessons</span>
-          <h3>Python from zero to advanced</h3>
-          <p>From your first print() to classes, testing, APIs and pandas.</p>
+
+      <section class="d3-t d3-how">
+        <div class="d3-how-head"><span class="d3-k">How every lesson works</span><h2>Read it, watch it, try it, prove it.</h2></div>
+        <div class="d3-how-grid">
+          <div><span class="d3-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB37F" stroke-width="2" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4z"/><path d="M20 5h-4a2 2 0 0 0-2 2"/></svg></span><strong>Read</strong><span>Plain language, about ten minutes, no jargon left unexplained.</span></div>
+          <div><span class="d3-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5CC8F0" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span><strong>Watch</strong><span>Animations show each idea moving, not just a still diagram.</span></div>
+          <div><span class="d3-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3DD6A0" stroke-width="2" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg></span><strong>Try</strong><span>Run and change real Python right on the page. Nothing to install.</span></div>
+          <div><span class="d3-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A98BFF" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><strong>Prove</strong><span>A five-question quiz marks the lesson done and builds your streak.</span></div>
+        </div>
+      </section>
+
+      <a class="d3-t d3-card" href="/practice/line-fit/">
+        <svg width="100%" height="80" viewBox="0 0 220 80" aria-hidden="true"><line x1="10" y1="72" x2="210" y2="12" stroke="#F28A4A" stroke-width="3" stroke-linecap="round"/><g fill="#5CC8F0"><circle cx="30" cy="62" r="5"/><circle cx="62" cy="58" r="5"/><circle cx="95" cy="44" r="5"/><circle cx="128" cy="40" r="5"/><circle cx="160" cy="26" r="5"/><circle cx="190" cy="22" r="5"/></g></svg>
+        <span class="d3-k" style="color:#5CC8F0">Playground</span><strong>Fit a line</strong><span class="d3-muted">Drag points and watch gradient descent find the best line, step by step.</span>
+      </a>
+      <a class="d3-t d3-card" href="/practice/draw-a-digit/">
+        <span class="d3-pix" aria-hidden="true">{Array.from({ length: 32 }, (_, i) => <span class={[1,2,3,4,12,19,26].includes(i) ? 'on' : ''}></span>)}</span>
+        <span class="d3-k" style="color:#3DD6A0">Playground</span><strong>Draw a digit</strong><span class="d3-muted">Draw a number and a small neural network guesses it, live in your browser.</span>
+      </a>
+      <a class="d3-t d3-card" href="/practice/tokenizer/">
+        <span class="d3-toks" aria-hidden="true"><span style="background:#1B4FD8">Token</span><span style="background:#B4410E">ization</span><span style="background:#227A5E"> explained</span><span style="background:#5B3FC4">.</span></span>
+        <span class="d3-k" style="color:#A98BFF">Playground</span><strong>See the tokens</strong><span class="d3-muted">Type any sentence and see exactly how a language model splits and counts it.</span>
+      </a>
+      {news && (
+        <a class="d3-t d3-card" href={`/news/${news.id}/`}>
+          <span class="d3-big">#1</span>
+          <span class="d3-k d3-orange">AI this week · {news.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span><strong>{news.data.title}</strong><span class="d3-muted">The week's AI news in plain words, each story linked to the lesson behind it.</span>
         </a>
       )}
-      {courses.map((c) => (
-        <a class="home-course" href={c.href} data-course-key={c.key} data-chapters={c.chapters}>
-          <svg viewBox="0 0 120 72" class="home-ic" aria-hidden="true" set:html={icons[c.slug] || ''} />
-          <span class="home-course-meta">{c.chapters} chapters</span>
-          <span class="pg-bar pg-bar-mini" data-course-progress hidden><span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text"></span></span>
-          <h3>{c.title.replace(/ Atlas$/, '')}</h3>
-          <p>{coursePitch[c.slug] || c.summary}</p>
-        </a>
-      ))}
-    </div>
-  </section>
 
-  <!-- ===================== latest ===================== -->
-  <section class="wrap section">
-    <div class="section-head">
-      <h2>Latest lessons</h2>
-      <a class="more" href="/learn/">All lessons</a>
-    </div>
-    <div class="notes">
-      {latest && (
-        <a class="feature" href={`/learn/${latest.id}/`}>
-          <span class="meta">{fmt(latest.data.date)} · Lesson {latest.data.stage}.{latest.data.number}</span>
-          <h3>{latest.data.title}</h3>
-          <p>{latest.data.description}</p>
-          <span class="go">Read the lesson</span>
-        </a>
-      )}
-      <div class="note-list">
-        {rest.slice(0, 3).map((l) => (
-          <a class="note" href={`/learn/${l.id}/`}>
-            <span class="meta">{fmt(l.data.date)} · Lesson {l.data.stage}.{l.data.number}</span>
-            <h3>{l.data.title}</h3>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+      <section class="d3-t d3-span2">
+        <span class="d3-k">Meet your guides</span>
+        <div class="d3-guide"><svg width="54" height="64" viewBox="0 0 110 130" aria-hidden="true"><rect x="15" y="10" width="80" height="56" rx="22" fill="#FFFFFF"/><rect x="26" y="22" width="58" height="30" rx="14" fill="#101828"/><circle cx="43" cy="37" r="7" fill="#5CC8F0"/><circle cx="67" cy="37" r="7" fill="#5CC8F0"/><rect x="28" y="70" width="54" height="40" rx="14" fill="#FFFFFF"/></svg><div><strong>Chitti, your study guide</strong><p>Finds the right lesson, explains any word you highlight, and tells you what to learn next. He walks along the bottom of every page.</p></div></div>
+        <div class="d3-guide"><svg width="54" height="64" viewBox="0 0 110 130" aria-hidden="true"><circle cx="55" cy="60" r="42" fill="#7C62EC"/><rect x="24" y="38" width="62" height="30" rx="15" fill="#1A1440"/><path d="M34 56 Q42 44 50 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 56 Q68 44 76 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div><strong>Nila, your practice coach</strong><p>Quizzes you, suggests a playground, and keeps an eye on your streak and badges.</p></div></div>
+      </section>
 
-  <!-- ===================== practice + news ===================== -->
-  <section class="wrap section">
-    <div class="section-head">
-      <h2>Practise and keep up</h2>
-      <a class="more" href="/progress/">My progress</a>
-    </div>
-    <div class="note-list home-extra">
-      <a class="note" href="/practice/">
-        <span class="meta">Practice</span>
-        <h3>Playgrounds, projects and a weekly challenge</h3>
-        <p>Draw a digit for a neural network, fit a line by dragging points, see how text becomes tokens, and build four small AI projects.</p>
-      </a>
-      <a class="note" href="/news/">
-        <span class="meta">AI this week</span>
-        <h3>{latestNews ? latestNews.data.title : 'AI news, explained simply'}</h3>
-        <p>The AI news worth knowing, in plain words, with the lesson that explains each idea.</p>
-      </a>
-      <a class="note" href="/progress/">
-        <span class="meta">Progress</span>
-        <h3>Quizzes, badges, streaks and stage certificates</h3>
-        <p>Every lesson ends with a short quiz. Pass it to finish the lesson, earn badges and download a certificate for each stage.</p>
-      </a>
-    </div>
-  </section>
+      <section class="d3-t d3-span2">
+        <span class="d3-k">By the end of stage 6 you will be able to</span>
+        <ul class="d3-list">
+          <li>Explain how machine learning, deep learning and LLMs really work</li>
+          <li>Write Python to load data, train a model and check if it is any good</li>
+          <li>Build a chatbot that answers from your own notes (RAG)</li>
+          <li>Design a small AI agent that plans, uses tools and asks before acting</li>
+        </ul>
+      </section>
 
-  <!-- ===================== Chitti ===================== -->
-  <section class="wrap section">
-    <div class="home-chitti">
-      <svg class="home-chitti-bot" viewBox="0 0 120 160" aria-hidden="true">
-        <line x1="60" y1="8" x2="60" y2="22" stroke="#2A3850" stroke-width="3" stroke-linecap="round"/>
-        <circle class="hc-light" cx="60" cy="7" r="5" fill="#FF8A4C"/>
-        <rect x="11" y="42" width="10" height="22" rx="5" fill="#2A3850"/><rect x="99" y="42" width="10" height="22" rx="5" fill="#2A3850"/>
-        <rect x="18" y="20" width="84" height="66" rx="28" fill="#F4F6FA" stroke="#2A3850" stroke-width="2.5"/>
-        <rect x="28" y="36" width="64" height="34" rx="17" fill="#101B2C"/>
-        <ellipse class="hc-eye" cx="46" cy="52" rx="7" ry="8" fill="#4FD8F5"/><ellipse class="hc-eye" cx="74" cy="52" rx="7" ry="8" fill="#4FD8F5"/>
-        <rect x="52" y="86" width="16" height="8" rx="3" fill="#2A3850"/>
-        <rect x="14" y="98" width="14" height="34" rx="7" fill="#F4F6FA" stroke="#2A3850" stroke-width="2.5"/>
-        <g class="hc-arm"><rect x="92" y="98" width="14" height="34" rx="7" fill="#F4F6FA" stroke="#2A3850" stroke-width="2.5"/></g>
-        <rect x="30" y="92" width="60" height="44" rx="16" fill="#F4F6FA" stroke="#2A3850" stroke-width="2.5"/>
-        <circle cx="60" cy="113" r="11" fill="#101B2C"/>
-        <text x="60" y="117.5" text-anchor="middle" font-family="Sora, system-ui, sans-serif" font-size="11" font-weight="700" fill="#FF9D6B">ai</text>
-        <rect x="40" y="134" width="13" height="18" rx="6" fill="#2A3850"/><rect x="36" y="148" width="20" height="8" rx="4" fill="#2A3850"/>
-        <rect x="67" y="134" width="13" height="18" rx="6" fill="#2A3850"/><rect x="64" y="148" width="20" height="8" rx="4" fill="#2A3850"/>
-      </svg>
-      <div class="home-chitti-copy">
-        <p class="eyebrow">Meet Chitti, Arasu's agent</p>
-        <h2>Stuck on a word? Ask the robot.</h2>
-        <p>Chitti lives in the corner of every page. Ask it "what is overfitting" or "how do I read a file in Python" and it points you to the exact lesson or chapter. It can quiz you, share AI facts, and it runs entirely in your browser.</p>
-        <button class="home-btn home-btn-primary" type="button" data-act="chitti">Say hi to Chitti</button>
+      <div class="d3-t d3-span2 d3-stats">
+        <div><strong>{order.length}</strong><span>lessons in six stages</span></div>
+        <div><strong>{labs.length}</strong><span>interactive courses</span></div>
+        <div><strong>{totalChapters}</strong><span>animated chapters</span></div>
+        <div><strong>{quizTotal}</strong><span>quiz questions</span></div>
       </div>
-    </div>
-  </section>
 
-  <section class="wrap about">
-    <div class="about-copy">
-      <h2>Why this site exists</h2>
-      <p class="lead">I did not start as a programmer. I am learning AI step by step, and writing each idea down the way I wish it had been explained to me. If I can follow it, you can too.</p>
-    </div>
-    <div class="principles">
-      <div class="principle">
-        <span class="letter">A</span>
-        <div><h3>One clear path</h3><p>A roadmap from the first idea to building AI agents.</p></div>
-      </div>
-      <div class="principle">
-        <span class="letter">B</span>
-        <div><h3>Plain language first</h3><p>The idea comes before the maths and the code.</p></div>
-      </div>
-      <div class="principle">
-        <span class="letter">C</span>
-        <div><h3>See it move</h3><p>Hard ideas get an animation or a lab, not only text.</p></div>
+      <div class="d3-t d3-span2">
+        <span class="d3-k">Not sure where a word fits? Ask Chitti about</span>
+        <span class="d3-chips">
+          {['embedding', 'gradient descent', 'overfitting', 'RAG', 'attention', 'AI agent'].map((w) => <button type="button" data-ask={`what is ${w}`}>{w}</button>)}
+        </span>
       </div>
     </div>
-  </section>
+  </div>
+
+  <script type="application/json" id="d3-lessons" is:inline set:html={json({ lessons: lessonList, stages: stageIds })}></script>
+  <script is:inline>
+    (function () {
+      var data = JSON.parse(document.getElementById('d3-lessons').textContent);
+      var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}'); } catch (e) { done = {}; }
+      var count = data.lessons.filter(function (l) { return done[l.id]; }).length;
+      // continue tile
+      var next = data.lessons.find(function (l) { return !done[l.id]; });
+      var card = document.querySelector('[data-continue]');
+      if (card && count > 0) {
+        if (next) {
+          var st = data.stages.find(function (s) { return s.n === next.stage; });
+          var sd = st.ids.filter(function (i) { return done[i]; }).length;
+          card.href = '/learn/' + next.id + '/';
+          card.querySelector('[data-c-kicker]').textContent = 'Pick up where you left off';
+          card.querySelector('[data-c-title]').textContent = 'Lesson ' + next.label + ': ' + next.title;
+          card.querySelector('[data-c-sub]').textContent = 'Stage ' + next.stage + ' · ' + sd + ' of ' + st.ids.length + ' lessons done in this stage.';
+          card.querySelector('[data-c-ring]').setAttribute('stroke-dasharray', (145 * sd / st.ids.length).toFixed(1) + ' 145');
+        } else {
+          card.href = '/progress/';
+          card.querySelector('[data-c-kicker]').textContent = 'All done';
+          card.querySelector('[data-c-title]').textContent = 'You have finished every lesson';
+          card.querySelector('[data-c-sub]').textContent = 'Download your certificates from your progress page.';
+          card.querySelector('[data-c-ring]').setAttribute('stroke-dasharray', '145 145');
+        }
+      }
+      // path bars
+      document.querySelectorAll('[data-path-stage]').forEach(function (el) {
+        var ids = el.getAttribute('data-path-stage').split(',');
+        var n = ids.filter(function (i) { return done[i]; }).length;
+        el.querySelector('.d3-fill').style.height = (100 * n / ids.length) + '%';
+        el.querySelector('[data-path-text]').textContent = n === 0 ? 'Not started' : n === ids.length ? 'Complete' : n + ' of ' + ids.length;
+        if (n) el.classList.add('on');
+      });
+      var tot = document.querySelector('[data-path-total]');
+      if (tot) tot.textContent = count + ' of ' + data.lessons.length + ' lessons done';
+      // Nila's question of the day
+      var box = document.querySelector('[data-nila-q]');
+      if (box) {
+        var pool = JSON.parse(box.querySelector('script').textContent);
+        var day = Math.floor(Date.now() / 86400000);
+        var q = pool[day % pool.length];
+        box.querySelector('[data-q]').textContent = q.q;
+        var opts = box.querySelector('[data-opts]'), fb = box.querySelector('[data-fb]');
+        q.o.forEach(function (o, i) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', function () {
+            opts.querySelectorAll('button').forEach(function (x, k) { x.disabled = true; if (k === q.a) x.classList.add('ok'); });
+            if (i !== q.a) b.classList.add('no');
+            fb.textContent = (i === q.a ? 'Correct! ' : 'Not quite. ') + q.e;
+            var a = document.createElement('a'); a.href = '/learn/' + q.lesson + '/'; a.textContent = ' Read the lesson →'; fb.appendChild(a);
+          });
+          opts.appendChild(b);
+        });
+      }
+      document.querySelectorAll('[data-ask]').forEach(function (b) {
+        b.addEventListener('click', function () { if (window.aiwaChitti && window.aiwaChitti.ask) window.aiwaChitti.ask(b.getAttribute('data-ask')); else location.href = '/glossary/'; });
+      });
+    })();
+  </script>
 
   <style is:global>
-    /* ---------- hero ---------- */
-    .home-hero { position: relative; overflow: hidden; background: #0B1422; color: #F1F4F8; border-bottom: 1px solid #1E2C42; isolation: isolate; }
-    .home-net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-    .home-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(90deg, rgba(11,20,34,.96) 0%, rgba(11,20,34,.82) 38%, rgba(11,20,34,.15) 70%, rgba(11,20,34,0) 100%); }
-    .home-hero-inner { padding-block: 96px 108px; min-height: 560px; display: flex; align-items: center; }
-    .home-hero-copy { max-width: 620px; display: flex; flex-direction: column; gap: 26px; }
-    .home-kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #FFB48A; display: flex; align-items: center; gap: 10px; }
-    .home-dot { width: 8px; height: 8px; border-radius: 50%; background: #4FD8F5; box-shadow: 0 0 0 0 rgba(79,216,245,.6); animation: home-ping 2s infinite; }
-    @keyframes home-ping { 0% { box-shadow: 0 0 0 0 rgba(79,216,245,.6); } 80%, 100% { box-shadow: 0 0 0 12px rgba(79,216,245,0); } }
-    .home-hero h1 { font-family: var(--display); font-size: clamp(40px, 6vw, 68px); line-height: 1.04; letter-spacing: -0.025em; color: #FFFFFF; }
-    .home-rot-wrap { display: inline-block; color: #C3CBD7; font-weight: 600; font-size: .62em; letter-spacing: -0.01em; margin-top: 10px; }
-    .home-rot { color: #4FD8F5; display: inline-block; transition: opacity .35s, transform .35s; }
-    .home-rot.is-out { opacity: 0; transform: translateY(10px); }
-    .home-lead { font-size: 19px; line-height: 1.6; color: #C3CBD7; max-width: 34em; }
-    .home-lead em { color: #FFFFFF; font-style: normal; border-bottom: 2px solid #FF9D6B; }
-    .home-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .home-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 16px; border: 1.5px solid transparent; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s, background .15s; }
-    .home-btn:hover { transform: translateY(-1px); }
-    .home-btn-primary { background: #FF9D6B; color: #101B2C; box-shadow: 0 6px 20px rgba(255,157,107,.25); }
-    .home-btn-primary:hover { color: #101B2C; box-shadow: 0 10px 26px rgba(255,157,107,.35); }
-    .home-btn-ghost { color: #FFFFFF; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.04); }
-    .home-btn-ghost:hover { color: #FFFFFF; border-color: #FFFFFF; }
-    .home-btn-small { min-height: 40px; padding: 0 16px; font-size: 14px; background: var(--ink); color: var(--ground); }
-    .home-net-caption { position: absolute; right: 24px; bottom: 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(195,203,215,.55); }
-
-    /* ---------- counters ---------- */
-    .home-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: -44px; position: relative; z-index: 2; }
-    .home-stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 10px 30px rgba(16,27,44,.08); }
-    .home-num { font-family: var(--display); font-size: 36px; font-weight: 700; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .home-stat-label { font-size: 14px; color: var(--muted); }
-
-    /* ---------- live demo ---------- */
-    .home-demo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; }
-    .home-demo-copy { display: flex; flex-direction: column; gap: 18px; }
-    .home-demo-copy h2 { font-size: 32px; }
-    .home-demo-copy p:not(.eyebrow) { color: var(--text); font-size: 17px; }
-    .home-demo-read { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
-    .home-demo-read b { color: var(--ink); font-weight: 600; }
-    .home-demo-stage { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(16,27,44,.06); }
-    .home-gd { width: 100%; aspect-ratio: 11 / 8; display: block; }
-    .home-more { font-weight: 600; }
-
-    /* ---------- learning path ---------- */
-    .home-path { position: relative; }
-    .home-road { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 220px; pointer-events: none; }
-    .home-road path { stroke: var(--line); stroke-width: 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-    .home-road .home-road-dash { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 3 14; opacity: .7; animation: home-dash 1.6s linear infinite; }
-    @keyframes home-dash { to { stroke-dashoffset: -34; } }
-    .home-road-dot { fill: #4FD8F5; filter: drop-shadow(0 0 6px #4FD8F5); }
-    .home-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; position: relative; min-height: 220px; }
-    .home-stages li:nth-child(odd) { padding-top: 150px; }
-    .home-stages li:nth-child(even) { padding-top: 40px; }
-    .home-stages li { align-self: start; }
-    .home-stages a { min-height: 118px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 16px; color: var(--ink); transition: transform .2s, border-color .2s; }
-    .home-stages a:hover { transform: translateY(-3px); border-color: var(--accent); color: var(--ink); }
-    .home-stage-num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .home-stages .is-live .home-stage-num { color: var(--accent); }
-    .home-stage-title { font-weight: 600; font-size: 15px; line-height: 1.3; }
-    .home-stage-meta { font-size: 13px; color: var(--muted); margin-top: auto; }
-    .home-stages .is-live .home-stage-meta { color: var(--ink); font-weight: 500; }
-
-    /* ---------- courses ---------- */
-    .home-courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .home-course { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; color: var(--ink); transition: transform .2s, border-color .2s, box-shadow .2s; overflow: hidden; }
-    .home-course:hover { transform: translateY(-3px); border-color: var(--accent); color: var(--ink); box-shadow: 0 12px 30px rgba(16,27,44,.10); }
-    .home-course h3 { font-size: 18px; }
-    .home-course p { font-size: 14.5px; color: var(--text); }
-    .home-course-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .home-course.is-python { background: linear-gradient(135deg, var(--surface), var(--surface)) padding-box, linear-gradient(135deg, #FF9D6B, #4FD8F5) border-box; border: 2px solid transparent; }
-    .home-ic { width: 120px; height: 72px; color: var(--accent); margin-bottom: 4px; overflow: visible; }
-    .home-ic .ic-axis { stroke: var(--line); stroke-width: 2; }
-    .home-ic .ic-pts circle, .home-ic .ic-leaves circle, .home-ic .ic-a circle, .home-ic .ic-cluster circle, .home-ic .ic-nodes circle, .home-ic .ic-tokens rect { fill: var(--ink); }
-    .home-ic .ic-b circle { fill: #1FA9D6; }
-    .home-ic .ic-query, .home-ic .ic-ride { fill: #1FA9D6; }
-    .home-ic .ic-code { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
-    .home-ic .ic-out { fill: var(--accent); }
-    /* the loops */
-    .home-ic .ic-draw { stroke-dasharray: 260; stroke-dashoffset: 260; animation: ic-draw 3.2s ease-in-out infinite; }
-    @keyframes ic-draw { 0% { stroke-dashoffset: 260; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -260; } }
-    .home-ic .ic-fit { transform-origin: 60px 37px; animation: ic-fit 3.4s ease-in-out infinite; }
-    @keyframes ic-fit { 0% { transform: rotate(32deg); } 25% { transform: rotate(-18deg); } 45% { transform: rotate(9deg); } 60%, 90% { transform: rotate(0); } 100% { transform: rotate(32deg); } }
-    .home-ic .ic-ride { offset-path: path('M6 60 C 46 60, 50 12, 60 12 C 70 12, 74 12, 114 12'); animation: ic-ride 3.2s ease-in-out infinite; }
-    @keyframes ic-ride { 0%, 15% { offset-distance: 0%; } 70%, 100% { offset-distance: 100%; } }
-    .home-ic .ic-grow { stroke-dasharray: 60; stroke-dashoffset: 60; animation: ic-grow 3.6s ease-out infinite; }
-    .home-ic .ic-grow.g2 { animation-delay: .35s; } .home-ic .ic-grow.g3 { animation-delay: .7s; }
-    @keyframes ic-grow { 0% { stroke-dashoffset: 60; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 60; } }
-    .home-ic .ic-leaves circle { fill: #2E9B6B; transform-box: fill-box; transform-origin: center; animation: ic-pop 3.6s ease-out infinite; }
-    @keyframes ic-pop { 0%, 38% { transform: scale(0); } 48%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
-    .home-ic .ic-radar { transform-box: fill-box; transform-origin: center; animation: ic-radar 2.2s ease-out infinite; }
-    @keyframes ic-radar { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(3.6); opacity: 0; } }
-    .home-ic .ic-margin { fill: #1FA9D6; opacity: .18; animation: ic-margin 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-    @keyframes ic-margin { from { opacity: .08; } to { opacity: .3; } }
-        .home-ic .ic-cluster .c1 { animation: k1 4s ease-in-out infinite; } .home-ic .ic-cluster .c2 { animation: k2 4s ease-in-out infinite; } .home-ic .ic-cluster .c3 { animation: k3 4s ease-in-out infinite; }
-    .home-ic .ic-cluster .c4 { animation: k4 4s ease-in-out infinite; fill: #1FA9D6; } .home-ic .ic-cluster .c5 { animation: k5 4s ease-in-out infinite; fill: #1FA9D6; } .home-ic .ic-cluster .c6 { animation: k6 4s ease-in-out infinite; fill: #1FA9D6; }
-    .home-ic .ic-cluster .c7 { animation: k7 4s ease-in-out infinite; fill: var(--accent); } .home-ic .ic-cluster .c8 { animation: k8 4s ease-in-out infinite; fill: var(--accent); } .home-ic .ic-cluster .c9 { animation: k9 4s ease-in-out infinite; fill: var(--accent); }
-    @keyframes k1 { 0%,10% { transform: translate(-30px,20px); } 50%,85% { transform: translate(-40px,-18px); } 100% { transform: translate(-30px,20px); } }
-    @keyframes k2 { 0%,10% { transform: translate(20px,-24px); } 50%,85% { transform: translate(-30px,-24px); } 100% { transform: translate(20px,-24px); } }
-    @keyframes k3 { 0%,10% { transform: translate(40px,10px); } 50%,85% { transform: translate(-36px,-8px); } 100% { transform: translate(40px,10px); } }
-    @keyframes k4 { 0%,10% { transform: translate(-44px,-14px); } 50%,85% { transform: translate(2px,20px); } 100% { transform: translate(-44px,-14px); } }
-    @keyframes k5 { 0%,10% { transform: translate(8px,24px); } 50%,85% { transform: translate(14px,26px); } 100% { transform: translate(8px,24px); } }
-    @keyframes k6 { 0%,10% { transform: translate(-10px,0); } 50%,85% { transform: translate(-6px,30px); } 100% { transform: translate(-10px,0); } }
-    @keyframes k7 { 0%,10% { transform: translate(30px,-6px); } 50%,85% { transform: translate(40px,-20px); } 100% { transform: translate(30px,-6px); } }
-    @keyframes k8 { 0%,10% { transform: translate(-20px,-28px); } 50%,85% { transform: translate(48px,-8px); } 100% { transform: translate(-20px,-28px); } }
-    @keyframes k9 { 0%,10% { transform: translate(46px,26px); } 50%,85% { transform: translate(34px,-26px); } 100% { transform: translate(46px,26px); } }
-    .home-ic .ic-fc { animation: ic-fc 3.2s ease-in-out infinite; }
-    @keyframes ic-fc { 0%, 50% { opacity: 0; } 65%, 90% { opacity: 1; } 100% { opacity: 0; } }
-    .home-ic .ic-edges { opacity: .35; }
-    .home-ic .ic-nodes circle { transform-box: fill-box; transform-origin: center; animation: ic-fire 2.1s ease-in-out infinite; }
-    .home-ic .ic-nodes .n2 { animation-delay: .35s; } .home-ic .ic-nodes .n3 { animation-delay: .7s; }
-    @keyframes ic-fire { 0%, 30%, 100% { fill: var(--ink); transform: scale(1); } 15% { fill: #4FD8F5; transform: scale(1.35); } }
-    .home-ic .ic-tokens rect { opacity: .9; }
-    .home-ic .ic-arc { stroke-dasharray: 140; stroke-dashoffset: 140; animation: ic-arc 3.3s ease-in-out infinite; }
-    .home-ic .ic-arc.a2 { animation-delay: .5s; stroke: #1FA9D6; } .home-ic .ic-arc.a3 { animation-delay: 1s; opacity: .6; }
-    @keyframes ic-arc { 0% { stroke-dashoffset: 140; } 40%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -140; } }
-    .home-ic .ic-caret { fill: var(--accent); animation: ic-blink 1s steps(1) infinite; }
-    .home-ic .ic-out { animation: ic-fc 3s ease-in-out infinite; }
-    @keyframes ic-blink { 50% { opacity: 0; } }
-    .is-paused .home-ic *, .is-paused.home-ic * { animation-play-state: paused !important; }
-
-    /* ---------- Chitti ---------- */
-    .home-chitti { display: flex; flex-wrap: wrap; gap: 36px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 32px 36px; }
-    .home-chitti-bot { width: 120px; height: 160px; flex: none; animation: hc-bob 3s ease-in-out infinite; filter: drop-shadow(0 8px 14px rgba(16,27,44,.2)); }
-    .home-chitti-bot .hc-arm { transform-box: fill-box; transform-origin: 20% 10%; animation: hc-wave 3.4s ease-in-out infinite; }
-    .home-chitti-bot .hc-eye { transform-box: fill-box; transform-origin: center; animation: hc-blink 4s infinite; }
-    .home-chitti-bot .hc-light { animation: hc-glow 2s infinite; }
-    @keyframes hc-bob { 50% { transform: translateY(-6px); } }
-    @keyframes hc-wave { 0%, 55%, 100% { transform: rotate(0); } 65% { transform: rotate(-150deg); } 75% { transform: rotate(-110deg); } 85% { transform: rotate(-150deg); } }
-    @keyframes hc-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-    @keyframes hc-glow { 50% { opacity: .4; } }
-    .home-chitti-copy { flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-    .home-chitti-copy h2 { font-size: 28px; }
-    .home-chitti-copy p { color: var(--text); }
-
-    @media (max-width: 900px) {
-      .home-demo { grid-template-columns: 1fr; }
-      .home-road { display: none; }
-      .home-stages { grid-template-columns: repeat(2, 1fr); }
-      .home-stages li:nth-child(odd), .home-stages li:nth-child(even) { padding-top: 0; }
+    main:has(> .d3) + .site-footer { margin-top: 0; }
+    .d3 { background: #0A0F1C; color: #EEF1F6; padding: 28px 0 56px; font-family: Inter, system-ui, sans-serif; }
+    .d3 a { color: #EEF1F6; text-decoration: none; }
+    .d3-grid { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-auto-flow: dense; gap: 14px; }
+    .d3-t { background: #10172A; border: 1px solid rgba(255,255,255,.08); border-radius: 24px; padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .35s; }
+    a.d3-t:hover, .d3-t:hover { transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-3px); border-color: rgba(255,255,255,.2); box-shadow: 0 24px 50px rgba(0,0,0,.45); }
+    .d3-k { font-size: 12.5px; font-weight: 600; letter-spacing: .3px; color: #8C97AB; }
+    .d3-orange { color: #FFB37F; }
+    .d3-muted { color: #9AA6B9; font-size: 14px; line-height: 1.55; }
+    .d3-small { font-size: 13px; font-weight: 600; }
+    .d3-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .d3 strong { font-family: 'Inter', sans-serif; }
+    .d3-hero { grid-column: span 2; grid-row: span 2; padding: 40px; justify-content: center; gap: 18px; }
+    .d3-hero h1 { margin: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -1.8px; font-weight: 700; color: #F5F7FA; }
+    .d3-hero p { margin: 0; font-size: 18px; line-height: 1.65; color: #B7C0CF; max-width: 560px; }
+    .d3-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .d3-btn { border: 1px solid rgba(255,255,255,.18); padding: 14px 22px; border-radius: 12px; font-weight: 600; }
+    .d3-btn-main { background: #F28A4A; border-color: #F28A4A; color: #0A0F1C !important; }
+    .d3-btn:hover { border-color: #FFB37F; }
+    .d3-stack-tile { grid-column: span 2; grid-row: span 2; position: relative; overflow: hidden; background: #0D1424; min-height: 520px; }
+    .d3-scene { position: absolute; inset: 150px 0 80px; perspective: 1300px; display: flex; align-items: center; justify-content: center; }
+    .d3-stack { position: relative; width: 270px; height: 270px; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); animation: d3sway 9s ease-in-out infinite; }
+    @keyframes d3sway { 50% { transform: rotateX(58deg) rotateZ(-30deg); } }
+    .d3-plate { position: absolute; inset: 0; border-radius: 22px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 20%, transparent); display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; transition: filter .2s, box-shadow .2s; }
+    .d3-plate span { font-weight: 700; font-size: 19px; color: var(--t); }
+    .d3-plate:hover, .d3-plate:focus-visible { filter: brightness(1.45); box-shadow: 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
+    .d3-core { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #F28A4A; transform: translateZ(120px); box-shadow: 0 0 24px 8px rgba(242,138,74,.55); pointer-events: none; }
+    .d3-guides-mini { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; align-items: flex-end; gap: 4px; }
+    .d3-guides-mini span { font-size: 13px; color: #B7C0CF; padding: 0 0 10px 6px; max-width: 240px; }
+    .d3-continue { background: #F28A4A; border-color: #F28A4A; color: #0A0F1C !important; }
+    .d3-continue [data-c-sub] { margin-top: auto; }
+    .d3-continue strong { font-size: 24px; line-height: 1.2; }
+    .d3-continue span { color: #2A1A10; font-size: 15px; line-height: 1.5; }
+    .d3-path { grid-column: span 2; justify-content: space-between; }
+    .d3-path .d3-bars { flex: 1; align-items: center; }
+    .d3-path .d3-track { height: 90px; width: 22px; display: flex; align-items: flex-end; border-radius: 11px; }
+    .d3-path .d3-fill { width: 100% !important; height: 0; transition: height .8s; border-radius: 11px; }
+    .d3-bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .d3-bar { display: flex; flex-direction: column; gap: 6px; }
+    .d3-bar strong { font-size: 13px; font-weight: 600; color: #B7C0CF; }
+    .d3-bar.on strong { color: #EEF1F6; }
+    .d3-track { height: 8px; border-radius: 4px; background: #24304A; overflow: hidden; }
+    .d3-fill { display: block; height: 100%; width: 0; background: #F28A4A; transition: width .8s; }
+    .d3-nila { background: #ECE8FF; border-color: #ECE8FF; color: #1A1440; }
+    .d3-nila .d3-small { color: #4A3C8F; }
+    .d3-nila strong { font-size: 18px; line-height: 1.35; }
+    .d3-opts { display: grid; gap: 6px; }
+    .d3-opts button { font: inherit; font-size: 14px; background: #fff; color: #1A1440; border: 1px solid #D5CCFF; border-radius: 10px; padding: 9px 12px; text-align: left; cursor: pointer; min-height: 40px; }
+    .d3-opts button.ok { background: #C9F2DF; border-color: #3DB37E; }
+    .d3-opts button.no { background: #FFD9D4; border-color: #E0695B; }
+    .d3-nila [data-fb] { font-weight: 500; line-height: 1.5; }
+    .d3-nila [data-fb] a { color: #4A3C8F; font-weight: 700; }
+    .d3-how { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 28px; padding: 30px; }
+    .d3-how-head { flex: 1 1 220px; }
+    .d3-how-head h2 { margin: 8px 0 0; font-size: 28px; line-height: 1.15; letter-spacing: -.6px; color: #F5F7FA; }
+    .d3-how-grid { flex: 3 1 640px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
+    .d3-how-grid > div { display: flex; flex-direction: column; gap: 8px; }
+    .d3-how-grid span:last-child { font-size: 14px; line-height: 1.55; color: #B7C0CF; }
+    .d3-ic { width: 38px; height: 38px; border-radius: 10px; background: #1E2A44; display: grid; place-items: center; }
+    .d3-card strong { font-size: 19px; line-height: 1.3; }
+    .d3-pix { display: grid; grid-template-columns: repeat(8, 9px); gap: 3px; height: 80px; align-content: center; }
+    .d3-pix span { height: 9px; background: #24304A; }
+    .d3-pix span.on { background: #3DD6A0; }
+    .d3-toks { display: flex; flex-wrap: wrap; gap: 5px; min-height: 80px; align-content: center; }
+    .d3-toks span { padding: 5px 8px; border-radius: 7px; font-size: 13px; color: #fff; }
+    .d3-big { font-size: 56px; font-weight: 700; line-height: .9; color: #FFB37F; }
+    .d3-span2 { grid-column: span 2; }
+    .d3-guide { display: flex; gap: 16px; align-items: flex-start; }
+    .d3-guide strong { font-size: 18px; }
+    .d3-guide p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: #B7C0CF; }
+    .d3-list { margin: 0; padding: 0 0 0 20px; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; color: #DDE3EC; }
+    .d3-list li::marker { color: #3DD6A0; }
+    .d3-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px; }
+    .d3-stats strong { display: block; font-size: 42px; letter-spacing: -1.5px; color: #F5F7FA; }
+    .d3-stats span { color: #9AA6B9; font-size: 14px; }
+    .d3-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .d3-chips button { font: inherit; font-size: 14px; color: #EEF1F6; background: transparent; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+    .d3-chips button:hover { border-color: #FFB37F; color: #FFB37F; }
+    .d3 :focus-visible { outline: 3px solid #FFB37F; outline-offset: 2px; }
+    @media (max-width: 860px) {
+      .d3-hero, .d3-stack-tile, .d3-path, .d3-span2, .d3-how { grid-column: 1 / -1; }
+      .d3-stack-tile { min-height: 470px; }
     }
-    @media (max-width: 640px) {
-      .home-hero::after { background: linear-gradient(180deg, rgba(11,20,34,.72) 0%, rgba(11,20,34,.9) 100%); }
-      .home-hero-inner { padding-block: 64px 88px; min-height: 0; }
-      .home-net-caption { display: none; }
-      .home-stats { margin-top: -36px; }
-      .home-num { font-size: 28px; }
-      .home-stats { grid-template-columns: 1fr 1fr; }
-      .home-stat:last-child { grid-column: 1 / -1; }
-      .home-stages { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .d3-hero { padding: 28px; }
+      .d3-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+      .d3-stack { width: 190px; height: 190px; }
+      .d3-stack-tile { min-height: 540px; }
+      .d3-scene { inset: 210px 0 100px; }
+      .d3-path .d3-track { height: 60px; }
+      .d3-plate span { font-size: 15px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .home-hero *, .home-ic *, .home-chitti-bot, .home-chitti-bot *, .home-road * { animation: none !important; }
-      .home-ic .ic-draw, .home-ic .ic-grow, .home-ic .ic-arc { stroke-dashoffset: 0; }
-      .home-ic .ic-leaves circle { transform: none; }
-      .home-road-dot { display: none; }
+      .d3-stack { animation: none; }
+      .d3-t, a.d3-t:hover, .d3-t:hover { transform: none; transition: none; }
     }
   </style>
-
-  <script is:inline>
-  (function () {
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function onScreen(el, cb) {
-      if (!('IntersectionObserver' in window)) { cb(true); return; }
-      new IntersectionObserver(function (es) { es.forEach(function (e) { cb(e.isIntersecting); }); }, { threshold: 0.05 }).observe(el);
-    }
-    function sizeCanvas(c) {
-      var r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
-      c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
-      var ctx = c.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
-      return { ctx: ctx, w: r.width, h: r.height };
-    }
-
-    /* ---------- rotating word ---------- */
-    var words = ['neural networks', 'Python', 'transformers', 'the maths', 'decision trees', 'how LLMs work', 'clustering', 'forecasting'];
-    var rot = document.querySelector('.home-rot');
-    if (rot && !reduce) {
-      var wi = 0;
-      setInterval(function () {
-        if (document.hidden) return;
-        rot.classList.add('is-out');
-        setTimeout(function () { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('is-out'); }, 350);
-      }, 2400);
-    }
-
-    /* ---------- hero network ---------- */
-    var net = document.querySelector('.home-net');
-    if (net) {
-      var S, nodes = [], edges = [], pulses = [], mouse = { x: -999, y: -999 }, running = true, last = 0, spawnT = 0;
-      var LAYERS = [4, 7, 7, 5, 2];
-      function build() {
-        S = sizeCanvas(net);
-        nodes = []; edges = [];
-        var narrow = S.w < 640;
-        var x0 = narrow ? S.w * 0.08 : S.w * 0.5, x1 = narrow ? S.w * 0.92 : S.w * 0.94;
-        LAYERS.forEach(function (n, li) {
-          var x = x0 + (x1 - x0) * li / (LAYERS.length - 1);
-          for (var i = 0; i < n; i++) {
-            var y = S.h * (0.14 + 0.72 * (i + 0.5) / n) + (li % 2 ? 10 : -10);
-            nodes.push({ x: x, y: y, l: li, glow: 0, ph: Math.random() * 6.28 });
-          }
-        });
-        nodes.forEach(function (a, ai) {
-          nodes.forEach(function (b, bi) { if (b.l === a.l + 1) edges.push({ a: ai, b: bi, w: Math.random() }); });
-        });
-      }
-      function spawn() {
-        var starts = nodes.map(function (n, i) { return i; }).filter(function (i) { return nodes[i].l === 0; });
-        var from = starts[Math.floor(Math.random() * starts.length)];
-        firePulse(from);
-      }
-      function firePulse(from) {
-        var outs = edges.filter(function (e) { return e.a === from; });
-        if (!outs.length) return;
-        var k = 1 + Math.floor(Math.random() * 2);
-        for (var j = 0; j < k; j++) { var e = outs[Math.floor(Math.random() * outs.length)]; pulses.push({ e: e, t: 0, sp: 0.9 + Math.random() * 0.7 }); }
-      }
-      function frame(ts) {
-        if (!running) return;
-        var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-        var c = S.ctx;
-        c.clearRect(0, 0, S.w, S.h);
-        spawnT += dt;
-        if (spawnT > 0.28) { spawnT = 0; spawn(); }
-        // edges
-        edges.forEach(function (e) {
-          var a = nodes[e.a], b = nodes[e.b];
-          c.strokeStyle = 'rgba(120,150,190,' + (0.06 + e.w * 0.1) + ')';
-          c.lineWidth = 1;
-          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-        });
-        // pulses
-        for (var i = pulses.length - 1; i >= 0; i--) {
-          var p = pulses[i], a = nodes[p.e.a], b = nodes[p.e.b];
-          p.t += dt * p.sp;
-          var x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
-          var g = c.createRadialGradient(x, y, 0, x, y, 10);
-          g.addColorStop(0, 'rgba(120,230,255,0.95)'); g.addColorStop(1, 'rgba(79,216,245,0)');
-          c.fillStyle = g; c.beginPath(); c.arc(x, y, 10, 0, 6.283); c.fill();
-          c.strokeStyle = 'rgba(79,216,245,0.35)'; c.lineWidth = 1.6;
-          c.beginPath(); c.moveTo(a.x + (b.x - a.x) * Math.max(0, p.t - 0.18), a.y + (b.y - a.y) * Math.max(0, p.t - 0.18)); c.lineTo(x, y); c.stroke();
-          if (p.t >= 1) { pulses.splice(i, 1); b.glow = 1; if (Math.random() < 0.8) firePulse(p.e.b); }
-        }
-        // nodes
-        nodes.forEach(function (n) {
-          var dx = n.x - mouse.x, dy = n.y - mouse.y, near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 160);
-          n.glow = Math.max(n.glow - dt * 1.6, near * 0.8);
-          var r = 5 + n.glow * 4 + Math.sin(ts / 700 + n.ph) * 0.6;
-          if (n.glow > 0.02) {
-            var g2 = c.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 4);
-            g2.addColorStop(0, 'rgba(255,157,107,' + (0.45 * n.glow) + ')'); g2.addColorStop(1, 'rgba(255,157,107,0)');
-            c.fillStyle = g2; c.beginPath(); c.arc(n.x, n.y, r * 4, 0, 6.283); c.fill();
-          }
-          c.fillStyle = n.glow > 0.3 ? '#FFB48A' : '#1E3350';
-          c.strokeStyle = n.glow > 0.3 ? '#FF9D6B' : '#3E5C80';
-          c.lineWidth = 1.5;
-          c.beginPath(); c.arc(n.x, n.y, r, 0, 6.283); c.fill(); c.stroke();
-        });
-        requestAnimationFrame(frame);
-      }
-      build();
-      if (reduce) { running = false; last = 0; spawn(); frameOnce(); } else requestAnimationFrame(frame);
-      function frameOnce() { running = true; frame(performance.now()); running = false; }
-      window.addEventListener('resize', function () { build(); if (!running) frameOnce(); });
-      net.parentElement.addEventListener('pointermove', function (e) { var r = net.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-      net.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
-      onScreen(net, function (v) { if (reduce) return; if (v && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) running = false; });
-    }
-
-    /* ---------- counters ---------- */
-    document.querySelectorAll('.home-num[data-to]').forEach(function (el) {
-      var to = +el.getAttribute('data-to'); if (reduce || !to) return;
-      el.textContent = '0';
-      var done = false;
-      onScreen(el, function (v) {
-        if (!v || done) return; done = true;
-        var t0 = performance.now(), D = 1400;
-        (function step(t) { var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(step); })(t0);
-      });
-    });
-
-    /* ---------- live gradient descent ---------- */
-    var gd = document.querySelector('.home-gd');
-    if (gd) {
-      var G, pts = [], w, b, step, losses, hold, on = true, gRun = false;
-      var read = {}; document.querySelectorAll('.home-demo-read b').forEach(function (x) { read[x.getAttribute('data-k')] = x; });
-      var css = getComputedStyle(document.documentElement);
-      function col(n, f) { return (css.getPropertyValue(n) || f).trim() || f; }
-      function newData() {
-        var tw = 0.4 + Math.random() * 0.9, tb = 0.6 + Math.random() * 2.2;
-        pts = [];
-        for (var i = 0; i < 18; i++) { var x = 0.3 + Math.random() * 9.4; pts.push({ x: x, y: tw * x + tb + (Math.random() - 0.5) * 2.6 }); }
-        w = (Math.random() < 0.5 ? -0.6 : 1.9) + Math.random() * 0.3; b = 7 + Math.random() * 1.5 - (w > 1 ? 6 : 0);
-        step = 0; losses = []; hold = 0;
-      }
-      function loss() { var s = 0; pts.forEach(function (p) { var e = w * p.x + b - p.y; s += e * e; }); return s / pts.length; }
-      function gstep() {
-        var gw = 0, gb = 0, n = pts.length;
-        pts.forEach(function (p) { var e = w * p.x + b - p.y; gw += 2 * e * p.x / n; gb += 2 * e / n; });
-        w -= 0.012 * gw; b -= 0.06 * gb; step++;
-      }
-      function draw() {
-        var c = G.ctx, W = G.w, H = G.h, padL = 34, padB = 26, chartH = H * 0.24;
-        var top = 10, plotH = H - chartH - padB - 18 - top, plotW = W - padL - 12;
-        var yMax = Math.max(12, Math.ceil((Math.max.apply(null, pts.map(function (p) { return p.y; })) + 0.5) / 3) * 3);
-        var X = function (x) { return padL + x / 10 * plotW; }, Y = function (y) { return top + plotH - y / yMax * plotH; };
-        c.clearRect(0, 0, W, H);
-        var ink = col('--ink', '#101B2C'), line = col('--line', '#D9DEE6'), muted = col('--muted', '#55606F'), accent = col('--accent', '#B4410E');
-        c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = muted;
-        c.strokeStyle = line; c.lineWidth = 1;
-        for (var gx = 0; gx <= 10; gx += 2) { c.beginPath(); c.moveTo(X(gx), top); c.lineTo(X(gx), top + plotH); c.stroke(); c.fillText(gx, X(gx) - 3, top + plotH + 14); }
-        for (var gy = 0; gy <= yMax; gy += 3) { c.beginPath(); c.moveTo(padL, Y(gy)); c.lineTo(padL + plotW, Y(gy)); c.stroke(); c.fillText(gy, 8, Y(gy) + 4); }
-        // residuals
-        c.strokeStyle = 'rgba(214,69,65,.55)'; c.lineWidth = 1.5;
-        pts.forEach(function (p) { c.beginPath(); c.moveTo(X(p.x), Y(p.y)); c.lineTo(X(p.x), Y(w * p.x + b)); c.stroke(); });
-        // line
-        c.strokeStyle = '#FF7A3D'; c.lineWidth = 3.5; c.lineCap = 'round';
-        c.save(); c.beginPath(); c.rect(padL, top, plotW, plotH); c.clip();
-        c.beginPath(); c.moveTo(X(0), Y(b)); c.lineTo(X(10), Y(10 * w + b)); c.stroke(); c.restore();
-        // points
-        pts.forEach(function (p) { c.fillStyle = ink; c.beginPath(); c.arc(X(p.x), Y(p.y), 4.5, 0, 6.283); c.fill(); });
-        // loss chart
-        var cy0 = H - chartH - 2, cx0 = padL, cw = plotW;
-        c.fillStyle = muted; c.fillText('error', 4, cy0 + 12);
-        c.strokeStyle = line; c.beginPath(); c.moveTo(cx0, cy0 + chartH - 4); c.lineTo(cx0 + cw, cy0 + chartH - 4); c.stroke();
-        if (losses.length > 1) {
-          var mx = losses[0] || 1;
-          c.strokeStyle = accent; c.lineWidth = 2; c.beginPath();
-          losses.forEach(function (L, i) { var x = cx0 + cw * i / 260, y = cy0 + 6 + (chartH - 12) * (1 - Math.min(1, L / mx)); if (i) c.lineTo(x, y); else c.moveTo(x, y); });
-          c.stroke();
-        }
-        if (read.step) { read.step.textContent = step; read.loss.textContent = loss().toFixed(2); read.w.textContent = w.toFixed(2); read.b.textContent = b.toFixed(2); }
-      }
-      function tick() {
-        if (!on) { gRun = false; return; }
-        if (hold > 0) { hold--; if (hold === 0) newData(); }
-        else {
-          for (var k = 0; k < 2; k++) { gstep(); losses.push(loss()); }
-          var n = losses.length;
-          if (step >= 520 || (n > 40 && Math.abs(losses[n - 20] - losses[n - 1]) < 0.0015)) hold = 150;
-        }
-        draw();
-        requestAnimationFrame(tick);
-      }
-      G = sizeCanvas(gd); newData();
-      if (reduce) { for (var r = 0; r < 400; r++) { gstep(); losses.push(loss()); } draw(); }
-      else onScreen(gd, function (v) { on = v; if (v && !gRun) { gRun = true; requestAnimationFrame(tick); } });
-      window.addEventListener('resize', function () { G = sizeCanvas(gd); draw(); });
-      var nb = document.querySelector('[data-act="new"]');
-      if (nb) nb.addEventListener('click', function () { newData(); if (reduce) { for (var r = 0; r < 400; r++) { gstep(); losses.push(loss()); } } draw(); });
-    }
-
-    /* ---------- pause course icons off-screen ---------- */
-    document.querySelectorAll('.home-ic').forEach(function (svg) { onScreen(svg, function (v) { svg.classList.toggle('is-paused', !v); }); });
-
-    /* ---------- Chitti button ---------- */
-    var cb = document.querySelector('[data-act="chitti"]');
-    if (cb) cb.addEventListener('click', function () {
-      var bot = document.querySelector('.arivu-bot');
-      if (bot) { if (!document.querySelector('.arivu.is-open')) bot.click(); }
-      else cb.textContent = 'Chitti is waking up… try again in a second';
-    });
-  })();
-  </script>
 </Base>
