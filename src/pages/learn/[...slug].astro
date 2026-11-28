@@ -14,7 +14,8 @@ export async function getStaticPaths() {
 }
 
 const { lesson, prev, next } = Astro.props;
-const { Content } = await render(lesson);
+const { Content, headings } = await render(lesson);
+const toc = headings.filter((h) => h.depth === 2);
 const stage = stages.find((s) => s.number === lesson.data.stage);
 const pad = (n) => String(n).padStart(2, '0');
 const label = `${lesson.data.stage}.${lesson.data.number}`;
@@ -28,9 +29,47 @@ const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', mont
       <p class="lead">{lesson.data.description}</p>
       <p class="meta">Published {date}</p>
     </header>
+    {toc.length >= 5 && (
+      <details class="toc">
+        <summary>On this page <span class="muted">({toc.length} sections)</span></summary>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
     <div class="prose">
       <Content />
     </div>
+    <script is:inline>
+      // Code blocks: mark program output, and add a Copy button to the rest.
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        const code = pre.querySelector('code') || pre;
+        const first = (code.textContent || '').split('\n')[0].trim();
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        if (/^#\s*Output\b/i.test(first)) {
+          wrap.classList.add('is-output');
+          const label = first.replace(/^#\s*/, '').replace(/:$/, '');
+          const firstLine = code.querySelector('.line');
+          if (firstLine) { const nl = firstLine.nextSibling; firstLine.remove(); if (nl && nl.nodeType === 3) nl.remove(); } else code.textContent = code.textContent.replace(/^[^\n]*\n/, '');
+          const tag = document.createElement('span');
+          tag.className = 'code-tag';
+          tag.textContent = label;
+          wrap.prepend(tag);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')); btn.textContent = 'Copied'; }
+          catch (e) { btn.textContent = 'Select and copy'; }
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        });
+        wrap.appendChild(btn);
+      });
+    </script>
     <nav class="lesson-nav" aria-label="Lessons">
       {prev ? <a href={`/learn/${prev.id}/`}>Previous: {prev.data.title}</a> : <a href="/learn/">All lessons</a>}
       {next ? <a href={`/learn/${next.id}/`}>Next: {next.data.title}</a> : <a href="/roadmap/">See the roadmap</a>}
