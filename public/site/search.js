@@ -28,7 +28,7 @@
     ix.lessons.forEach(function (l) { docs.push({ kind: 'Lesson ' + l.n, t: l.t, u: l.u, sub: l.d, _t: norm(l.t), _h: norm(l.h.join(' | ')), _b: norm(l.d + ' ' + l.x), w: 1 }); });
     ix.courses.forEach(function (c) {
       docs.push({ kind: 'Course', t: c.t, u: c.u, sub: c.d, _t: norm(c.t), _b: norm(c.d), w: 1.1 });
-      c.ch.forEach(function (ch) { docs.push({ kind: c.t.replace(/ Atlas$/, '') + ' · ch. ' + (ch.t.match(/^\d+/) || [''])[0], t: ch.t.replace(/^\d+\.\s*/, ''), u: c.u + '#' + ch.id, sub: ch.h.slice(0, 4).join(' · '), _t: norm(ch.t), _h: norm(ch.h.join(' | ')), _b: '', w: 0.9 }); });
+      c.ch.forEach(function (ch) { docs.push({ kind: c.t.replace(/ Atlas$/, '') + ' · ch. ' + (ch.t.match(/^S?\d+/) || [''])[0], t: ch.t.replace(/^S?\d+\.\s*/, ''), u: c.u + '#' + ch.id, sub: ch.h.slice(0, 4).join(' · '), _t: norm(ch.t), _h: norm(ch.h.join(' | ')), _b: '', w: 0.9 }); });
     });
     prepared = docs;
     return docs;
