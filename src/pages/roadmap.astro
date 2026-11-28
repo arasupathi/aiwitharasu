@@ -20,7 +20,7 @@ const pad = (n) => String(n).padStart(2, '0');
           <li class="stage">
             <div class="stage-top">
               <span class="eyebrow">Stage {pad(s.number)}</span>
-              <h2>{s.title}</h2>
+              <h2><a href={`/learn/stage-${s.number}/`}>{s.title}</a></h2>
               <span class={count(s.number) ? 'pill pill-done' : 'pill'}>{count(s.number) ? 'Published' : 'Planned'}</span>
             </div>
             <p>{s.summary}</p>

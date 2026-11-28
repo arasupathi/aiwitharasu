@@ -134,7 +134,7 @@ const latestNews = (await getCollection('news')).sort((a, b) => b.data.date.valu
           const n = perStage(s.number);
           return (
             <li class={n ? 'is-live' : ''}>
-              <a href={s.number === 2 && firstPython ? `/learn/${firstPython.id}/` : '/learn/'}>
+              <a href={`/learn/stage-${s.number}/`}>
                 <span class="home-stage-num">{pad(s.number)}</span>
                 <span class="home-stage-title">{s.title}</span>
                 <span class="home-stage-meta">{n ? `${n} lesson${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
