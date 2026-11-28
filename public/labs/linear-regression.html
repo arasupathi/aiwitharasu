@@ -4236,7 +4236,7 @@ for lam in lam_max * np.logspace(0, -3, 100):
 
 <h2>32.9 Beyond the lasso</h2>
 <ul>
-<li><strong>Adaptive lasso</strong> (Zou, 2006): weight each \(|\beta_j|\) by \(1/|\tilde\beta_j|^\gamma\) from an initial estimate, so large effects are penalised less. Under conditions it selects the right variables with probability tending to 1 and estimates them as well as if the truth were known (the “oracle property”).</li>
+<li><strong>Adaptive lasso</strong> (Zou, 2006): weight each \(|\beta_j|\) by \(1/|\tilde\beta_j|^\gamma\) from an initial estimate, so large effects are penalised less. Under conditions it selects the right variables with probability tending to 1 and estimates them as well as if the truth were known (the “ideal-model property”).</li>
 <li><strong>Group lasso</strong> (Yuan and Lin, 2006): penalise the Euclidean norm of each group of coefficients, so a categorical variable's dummies, or a spline's basis functions, enter or leave together.</li>
 <li><strong>Non-convex penalties</strong> such as SCAD (Fan and Li, 2001) and MCP (Zhang, 2010): behave like the lasso near zero and like no penalty for large coefficients, removing the bias at the price of a non-convex optimisation.</li>
 <li><strong>Best subset by mixed-integer optimisation</strong> (Bertsimas, King and Mazumder, 2016): modern solvers make exact best-subset selection feasible for hundreds of predictors. Simulations comparing it with the lasso (Hastie, Tibshirani and Tibshirani, 2020) found neither dominates: best subset tends to win at high signal-to-noise ratios, the lasso at low.</li>
@@ -8551,7 +8551,7 @@ function renderMath(el) {
   } catch (e) { console.error(e); }
 }
 
-/* ---- tiny syntax highlighter for python / sql / plsql ---- */
+/* ---- tiny syntax highlighter for python / sql ---- */
 const KW = {
   python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print',
   sql: 'select from where group by order having join on as and or not null is in between case when then else end with over partition insert into values update set delete create table view begin end declare procedure function return returning commit rollback distinct union all left right inner outer cross fetch first rows only round cast date sysdate timestamp interval varchar2 number exec using desc asc limit',
@@ -8587,7 +8587,7 @@ function setupCode(sec) {
       const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected — press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2200); };
       try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
     });
-    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', plsql: 'PL/SQL' }[lang] || lang)), btn);
+    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL' }[lang] || lang)), btn);
     pre.parentNode.insertBefore(head, pre);
   }
 }

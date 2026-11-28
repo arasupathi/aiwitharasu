@@ -591,7 +591,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
 </ul></div>
 
 <h2>1.1 A boundary between two groups</h2>
-<p>Take twenty hourly snapshots of an OLTP database. For each hour you have two measurements, the average number of active sessions \(x_1\) and the average <code>log file sync</code> wait \(x_2\) in milliseconds, and a label: did users report slowness that hour? Code the label as \(y = +1\) for “slowness reported” and \(y = -1\) for “no complaints”. (Logistic regression used \(0\) and \(1\); the SVM's algebra is simpler with \(\pm 1\), because then “correct” always means “\(y\) and the prediction have the same sign”.)</p>
+<p>Take twenty hourly snapshots of an OLTP database. For each hour you have two measurements, the average number of active sessions \(x_1\) and the average <code>WAL sync</code> wait \(x_2\) in milliseconds, and a label: did users report slowness that hour? Code the label as \(y = +1\) for “slowness reported” and \(y = -1\) for “no complaints”. (Logistic regression used \(0\) and \(1\); the SVM's algebra is simpler with \(\pm 1\), because then “correct” always means “\(y\) and the prediction have the same sign”.)</p>
 <p>A <strong>linear classifier</strong> predicts with a straight line. Any straight line in the plane can be written as the set of points where a linear function is zero,</p>
 \[ \cfit{f(\vx)} = \cpar{w_1}x_1 + \cpar{w_2}x_2 + \cpar{b} = \cpar{\vw}\T\vx + \cpar{b} = 0, \]
 <p>and the classifier predicts \(\hat y = +1\) on one side (where \(f(\vx) \gt  0\)) and \(\hat y = -1\) on the other. With \(p\) features the same formula describes a flat \((p-1)\)-dimensional <em>hyperplane</em>; everything in this course works in any dimension, but the pictures are drawn in two.</p>
@@ -896,7 +896,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
 </ul></div>
 
 <h2>4.1 The data</h2>
-<p>Six hours from the database of Chapter 1, with the same two features: average active sessions \(x_1\) and average <code>log file sync</code> wait \(x_2\) (ms), rounded to whole numbers to keep the arithmetic clean.</p>
+<p>Six hours from the database of Chapter 1, with the same two features: average active sessions \(x_1\) and average <code>WAL sync</code> wait \(x_2\) (ms), rounded to whole numbers to keep the arithmetic clean.</p>
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>case \(i\)</th><th>\(x_1\)</th><th>\(x_2\)</th><th>\(y_i\)</th><th class="l">meaning</th></tr></thead>
 <tbody>
@@ -2492,7 +2492,7 @@ linear SVM test error: 0.167</pre>
 <p>The means, standard deviations or ranges are parameters estimated from data. Fit them on the training set (inside each cross-validation fold) and apply the same transformation to validation, test and production data. Scaling production data with its own statistics silently changes the model.</p></div>
 
 <h2>18.3 Categories and missing values</h2>
-<p><strong>Categorical features</strong> need numbers. One-hot encoding (one 0/1 column per level) is standard; with an RBF kernel, two cases that differ in one category are at squared distance 2 in those columns, so after standardisation of the numeric columns a category difference counts like a difference of about 1.4 standard deviations in one metric. If categories should matter more or less than that, scale their columns accordingly. Very high-cardinality categories (SQL_ID, host name) are better replaced by a few meaningful numeric summaries than one-hot encoded.</p>
+<p><strong>Categorical features</strong> need numbers. One-hot encoding (one 0/1 column per level) is standard; with an RBF kernel, two cases that differ in one category are at squared distance 2 in those columns, so after standardisation of the numeric columns a category difference counts like a difference of about 1.4 standard deviations in one metric. If categories should matter more or less than that, scale their columns accordingly. Very high-cardinality categories (query ID, host name) are better replaced by a few meaningful numeric summaries than one-hot encoded.</p>
 <p><strong>Missing values</strong> cannot enter a kernel. Impute them (median, or a model-based imputation) and, if missingness itself may carry information, add a 0/1 “was missing” indicator. scikit-learn's SVMs raise an error on <code>NaN</code>.</p>
 
 <h2>18.4 Irrelevant features</h2>
@@ -5826,11 +5826,11 @@ function drawPts(p, X, y, o = {}) {
 const WIDGETS = {};
 /* ---- a_shared.js ---- */
 /* Shared data and helpers for the SVM widgets */
-// Part I data: 20 hourly snapshots. x1 = average active sessions, x2 = 'log file sync' average wait (ms); +1 = users reported slowness
+// Part I data: 20 hourly snapshots. x1 = average active sessions, x2 = 'WAL sync' average wait (ms); +1 = users reported slowness
 const SNAP = (() => {
   const N = [[0.6, 1.2], [1.1, 0.5], [1.4, 2.2], [2.0, 1.0], [0.8, 2.9], [2.6, 0.6], [1.9, 1.9], [0.4, 0.6], [2.1, 2.6], [1.2, 3.6]];
   const P = [[3.6, 3.4], [4.2, 2.8], [3.0, 4.1], [4.8, 4.0], [3.9, 4.9], [5.2, 3.1], [4.5, 5.3], [3.4, 3.0], [4.3, 1.6], [5.3, 2.0]];
-  return { X: [...N, ...P], y: [...N.map(() => -1), ...P.map(() => 1)], xl: 'average active sessions', yl: 'log file sync wait (ms)' };
+  return { X: [...N, ...P], y: [...N.map(() => -1), ...P.map(() => 1)], xl: 'average active sessions', yl: 'WAL sync wait (ms)' };
 })();
 // Example 1 data (Chapter 4) and its outlier extension (Chapters 6 and 11)
 const EX1 = { X: [[1, 1], [2, 1], [1, 2], [3, 3], [4, 3], [3, 4]], y: [-1, -1, -1, 1, 1, 1] };
@@ -5986,7 +5986,7 @@ WIDGETS.flattest3d = function (el) {
   const F = frame(el, { legend: [['Plane z = f(x)', 'fit'], ['Levels z = ±1', 'par'], ['+1 cases', 'res', 'dot'], ['−1 cases', 'dat', 'dot']] });
   const { X, y } = SNAP; const best = fitLinear(X, y); const bestAng = Math.atan2(best.w[1], best.w[0]) * 180 / Math.PI;
   let ang = 45;
-  const S = new Scene3D(F.stage, { height: 440, box: { x: [0, 6], y: [0, 6], z: [-6, 6] }, labels: { x: 'active sessions', y: 'log file sync (ms)', z: 'f(x)' }, theta: -0.55, phi: 1.2, dist: 6.4, ticks: { z: [-6, -3, 0, 3, 6] } });
+  const S = new Scene3D(F.stage, { height: 440, box: { x: [0, 6], y: [0, 6], z: [-6, 6] }, labels: { x: 'active sessions', y: 'WAL sync (ms)', z: 'f(x)' }, theta: -0.55, phi: 1.2, dist: 6.4, ticks: { z: [-6, -3, 0, 3, 6] } });
   if (S.failed) return {};
   const lv1 = S.patch('par', { opacity: 0.07, grid: 6, lineOpacity: 0.25 }), lv2 = S.patch('par', { opacity: 0.07, grid: 6, lineOpacity: 0.25 });
   lv1.set([[0, 0, 1], [6, 0, 1], [6, 6, 1], [0, 6, 1]]); lv2.set([[0, 0, -1], [6, 0, -1], [6, 6, -1], [0, 6, -1]]);
@@ -6359,7 +6359,7 @@ WIDGETS.solverRace = function (el) {
 /* Chapter 13: feature maps. (a) 1D band lifted to (x, x^2); (b) 2D ellipse lifted by phi(x) = (x1^2, sqrt2 x1 x2, x2^2) */
 WIDGETS.lift1d = function (el) {
   const F = frame(el, { legend: [['Pool too small or too large: job fails (−1)', 'dat'], ['Job succeeds (+1)', 'res', 'dot'], ['Linear boundary in (x, x²)', 'fit']] });
-  // x = PGA_AGGREGATE_TARGET as a multiple of the job's working set; success only in a band
+  // x = WORK_MEM_TARGET as a multiple of the job's working set; success only in a band
   const X = [0.35, 0.5, 0.62, 0.75, 0.9, 1.0, 1.1, 1.22, 1.35, 1.5, 1.62, 1.75, 1.9, 2.1, 2.3, 2.55, 2.8, 3.0];
   const y = X.map(x => (x > 0.8 && x < 2.05 ? 1 : -1));
   let lift = 0;
@@ -6647,7 +6647,7 @@ WIDGETS.imbalance = function (el) {
   const F = frame(el, { legend: [['Incident (+1, about 6%)', 'res', 'dot'], ['Normal (−1)', 'dat'], ['Decision boundary f = threshold', 'fit'], ['Unweighted boundary f = 0', 'ink-3', 'dash']] });
   const gen = (seed, n) => { const r = makeRng(seed), X = [], y = []; for (let i = 0; i < n; i++) { const pos = r.u() < 0.06; const x = pos ? [1.0 + 0.9 * r.n(), 0.9 + 0.9 * r.n()] : [-0.3 + 1.0 * r.n(), -0.2 + 1.0 * r.n()]; X.push(x); y.push(pos ? 1 : -1); } return { X, y }; };
   const T = gen(21, 400), V = gen(77, 4000); let lw = 0, thr = 0;
-  const P = new Plot2D(F.stage, { aspect: 0.75, minH: 280, maxH: 460, x: [-3.5, 4], y: [-3.5, 4], xLabel: 'redo wait (standardised)', yLabel: 'active sessions (standardised)', equal: true });
+  const P = new Plot2D(F.stage, { aspect: 0.75, minH: 280, maxH: 460, x: [-3.5, 4], y: [-3.5, 4], xLabel: 'wal wait (standardised)', yLabel: 'active sessions (standardised)', equal: true });
   F.stage.style.maxWidth = '640px'; F.stage.style.marginInline = 'auto';
   const kern = { type: 'rbf', gamma: 0.5 }; const base = SVM.svc(T.X, T.y, { C: 1, kernel: kern, eps: 1e-3 }); let m = base;
   const ro = { r: F.ro('\\text{recall} =', 'res'), p: F.ro('\\text{precision} =', 'fit'), f: F.ro('\\text{false alarms per 1,000 normal} =', 'dat'), c: F.ro('\\text{cost per case } (C_{FN} = 20,\\ C_{FP} = 1) =', 'grad') };
@@ -7128,10 +7128,7 @@ WIDGETS.svmChooser = function (el) {
     if (a.task === 'class' && a.data !== 'sparse') why.push('Scale inside the pipeline, weight rare classes, and choose the threshold by cost on held-out data (Chapters 18, 21).');
     if (a.prob === 'yes' && a.task === 'class') why.push('SVM scores are not probabilities: Platt-scale on held-out scores, CalibratedClassifierCV(…, ensemble=False) in scikit-learn 1.9 (Chapter 19).');
     if (a.prob === 'yes' && a.task === 'novel') warn.push('A one-class score ranks hours; do not read it as a calibrated probability without checking.');
-    if (a.where === 'ora') {
-      if (/trees/i.test(main)) warn.push('In-database boosted trees (XGBoost) need 21c or later on Linux; on 19c use the in-database SVM or train outside (Chapter 33, and the Tree Ensembles Atlas).');
-      else why.push(a.task === 'novel' ? 'In Oracle: ALGO_SUPPORT_VECTOR_MACHINES with a NULL target, SVMS_OUTLIER_RATE, and a threshold table from validation days (Sections 33.6, 34.6).' : 'In Oracle: ALGO_SUPPORT_VECTOR_MACHINES; Gaussian kernel with the interior-point solver, linear with SGD for large data; read the estimated settings from DM$VS.');
-    }
+    
     return { main, alt, why, warn };
   };
   const paint = () => {
@@ -7178,7 +7175,7 @@ function renderMath(el) {
   } catch (e) { console.error(e); }
 }
 
-/* ---- tiny syntax highlighter for python / sql / plsql ---- */
+/* ---- tiny syntax highlighter for python / sql ---- */
 const KW = {
   python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print',
   sql: 'select from where group by order having join on as and or not null is in between case when then else end with over partition insert into values update set delete create table view begin end declare procedure function return returning commit rollback distinct union all left right inner outer cross fetch first rows only round cast date sysdate timestamp interval varchar2 number exec using desc asc limit',
@@ -7215,7 +7212,7 @@ function setupCode(sec) {
       const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected — press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2200); };
       try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
     });
-    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', plsql: 'PL/SQL', text: 'Output' }[lang] || lang)), btn);
+    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', text: 'Output' }[lang] || lang)), btn);
     pre.parentNode.insertBefore(head, pre);
   }
 }

@@ -3366,7 +3366,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <tr><td class="l">MLE, 20 predictors</td><td>1.335</td><td>0.154</td><td>−1.345</td><td>0.231</td><td>0.799</td><td>0.642</td><td>−0.416 (\(x_8\))</td></tr>
 <tr><td class="l">MLE, the 4 true predictors only</td><td>1.338</td><td>—</td><td>−1.281</td><td>—</td><td>0.907</td><td>0.774</td><td>—</td></tr>
 </tbody></table></div>
-<p>(Coefficients per standard deviation of the training data.) The full MLE finds the real effects but adds a dozen noise coefficients between 0.1 and 0.4 in magnitude. Its training AUC is 0.908; on the test set it is 0.812, and its test calibration slope is 0.62: its probabilities are too extreme by a factor of about 1.6 on the logit scale. Knowing which four predictors matter (the “oracle” model) would give test AUC 0.846. The gap between 0.812 and 0.846 is the price of not knowing.</p>
+<p>(Coefficients per standard deviation of the training data.) The full MLE finds the real effects but adds a dozen noise coefficients between 0.1 and 0.4 in magnitude. Its training AUC is 0.908; on the test set it is 0.812, and its test calibration slope is 0.62: its probabilities are too extreme by a factor of about 1.6 on the logit scale. Knowing which four predictors matter (the “ideal” model) would give test AUC 0.846. The gap between 0.812 and 0.846 is the price of not knowing.</p>
 
 <h2>27.3 The penalised fits</h2>
 <p>For each penalty, the path was computed over 40 values of \(\lambda\) from \(\lambda_{\max}\) down to \(\lambda_{\max}/1000\), and \(\lambda\) was chosen by 10-fold cross-validated deviance on the 150 training cases only (with standardisation redone inside each fold).</p>
@@ -3377,7 +3377,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <thead><tr><th class="l">Model</th><th>\(\lambda\)</th><th>non-zero</th><th>train AUC</th><th>test AUC</th><th>test log-loss</th><th>test Brier</th><th>test calibration slope</th></tr></thead>
 <tbody>
 <tr><td class="l">true model</td><td>—</td><td>4</td><td>—</td><td>0.847</td><td>0.479</td><td>—</td><td>—</td></tr>
-<tr><td class="l">oracle MLE (4 true predictors)</td><td>—</td><td>4</td><td>—</td><td>0.846</td><td>0.485</td><td>—</td><td>0.83</td></tr>
+<tr><td class="l">ideal MLE (4 true predictors)</td><td>—</td><td>4</td><td>—</td><td>0.846</td><td>0.485</td><td>—</td><td>0.83</td></tr>
 <tr><td class="l">MLE, all 20</td><td>0</td><td>20</td><td>0.908</td><td>0.812</td><td>0.556</td><td>0.182</td><td>0.62</td></tr>
 <tr><td class="l">ridge, \(\lambda_{\min}\)</td><td>0.069</td><td>20</td><td>0.902</td><td>0.799</td><td>0.540</td><td>0.182</td><td>1.03</td></tr>
 <tr><td class="l">elastic net \(\alpha = 0.5\), \(\lambda_{\min}\)</td><td>0.033</td><td>17</td><td>0.901</td><td>0.823</td><td>0.512</td><td>0.171</td><td>1.10</td></tr>
@@ -3386,7 +3386,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </tbody></table></div>
 <p>Four readings:</p>
 <ol class="step-list">
-<li><strong>The lasso at \(\lambda_{\min}\) wins</strong> on every test measure and closes two thirds of the AUC gap to the oracle. Its cross-validated \(\lambda\) (0.0284) is exactly the value that gives the best test log-loss; cross-validation worked. It keeps all four true effects, drops 8 of the 16 null predictors, and keeps 8 small noise coefficients (the largest −0.19). Sparse, but not perfectly so: the lasso is a good predictor and an imperfect selector.</li>
+<li><strong>The lasso at \(\lambda_{\min}\) wins</strong> on every test measure and closes two thirds of the AUC gap to the ideal model. Its cross-validated \(\lambda\) (0.0284) is exactly the value that gives the best test log-loss; cross-validation worked. It keeps all four true effects, drops 8 of the 16 null predictors, and keeps 8 small noise coefficients (the largest −0.19). Sparse, but not perfectly so: the lasso is a good predictor and an imperfect selector.</li>
 <li><strong>Ridge</strong> fixes the calibration (slope 1.03) and the log-loss, but its AUC is lower than the MLE's. Here most predictors are noise, and ridge keeps all of them, merely shrunk; it also splits \(x_1\)'s effect with its correlated partner \(x_2\) (0.515 and 0.351), which is how ridge treats near-duplicates. When most predictors carry a little signal, ridge usually beats the lasso; when a few carry most of it, as here, the lasso does.</li>
 <li><strong>The elastic net</strong> sits between them, keeping \(x_2\) alongside \(x_1\) (the grouping effect) and 17 predictors in all.</li>
 <li><strong>\(\lambda_{1\text{se}}\)</strong> gives the sparse model a user might want to read (5 predictors: \(x_1\), \(x_3\), \(x_6\), \(x_{10}\) and a trace of \(x_8\)), with almost the same AUC; but its coefficients are shrunk so hard that its probabilities are far too timid (calibration slope 2.0). For a ranking or a shortlist that is harmless; for a probability that feeds a cost calculation (Chapter 20) it is not. A common remedy is to refit the selected predictors with a smaller penalty, or recalibrate on held-out data.</li>
@@ -3411,7 +3411,7 @@ p_test = search.predict_proba(X_test)[:, 1]</code></pre>
 <h2>Key takeaways</h2>
 <ul>
 <li>With 20 predictors and 67 events, the MLE overfits: train AUC 0.908, test 0.812, calibration slope 0.62.</li>
-<li>Cross-validated lasso recovered most of the oracle's performance and kept all true effects; ridge fixed calibration but kept every noise predictor.</li>
+<li>Cross-validated lasso recovered most of the ideal model's performance and kept all true effects; ridge fixed calibration but kept every noise predictor.</li>
 <li>Correlated predictors: the lasso tends to pick one, ridge and the elastic net share the effect among them.</li>
 <li>\(\lambda_{1\text{se}}\) buys sparsity with under-confident probabilities; recalibrate before using them as probabilities.</li>
 </ul>
@@ -3446,7 +3446,7 @@ p_test = search.predict_proba(X_test)[:, 1]</code></pre>
 <button class="opt" data-k="a">The full MLE, because it is unbiased.</button>
 <button class="opt" data-k="b">Lasso at \(\lambda_{1\text{se}}\), because it is the simplest.</button>
 <button class="opt" data-k="c">Ridge, because it has the most predictors.</button>
-<button class="opt" data-k="d">Lasso at \(\lambda_{\min}\): best log-loss and Brier score on test data, AUC close to the oracle; check its calibration slope (1.20) and recalibrate if needed.</button>
+<button class="opt" data-k="d">Lasso at \(\lambda_{\min}\): best log-loss and Brier score on test data, AUC close to the ideal model; check its calibration slope (1.20) and recalibrate if needed.</button>
 </div>
 <div class="explain" hidden><p>Proper scoring rules (log-loss, Brier) measure probability quality. \(\lambda_{1\text{se}}\) ranks well but its probabilities are under-confident.</p></div>
 </div>
@@ -4285,7 +4285,7 @@ mean predicted risk: plain 0.0355, weighted 0.3491, weighted+corrected 0.0353; A
 <h2>Check yourself</h2>
 <div class="quiz" data-answer="c">
 <div class="qhead"><span>Question 1</span></div>
-<p class="q">A colleague adds “number of ORA- errors logged during the run” and the test AUC jumps to 0.98. What should you conclude?</p>
+<p class="q">A colleague adds “number of ERR- errors logged during the run” and the test AUC jumps to 0.98. What should you conclude?</p>
 <div class="opts">
 <button class="opt" data-k="a">The model is now excellent and should be deployed.</button>
 <button class="opt" data-k="b">The model is overfitted because of the extra parameter.</button>
@@ -7068,7 +7068,7 @@ function renderMath(el) {
   } catch (e) { console.error(e); }
 }
 
-/* ---- tiny syntax highlighter for python / sql / plsql ---- */
+/* ---- tiny syntax highlighter for python / sql ---- */
 const KW = {
   python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print',
   sql: 'select from where group by order having join on as and or not null is in between case when then else end with over partition insert into values update set delete create table view begin end declare procedure function return returning commit rollback distinct union all left right inner outer cross fetch first rows only round cast date sysdate timestamp interval varchar2 number exec using desc asc limit',
@@ -7105,7 +7105,7 @@ function setupCode(sec) {
       const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected — press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2200); };
       try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
     });
-    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', plsql: 'PL/SQL', text: 'Output' }[lang] || lang)), btn);
+    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', text: 'Output' }[lang] || lang)), btn);
     pre.parentNode.insertBefore(head, pre);
   }
 }

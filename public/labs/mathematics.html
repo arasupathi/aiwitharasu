@@ -671,7 +671,7 @@ ol.try li { margin: 0.4em 0; }
 <div class="usedby"><h4>Where machine learning uses this</h4><div class="chips"><span>accuracy as a percentage</span><span>probabilities as fractions</span><span>negative weights</span><span>averages of errors</span><span>scaling data</span></div><p>A model's accuracy is a percentage, a probability is a fraction, a weight can be negative, and the error of a model is an average. Nothing in this chapter is new to you, but it is worth being quick and sure with it.</p></div>
 
 <div class="box intuition"><span class="tag">How to use the starter part</span>
-<p>Read a section, then cover the worked example and redo it yourself on paper. Do the "Try it" questions before opening the answers. If a chapter feels easy, move on quickly; if it feels hard, slow down there, because each chapter uses the one before. Chapters S1 to S12 take you from school arithmetic to linear regression, the first machine learning model. After that, Part I of the Atlas covers the same ground again, more deeply.</p></div>
+<p>Read a section, then cover the worked example and wal it yourself on paper. Do the "Try it" questions before opening the answers. If a chapter feels easy, move on quickly; if it feels hard, slow down there, because each chapter uses the one before. Chapters S1 to S12 take you from school arithmetic to linear regression, the first machine learning model. After that, Part I of the Atlas covers the same ground again, more deeply.</p></div>
 
 <h2>S1.1 Negative numbers and the number line</h2>
 <p>Draw a straight line, mark 0 in the middle, the positive numbers 1, 2, 3, … to the right and the negative numbers −1, −2, −3, … to the left. That is the <strong>number line</strong>. Negative numbers are just as real as positive ones: a temperature of −3 °C in Manali, a bank balance of −₹500 when you owe money, a loss of 2 kg in weight.</p>
@@ -3012,7 +3012,7 @@ n^2 + n + 41 is prime for n = 0..39, but at n = 40 it is 1681 = 41 x 41</pre>
 <h2>Check yourself</h2>
 <div class="quiz" data-answer="a">
 <div class="qhead"><span>Question 1</span></div>
-<p class="q">120 alerts mention "ORA-", 45 mention "timeout", and 20 mention both. How many mention at least one?</p>
+<p class="q">120 alerts mention "ERR-", 45 mention "timeout", and 20 mention both. How many mention at least one?</p>
 <div class="opts">
 <button class="opt" data-k="a">145: \(120 + 45 - 20\)</button>
 <button class="opt" data-k="b">165</button>
@@ -6688,7 +6688,7 @@ training accuracy 0.990</pre>
 </section>
 <section class="chapter" id="ch39" data-short="39. Example 6 · An AR(1) process from equation to forecast" hidden>
 <header class="chapter-head"><div class="eyebrow"><span>Part IV · Probability</span><span>Chapter 39</span></div><h1>Example 6 · An AR(1) process from equation to forecast</h1><div class="meta-row"><span class="lvl">Advanced<i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class=""></b></i></span><span>About 30 min</span></div></header>
-<p class="lede">This worked example fits an AR(1) model by hand to 120 days of simulated redo-log volume and produces forecasts with prediction intervals. It uses least squares from Part III, the stationary AR mathematics of Chapter 37, and geometric series from Part I. The by-hand numbers are then checked against statsmodels' maximum-likelihood ARIMA.</p>
+<p class="lede">This worked example fits an AR(1) model by hand to 120 days of simulated WAL volume and produces forecasts with prediction intervals. It uses least squares from Part III, the stationary AR mathematics of Chapter 37, and geometric series from Part I. The by-hand numbers are then checked against statsmodels' maximum-likelihood ARIMA.</p>
 
 <div class="goals"><h4>You will learn</h4><ul>
 <li>How to estimate an AR(1) by regressing \(x_t\) on \(x_{t-1}\).</li>
@@ -6713,7 +6713,7 @@ training accuracy 0.990</pre>
 <div class="widget" data-widget="ex6Fan" data-title="AR(1) forecasts and their fan" data-tip="Change the horizon · try other values of φ"></div>
 <!--CODE:ex6_ar1|Python · ex6_ar1.py: least-squares AR(1), the long-run mean, recursive forecasts and variances, 95% intervals, statsmodels comparison-->
 <pre class="code" data-lang="python" data-title="Python · ex6_ar1.py: least-squares AR(1), the long-run mean, recursive forecasts and variances, 95% intervals, statsmodels comparison">import numpy as np, json
-# AR(1) by hand on simulated daily redo-log volume deviations (GB); estimate phi, forecast with intervals
+# AR(1) by hand on simulated daily WAL volume deviations (GB); estimate phi, forecast with intervals
 rng = np.random.default_rng(21); n = 120; c, phi, sig = 2.0, 0.7, 1.5; x = np.zeros(n); x[0] = c/(1 - phi)
 for t in range(1, n): x[t] = c + phi*x[t-1] + rng.normal(0, sig)
 X = np.column_stack([np.ones(n - 1), x[:-1]]); b = np.linalg.lstsq(X, x[1:], rcond=None)[0]; r = x[1:] - X @ b; s = np.sqrt(r @ r/(n - 3))
@@ -12618,7 +12618,7 @@ WIDGETS.ex6Fan = function (el) {
   const D = DATA.ex6, x = D.x, n = x.length;
   const F = frame(el, { legend: [['observed', 'dat', ''], ['forecast', 'fit', ''], ['50% and 95% intervals', 'fit', 'sq'], ['long-run mean c/(1 − φ)', 'ink-3', '']] });
   let H = 20, phi = D.phi;
-  const P = new Plot2D(F.stage, { aspect: 0.5, minH: 240, maxH: 360, x: [60, n + 30], y: [-1, 14], xLabel: 'day', yLabel: 'redo deviation (GB)' });
+  const P = new Plot2D(F.stage, { aspect: 0.5, minH: 240, maxH: 360, x: [60, n + 30], y: [-1, 14], xLabel: 'day', yLabel: 'wal deviation (GB)' });
   const fc = () => { const c = D.c * (phi === D.phi ? 1 : (1 - phi) / (1 - D.phi)); let f = x[n - 1], v = 0; const o = []; for (let h = 1; h <= H; h++) { f = c + phi * f; v = v * phi * phi + D.s * D.s; o.push([n - 1 + h, f, Math.sqrt(v)]); } return o; };
   P.onDraw((p) => { p.frame(); const mu = D.c / (1 - D.phi), o = fc(); p.hline(mu, { c: 'ink-3', w: 1.2, dash: [5, 4] }); const xs = [n - 1, ...o.map(r => r[0])], m = [x[n - 1], ...o.map(r => r[1])], s = [0, ...o.map(r => r[2])];
     p.band(xs, m.map((v, i) => v - 1.96 * s[i]), m.map((v, i) => v + 1.96 * s[i]), { fill: 'fit', a: 0.15 }); p.band(xs, m.map((v, i) => v - 0.674 * s[i]), m.map((v, i) => v + 0.674 * s[i]), { fill: 'fit', a: 0.25 });
@@ -13292,7 +13292,7 @@ function renderMath(el) {
   } catch (e) { console.error(e); }
 }
 
-/* ---- tiny syntax highlighter for python / sql / plsql ---- */
+/* ---- tiny syntax highlighter for python / sql ---- */
 const KW = {
   python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print',
   sql: 'select from where group by order having join on as and or not null is in between case when then else end with over partition insert into values update set delete create table view begin end declare procedure function return returning commit rollback distinct union all left right inner outer cross fetch first rows only round cast date sysdate timestamp interval varchar2 number exec using desc asc limit',
@@ -13329,7 +13329,7 @@ function setupCode(sec) {
       const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected — press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2200); };
       try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
     });
-    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', plsql: 'PL/SQL', text: 'Output' }[lang] || lang)), btn);
+    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', text: 'Output' }[lang] || lang)), btn);
     pre.parentNode.insertBefore(head, pre);
   }
 }

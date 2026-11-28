@@ -3402,7 +3402,7 @@ print(log_loss(y_test, final.predict(xgb.DMatrix(X_test))))</pre>
 <ul>
 <li><strong>Tuning on the test set.</strong> Every look at the test score during tuning makes it less of a test. Hold it back until the end, once.</li>
 <li><strong>Ignoring time.</strong> For operational data, random folds put future rows in training. Use forward-chaining (expanding window) folds, or at least a final validation period after the training period.</li>
-<li><strong>Ignoring groups.</strong> Many rows from the same database, host or SQL_ID are not independent; group-aware folds (scikit-learn's <code>GroupKFold</code>) keep each group on one side.</li>
+<li><strong>Ignoring groups.</strong> Many rows from the same database, host or query ID are not independent; group-aware folds (scikit-learn's <code>GroupKFold</code>) keep each group on one side.</li>
 <li><strong>Leakage through features.</strong> A feature computed with knowledge of the outcome (an “incident ticket opened” flag, an average that includes the future) makes every tuned model look excellent and fail in production.</li>
 <li><strong>Optimising the wrong metric.</strong> If probabilities will be used, tune on log-loss or Brier, not accuracy; if only the top of the ranking matters, consider average precision.</li>
 </ul>
@@ -3877,7 +3877,7 @@ xgb AUC 0.735  log-loss 0.4250
 <h2>Check yourself</h2>
 <div class="quiz" data-answer="d">
 <div class="qhead"><span>Question 1</span></div>
-<p class="q">A random forest trained on redo rates between 10 and 80 MB/s predicts archive volume. What will it predict at 150 MB/s?</p>
+<p class="q">A random forest trained on wal rates between 10 and 80 MB/s predicts archive volume. What will it predict at 150 MB/s?</p>
 <div class="opts">
 <button class="opt" data-k="a">About twice its prediction at 75 MB/s.</button>
 <button class="opt" data-k="b">An error.</button>
@@ -4138,7 +4138,7 @@ saved: disk_xgb.json disk_lgb.txt</pre>
 <h2>33.3 A default workflow</h2>
 <ol class="step-list">
 <li><strong>Frame the decision.</strong> What will be done with a prediction, at what cost when it is wrong (Chapter 29)? This fixes the metric (usually log-loss for probabilities, cost at a threshold for decisions).</li>
-<li><strong>Design validation before modelling.</strong> Forward in time for operational data, grouped by database or SQL_ID where rows are related, with an untouched final test period (Chapters 15, 27).</li>
+<li><strong>Design validation before modelling.</strong> Forward in time for operational data, grouped by database or query ID where rows are related, with an untouched final test period (Chapters 15, 27).</li>
 <li><strong>Fit two baselines.</strong> A regression with sensible transformations, and a random forest with a tuned leaf size. The gap between them tells you whether there is non-linear structure worth chasing.</li>
 <li><strong>Fit boosted trees properly</strong>: small learning rate, rounds by early stopping or CV, then depth and leaf constraints; add monotone constraints where domain knowledge is firm (Chapters 23, 24, 27, 31).</li>
 <li><strong>Explain and sanity-check</strong>: SHAP and ICE (Chapters 18, 28). If the explanations contradict what experts know, suspect the data before the experts.</li>
@@ -5907,13 +5907,13 @@ WIDGETS.stepFit = function (el) {
 
 WIDGETS.stairs3d = function (el) {
   const F = frame(el);
-  // redo generation (MB/s) as a smooth function of two load measures; a tree approximates it by flat-topped boxes
+  // wal generation (MB/s) as a smooth function of two load measures; a tree approximates it by flat-topped boxes
   const g = (u, v) => 10 + 30 * Math.exp(-((u - 65) ** 2 + (v - 60) ** 2) / 900) + 0.15 * u;
   const r = makeRng(53), X = [], y = [];
   for (let i = 0; i < 400; i++) { const u = r.u() * 100, v = r.u() * 100; X.push([u, v]); y.push(g(u, v) + 2.5 * r.n()); }
   let depth = 4, showTrue = false; const cache = {};
   const treeAt = (k) => (cache[k] = cache[k] || Tree.fit(X, y, { task: 'reg', maxDepth: k, minLeaf: 5 }));
-  const S = new Scene3D(F.stage, { height: 420, box: { x: [0, 100], y: [0, 100], z: [0, 50] }, labels: { x: 'DML rate (%)', y: 'batch load (%)', z: 'redo (MB/s)' }, theta: -0.9, phi: 1.05, dist: 5.9, hint: 'Drag to rotate', ticks: { z: [0, 25, 50] } });
+  const S = new Scene3D(F.stage, { height: 420, box: { x: [0, 100], y: [0, 100], z: [0, 50] }, labels: { x: 'DML rate (%)', y: 'batch load (%)', z: 'wal (MB/s)' }, theta: -0.9, phi: 1.05, dist: 5.9, hint: 'Drag to rotate', ticks: { z: [0, 25, 50] } });
   if (S.failed) return {};
   S.points(X.map((x, i) => [x[0], x[1], y[i]]), 'dat', 0.018);
   const surf = S.surface((u, v) => Tree.predict(treeAt(depth), [u, v]), { res: 80, key: 'fit', opacity: 0.6, wire: false });
@@ -6185,7 +6185,7 @@ WIDGETS.missingWays = function (el) {
       sur: err(c => lab(useSur ? (sur.dir > 0 ? c.b <= sur.t : c.b > sur.t) : majLeft)),
       maj: err(() => lab(majLeft)),
       def: err(() => ((defLeft ? pLd : pRd) >= 0.5 ? 1 : 0)),
-      oracle: err(c => lab(c.a <= s)), agree: sur.ag / N, defLeft, s,
+      engine: err(c => lab(c.a <= s)), agree: sur.ag / N, defLeft, s,
     };
   };
   const rhos = []; for (let r = 0; r <= 0.951; r += 0.05) rhos.push(+r.toFixed(2));
@@ -6195,7 +6195,7 @@ WIDGETS.missingWays = function (el) {
   P.onDraw((p) => {
     p.frame(); const C = curve(mode);
     p.clip(() => {
-      p.poly(rhos.map((r, j) => [r, C[j].oracle]), { c: 'par', w: 1.6, dash: [6, 4] });
+      p.poly(rhos.map((r, j) => [r, C[j].engine]), { c: 'par', w: 1.6, dash: [6, 4] });
       p.poly(rhos.map((r, j) => [r, C[j].def]), { c: 'res', w: 2.4 });
       p.poly(rhos.map((r, j) => [r, C[j].maj]), { c: 'ink-3', w: 2.4, dash: [3, 5] });
       p.poly(rhos.map((r, j) => [r, C[j].sur]), { c: 'fit', w: 2.4 });
@@ -6893,7 +6893,7 @@ WIDGETS.headToHead = function (el) {
 };
 
 /* ---- w31_extrap.js ---- */
-/* Chapter 31: trees cannot extrapolate. Forecasting tablespace size 12 months beyond the training data with a forest, boosting, a linear trend, and a hybrid (linear trend + boosted trees on the residuals) */
+/* Chapter 31: trees cannot extrapolate. Forecasting volume size 12 months beyond the training data with a forest, boosting, a linear trend, and a hybrid (linear trend + boosted trees on the residuals) */
 WIDGETS.extrapolate = function (el) {
   const F = frame(el, { legend: [['Observed (training: months 1–24)', 'dat', 'dot'], ['Actual future (months 25–36)', 'ink-3', 'dot'], ['Random forest', 'par'], ['Gradient boosting', 'grad'], ['Linear trend', 'fit', 'dash'], ['Hybrid: trend + boosted residuals', 'res']] });
   const g = makeRng(31), months = []; for (let m = 1; m <= 36; m++) months.push(m);
@@ -6911,7 +6911,7 @@ WIDGETS.extrapolate = function (el) {
   const hyb = (m) => lin(m) + Tree.boostPredict(gbr, [feat(m)[1]]);
   const models = { rf: (m) => Tree.forestPredict(rf, feat(m)), gb: (m) => Tree.boostPredict(gb, feat(m)), lin, hyb };
   const rmse = (f) => Math.sqrt(months.slice(24).reduce((s, m, k) => s + (f(m) - yAll[24 + k]) ** 2, 0) / 12);
-  const P = new Plot2D(F.stage, { height: 360, x: [0, 37], y: [450, 1400], xLabel: 'month', yLabel: 'tablespace size (GB)' });
+  const P = new Plot2D(F.stage, { height: 360, x: [0, 37], y: [450, 1400], xLabel: 'month', yLabel: 'volume size (GB)' });
   const roR = F.ro('\\text{RMSE, months 25–36: forest} =', 'par'), roG = F.ro('\\text{boosting} =', 'grad'), roL = F.ro('\\text{linear} =', 'fit'), roH = F.ro('\\text{hybrid} =', 'res');
   let showTrue = false;
   P.onDraw((p) => {
@@ -6955,8 +6955,8 @@ WIDGETS.modelChooser = function (el) {
     else { main = a.n === 'large' ? 'LightGBM (or XGBoost with the histogram method), early-stopped' : 'Gradient-boosted trees (XGBoost or LightGBM), early-stopped'; alt = 'A random forest with tuned leaf size'; why.push('Tuned boosting matched or beat every alternative on threshold-and-interaction data (Examples 7 and 8); choose the rounds by validation, never by default (Chapters 23, 27).'); if (a.n === 'small') warn.push('With only hundreds of rows, use shallow trees, a small learning rate and cross-validated rounds; check a regression alongside.'); }
     if (a.goal === 'both' && a.extra === 'no') why.push('Explain individual predictions with SHAP values (Chapter 28) and the overall shape with ICE and partial dependence (Chapter 18).');
     if (a.shape === 'unknown' && a.goal !== 'rules') why.push('Fit a forest first as a baseline: it shows how much signal there is with almost no tuning (Chapter 16).');
-    if (a.where === 'o19') { if (a.task === 'reg') warn.push('Oracle 19c has no in-database regression trees or XGBoost; train in Python, or use GLM/SVM in the database.'); else { warn.push('Oracle 19c offers Decision Tree and Random Forest for classification only; for boosting, train in Python or move to 21c or later.'); if (/boost/i.test(main)) alt = 'In-database Random Forest (19c), with RFOR_NUM_TREES raised well above the default 20'; } }
-    if (a.where === 'o23') why.push('OML4SQL XGBoost (21c+, Linux) takes the open-source parameter names; choose num_round on held-out data and use PREDICTION_DETAILS for SHAP.');
+    
+    
     if (a.task === 'class') why.push('Decide with calibrated probabilities and the cost-based threshold C_FP/(C_FP + C_FN), not 0.5 (Chapter 29).');
     return { main, alt, why, warn };
   };
@@ -7004,7 +7004,7 @@ function renderMath(el) {
   } catch (e) { console.error(e); }
 }
 
-/* ---- tiny syntax highlighter for python / sql / plsql ---- */
+/* ---- tiny syntax highlighter for python / sql ---- */
 const KW = {
   python: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print',
   sql: 'select from where group by order having join on as and or not null is in between case when then else end with over partition insert into values update set delete create table view begin end declare procedure function return returning commit rollback distinct union all left right inner outer cross fetch first rows only round cast date sysdate timestamp interval varchar2 number exec using desc asc limit',
@@ -7041,7 +7041,7 @@ function setupCode(sec) {
       const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected — press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2200); };
       try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
     });
-    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', plsql: 'PL/SQL', text: 'Output' }[lang] || lang)), btn);
+    const head = h('div', { class: 'code-head' }, h('span', null, pre.dataset.title || ({ python: 'Python', sql: 'SQL', text: 'Output' }[lang] || lang)), btn);
     pre.parentNode.insertBefore(head, pre);
   }
 }
