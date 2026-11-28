@@ -137,6 +137,7 @@ const coursePitch = {
                 <span class="home-stage-num">{pad(s.number)}</span>
                 <span class="home-stage-title">{s.title}</span>
                 <span class="home-stage-meta">{n ? `${n} lesson${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
+                {n > 0 && <span class="pg-bar pg-bar-mini" data-stage-progress={lessons.filter((l) => l.data.stage === s.number).map((l) => l.id).join(',')} data-hide-empty hidden><span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text"></span></span>}
               </a>
             </li>
           );
@@ -165,9 +166,10 @@ const coursePitch = {
         </a>
       )}
       {courses.map((c) => (
-        <a class="home-course" href={c.href}>
+        <a class="home-course" href={c.href} data-course-key={c.key} data-chapters={c.chapters}>
           <svg viewBox="0 0 120 72" class="home-ic" aria-hidden="true" set:html={icons[c.slug] || ''} />
           <span class="home-course-meta">{c.chapters} chapters</span>
+          <span class="pg-bar pg-bar-mini" data-course-progress hidden><span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text"></span></span>
           <h3>{c.title.replace(/ Atlas$/, '')}</h3>
           <p>{coursePitch[c.slug] || c.summary}</p>
         </a>

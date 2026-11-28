@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import fs from 'node:fs';
+import path from 'node:path';
 import { labs } from '../data/labs.js';
+const chapters = (href) => { try { return (fs.readFileSync(path.join(process.cwd(), 'public', href.replace(/^\//, '')), 'utf8').match(/<section class="chapter" id="[a-z]+\d+"/g) || []).length; } catch { return 0; } };
 
 // The list of courses lives in src/data/labs.js
 
@@ -15,10 +18,11 @@ import { labs } from '../data/labs.js';
     <section class="section" style="padding-top: 40px">
       <div class="cards">
         {labs.map((lab) => (
-          <a class="card" href={lab.href}>
+          <a class="card" href={lab.href} data-course-key={lab.key} data-chapters={chapters(lab.href)}>
             <span class="eyebrow">Interactive course</span>
             <h3>{lab.title}</h3>
             <p>{lab.summary}</p>
+            <span class="pg-bar pg-bar-mini" data-course-progress hidden><span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text"></span></span>
           </a>
         ))}
         {labs.length === 0 && (
