@@ -24,7 +24,7 @@ export async function GET() {
       d: l.data.description,
       n: `${l.data.stage}.${l.data.number}`,
       h: [...(l.body ?? '').matchAll(/^#{2,3}\s+(.+)$/gm)].map((m) => mdText(m[1])).slice(0, 40),
-      x: mdText(l.body ?? '').slice(0, 9000),
+      x: mdText(l.body ?? '').slice(0, 5000),
     }));
 
   const courses = labs.map((lab) => {
