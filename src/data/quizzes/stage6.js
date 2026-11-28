@@ -1,0 +1,73 @@
+// End-of-lesson quizzes for Stage 6 (LLMs and agents).
+export default {
+  'how-llms-are-trained': [
+    { q: 'What is the training task during pre-training?', o: ['Answering customer questions', 'Predicting the next token', 'Ranking answers', 'Classifying images'], a: 1, e: 'Pre-training is next-token prediction over very large amounts of text.' },
+    { q: 'What do you get at the end of pre-training?', o: ['A finished chat assistant', 'A base model that can continue text but does not yet follow instructions well', 'A reward model', 'A tokenizer'], a: 1, e: 'Fine-tuning and alignment turn the base model into a helpful assistant.' },
+    { q: 'What data is used for supervised fine-tuning?', o: ['Random web pages', 'Prompts paired with ideal responses', 'Images with captions', 'Only maths problems'], a: 1, e: 'It is a much smaller set of prompt and ideal-response pairs.' },
+    { q: 'In RLHF, what does the reward model do?', o: ['Writes the training text', 'Scores responses based on learned human preferences', 'Splits text into tokens', 'Stores the model weights'], a: 1, e: 'People compare answers; those preferences train a reward model that scores responses.' },
+    { q: 'How does DPO differ from classic RLHF?', o: ['It uses no preference data at all', 'It learns from preferences directly, without a separate reward model', 'It only works on images', 'It replaces pre-training'], a: 1, e: 'DPO optimises directly on preference pairs.' },
+  ],
+  'llm-02-tokens-and-tokenizers': [
+    { q: 'What does byte-pair encoding do repeatedly while building a vocabulary?', o: ['Deletes rare words', 'Merges the most frequent neighbouring pair into a new piece', 'Sorts words alphabetically', 'Translates words to numbers randomly'], a: 1, e: 'Start from characters, count pairs, merge the most frequent, repeat.' },
+    { q: 'What happens to a word the tokenizer never saw in training?', o: ['It becomes an "unknown" token and its meaning is lost', 'It is built from smaller known pieces', 'The model crashes', 'It is skipped'], a: 1, e: 'With BPE no word is ever unknown; it is split into familiar parts.' },
+    { q: 'Roughly how much of an English word is one token, on average?', o: ['About 3/4 of a word', 'Exactly one word', 'About 4 words', 'One letter'], a: 0, e: 'A rough rule: one token ≈ 3/4 of a word, or about 4 characters.' },
+    { q: 'Why do LLMs often struggle to count the letters in a word?', o: ['They cannot read English', 'They see the word as a few chunks, not individual letters', 'Letters are removed during training', 'Counting is forbidden'], a: 1, e: 'Tokenization hides the individual letters from the model.' },
+    { q: 'Which of these is NOT decided by token counts?', o: ['API cost', 'How much fits in the context window', 'How long a reply takes', 'The colour of the chat window'], a: 3, e: 'Cost, context limits and speed all depend on tokens.' },
+  ],
+  'llm-03-embeddings': [
+    { q: 'What is an embedding?', o: ['A password for the model', 'A list of numbers that represents meaning', 'A kind of tokenizer', 'A database table'], a: 1, e: 'Similar meanings get vectors that point in similar directions.' },
+    { q: 'A cosine similarity of 1 means two vectors…', o: ['Are unrelated', 'Point in exactly the same direction', 'Point in opposite directions', 'Have length 1'], a: 1, e: '1 = same direction, 0 = unrelated, −1 = opposite.' },
+    { q: 'In the toy example, which word is closest to king − man + woman?', o: ['prince', 'apple', 'queen', 'mango'], a: 2, e: 'Subtracting the "male" direction and adding the "female" one moves king onto queen.' },
+    { q: 'Why should you never compare vectors from two different embedding models?', o: ['They are too large', 'Each model has its own space, so the numbers do not line up', 'It is illegal', 'They always give 1'], a: 1, e: 'Compare like with like: one model, one space.' },
+    { q: 'What are contextual embeddings?', o: ['Embeddings stored in a context file', 'Vectors inside an LLM that change depending on the surrounding words', 'Embeddings for pictures only', 'Fixed vectors that never change'], a: 1, e: '"Bank" gets different vectors in "river bank" and "bank account".' },
+  ],
+  'llm-04-attention-and-transformers': [
+    { q: 'In attention, what is the query?', o: ['What this token offers', 'What this token is looking for', 'The final answer', 'The position of the token'], a: 1, e: 'Queries are matched against keys; values carry the information.' },
+    { q: 'Why are the scores divided by √d_k?', o: ['To make the model smaller', 'To stop scores growing so large that softmax puts all weight on one token', 'To remove the bias', 'To speed up tokenization'], a: 1, e: 'Without scaling, learning can stall as vectors get longer.' },
+    { q: 'What does the causal mask do in GPT-style models?', o: ['Hides the first token', 'Stops each token from attending to tokens after it', 'Removes punctuation', 'Doubles the attention weights'], a: 1, e: 'The model must not peek at the future token it is learning to predict.' },
+    { q: 'Why do transformers need position information such as RoPE?', o: ['Attention by itself ignores word order', 'To make the model larger', 'To store the vocabulary', 'To translate languages'], a: 0, e: 'Without positions, shuffling the tokens would give the same weights.' },
+    { q: 'What do residual connections do in a transformer block?', o: ['Delete old layers', 'Add the input back to the output so information and gradients flow through deep stacks', 'Choose the next token', 'Normalise the data'], a: 1, e: 'They make very deep stacks trainable.' },
+  ],
+  'llm-05-generating-text': [
+    { q: 'What does a low temperature do to the next-token probabilities?', o: ['Flattens them so all tokens are equally likely', 'Sharpens them so the most likely tokens become even more likely', 'Removes the top token', 'Nothing'], a: 1, e: 'Low temperature = focused and repeatable; high = varied.' },
+    { q: 'What is greedy decoding?', o: ['Always picking the single most likely token', 'Picking a random token', 'Using two models', 'Skipping every second token'], a: 0, e: 'It is the T → 0 limit, and it can loop on the same path.' },
+    { q: 'Top-p (nucleus) sampling keeps…', o: ['Exactly p tokens', 'The smallest set of most likely tokens whose probabilities add up to at least p', 'Only the top token', 'All tokens'], a: 1, e: 'The set is small when the model is confident and larger when it is unsure.' },
+    { q: 'What happens when max tokens is reached?', o: ['The model summarises its answer', 'The reply stops, possibly mid-sentence', 'The model starts again', 'Temperature is raised'], a: 1, e: 'The API reports that the stop reason was the token limit.' },
+    { q: 'Why can a model produce fluent but false answers?', o: ['Sampling picks plausible tokens, and nothing in the loop checks truth', 'Because temperature is always too high', 'Because tokens are random', 'It cannot; models are always right'], a: 0, e: 'Fluent is not the same as true. Retrieval and tools help.' },
+  ],
+  'llm-06-prompting': [
+    { q: 'Why put documents inside tags such as <email>…</email> in a prompt?', o: ['To make the prompt shorter', 'To separate what to read from what to do', 'Because models only read XML', 'To hide the document'], a: 1, e: 'It also makes it harder for text in the document to be mistaken for an instruction.' },
+    { q: 'What is few-shot prompting?', o: ['Using few words', 'Including a few examples of input and ideal output', 'Asking several models', 'Using a low temperature'], a: 1, e: 'Two or three varied examples quickly fix format and tone.' },
+    { q: 'What reduces invented answers when information is missing?', o: ['Asking for a longer answer', 'Telling the model what to say when it does not know', 'Raising the temperature', 'Removing the system prompt'], a: 1, e: 'For example: "If the report does not say, write Cause: not stated."' },
+    { q: 'Between API calls, what does the model remember about your conversation?', o: ['Everything', 'Only the last message', 'Nothing: the message list you send is its whole memory', 'Only the system prompt'], a: 2, e: 'Every call is independent; you send the conversation each time.' },
+    { q: 'In the ticket example, why does the code check that the category is in the allowed list?', o: ['To save tokens', 'Because model output should always be validated before acting on it', 'Because Python requires it', 'To make the answer longer'], a: 1, e: 'Never trust the format blindly; fall back safely.' },
+  ],
+  'llm-07-retrieval-augmented-generation': [
+    { q: 'What does RAG add to a prompt?', o: ['Random examples', 'Passages retrieved from your own documents', 'A longer system prompt', 'More temperature'], a: 1, e: 'Search first, then answer only from the passages found.' },
+    { q: 'In TF-IDF, which words get a high weight?', o: ['Words that appear in every chunk', 'Rare, specific words', 'The first word of each chunk', 'Numbers only'], a: 1, e: 'IDF gives common words a weight near zero and rare words a high weight.' },
+    { q: 'What does recall@k measure in retrieval?', o: ['How fast the search is', 'The share of test questions whose right source is in the top k results', 'The length of each chunk', 'How many tokens the answer has'], a: 1, e: 'Measure retrieval separately; most RAG problems start there.' },
+    { q: 'Why did the "password" question miss with plain keyword search?', o: ['The document had no information', '"Passwords" and "password" counted as different words', 'The question was too long', 'TF-IDF ignores nouns'], a: 1, e: 'Stemming or embeddings fix word-form and synonym problems.' },
+    { q: 'Where should access permissions be applied in a RAG system?', o: ['After the answer is shown', 'At search time, before text reaches the prompt', 'Only in the system prompt', 'Nowhere'], a: 1, e: 'Users must never see chunks they are not allowed to read.' },
+  ],
+  'llm-08-tool-use': [
+    { q: 'With tool use, who actually runs the function?', o: ['The model', 'Your program, after the model requests it', 'The user by hand', 'The API provider\'s database'], a: 1, e: 'The model writes a structured request; your code decides and runs it.' },
+    { q: 'What tells the model when and how to use a tool?', o: ['The tool\'s name, description and JSON Schema', 'The function\'s source code', 'The temperature setting', 'The model guesses'], a: 0, e: 'The description matters as much as a prompt.' },
+    { q: 'Which stop reason means the model is asking for a tool?', o: ['end_turn', 'max_tokens', 'tool_use', 'stop_sequence'], a: 2, e: 'The loop continues while the stop reason is tool_use.' },
+    { q: 'Why is eval() on the model\'s expression dangerous?', o: ['It is slow', 'It runs any Python code at all', 'It only works on integers', 'It is not dangerous'], a: 1, e: 'Treat model arguments as untrusted input: parse and allow only what is safe.' },
+    { q: 'Why must the tool loop have max_steps?', o: ['To save memory', 'So it always ends even if the model keeps asking for tools', 'To make answers shorter', 'It is required by Python'], a: 1, e: 'Never write the loop without a limit.' },
+  ],
+  'llm-09-ai-agents': [
+    { q: 'What is the difference between a workflow and an agent?', o: ['There is none', 'In a workflow your code fixes the steps; in an agent the model chooses the steps', 'Agents never use tools', 'Workflows always use more models'], a: 1, e: 'Start with the simplest design that works.' },
+    { q: 'Where should approval for side effects (sending, paying, deleting) be enforced?', o: ['In the prompt only', 'In your loop code, outside the model\'s control', 'In the model\'s memory', 'Nowhere'], a: 1, e: 'The safety lives in your loop, not in the model.' },
+    { q: 'What happened when the cautious human denied sending the report?', o: ['The agent sent it anyway', 'The agent found another way to send it', 'The denial was recorded and the agent finished honestly, saying it was not sent', 'The program crashed'], a: 2, e: 'Denials are recorded as results the agent must respect.' },
+    { q: 'What is MCP?', o: ['A type of neural network', 'An open standard for connecting agents to tools and data', 'A tokenizer', 'A cloud provider'], a: 1, e: 'An MCP server offers tools for one system; any MCP client can use them.' },
+    { q: 'What is the best defence against prompt injection in an agent?', o: ['A longer system prompt', 'Treating tool output as data, never letting it grant permissions, and keeping approval gates outside the model', 'Higher temperature', 'More tools'], a: 1, e: 'Layered defences: least privilege, data/instruction separation, approvals.' },
+  ],
+  'llm-10-evaluating-and-shipping': [
+    { q: 'What is an evaluation set (eval)?', o: ['The training data', 'Realistic inputs with checks for a good output, run after every change', 'A list of model prices', 'A user survey'], a: 1, e: 'Score every change against the same cases.' },
+    { q: 'Which check fits "the answer must contain 40 euros"?', o: ['Exact match', 'Contains / regex', 'Model as judge', 'Human review'], a: 1, e: 'Prefer the simplest automatic check that captures what matters.' },
+    { q: 'How do you make a model-as-judge more reliable?', o: ['Ask for a 1–10 rating', 'Ask one specific yes/no question with a reason first, and check it against human labels', 'Use a bigger model only', 'Hide the rubric'], a: 1, e: 'Judges can prefer longer answers or their own style.' },
+    { q: 'API prices are usually quoted…', o: ['Per request', 'Per million tokens, with output costing more than input', 'Per hour', 'Per user'], a: 1, e: 'Estimate cost per request before you build.' },
+    { q: 'Which is NOT a good way to cut cost?', o: ['Use the smallest model that passes your eval', 'Send fewer tokens', 'Prompt caching and batching', 'Retrieve as many chunks as possible every time'], a: 3, e: 'Three good chunks beat ten mediocre ones.' },
+  ],
+};

@@ -1,0 +1,66 @@
+// End-of-lesson quizzes for Stage 1. Each question: q = question, o = options, a = index of the right option, e = explanation.
+export default {
+  '01-basics-of-ai': [
+    { q: 'What is the key difference between traditional programming and machine learning?', o: ['Machine learning programs run faster', 'In machine learning, the computer works out the rules from examples', 'Traditional programs cannot use data', 'Machine learning needs no data'], a: 1, e: 'Traditional programming: a person writes the rules. Machine learning: data plus answers go in, and the rules (a model) come out.' },
+    { q: 'What is a "model" in machine learning?', o: ['A diagram of the computer', 'The data used for training', 'The learned rules, stored as numbers', 'A person who labels data'], a: 2, e: 'Learning produces a model: a set of learned rules held as numbers that can answer new questions.' },
+    { q: 'Why does "AI is only as good as its examples" matter?', o: ['Because models copy the patterns in their data, including mistakes and gaps', 'Because examples make the program run faster', 'Because models ignore their training data', 'It does not matter for modern AI'], a: 0, e: 'If the examples are few, wrong or one-sided, the learned rules will be too.' },
+    { q: 'All AI systems in use today are best described as…', o: ['Artificial general intelligence', 'Narrow AI, built for specific tasks', 'Expert systems only', 'Conscious machines'], a: 1, e: 'Every AI in use today is narrow: strong at its own tasks only. General AI remains a research goal.' },
+    { q: 'Which invention from 2017 is the design behind today\'s large language models?', o: ['The perceptron', 'Deep Blue', 'The transformer', 'The expert system'], a: 2, e: 'The transformer, published by Google researchers in 2017, is the architecture behind every modern LLM.' },
+  ],
+  'ai-02-ai-ml-deep-learning-genai': [
+    { q: 'How do AI, machine learning, deep learning and generative AI relate?', o: ['They are four names for the same thing', 'Each is a smaller part of the one before, like circles inside circles', 'Generative AI is the largest group', 'Machine learning is not part of AI'], a: 1, e: 'AI ⊃ machine learning ⊃ deep learning ⊃ generative AI.' },
+    { q: 'A chess program built only from rules written by experts is an example of…', o: ['AI that is not machine learning', 'Deep learning', 'Generative AI', 'Unsupervised learning'], a: 0, e: 'It is AI (it plays intelligently) but it does not learn from data, so it is not machine learning.' },
+    { q: 'What makes deep learning "deep"?', o: ['It uses very large datasets only', 'It uses neural networks with many layers', 'It runs on deep-sea servers', 'It always generates images'], a: 1, e: 'Deep learning means neural networks with many layers, each building on the one before.' },
+    { q: 'Which of these is predictive AI rather than generative AI?', o: ['Writing an email draft', 'Creating a picture from a description', 'Estimating a house price', 'Writing a program from a request'], a: 2, e: 'Predictive AI outputs a label, number or ranking. Creating new content is generative AI.' },
+    { q: 'For a small table of business data, which is often just as accurate and easier to explain than a deep network?', o: ['A large language model', 'Gradient-boosted trees', 'A diffusion model', 'An image generator'], a: 1, e: 'Tree-based methods are often the best choice for tabular data and are easier to explain.' },
+  ],
+  'ai-03-data-and-learning': [
+    { q: 'In a dataset of flat sales, the price you want to predict is called the…', o: ['Feature', 'Label (or target)', 'Parameter', 'Epoch'], a: 1, e: 'The label is the answer the model learns to predict; the inputs are the features.' },
+    { q: 'What is a parameter (or weight)?', o: ['A column in the data', 'An adjustable number inside the model that training changes', 'The size of the dataset', 'A mistake in a label'], a: 1, e: 'Learning means finding parameter values that make predictions as close as possible to the right answers.' },
+    { q: 'What does the loss measure?', o: ['How fast training runs', 'How many examples there are', 'How wrong the model\'s predictions are, as one number', 'How many layers the model has'], a: 2, e: 'The loss combines all the errors into one number that training tries to make small.' },
+    { q: 'In gradient descent, what does the learning rate control?', o: ['How big each adjustment step is', 'How many features are used', 'How many labels are wrong', 'How long the data is stored'], a: 0, e: 'Too small and training is slow; too big and it overshoots the bottom of the valley.' },
+    { q: 'A column that secretly contains the answer is called…', o: ['Regularisation', 'An epoch', 'Data leakage', 'A hyperparameter'], a: 2, e: 'Leakage gives brilliant test results and useless real-world performance.' },
+  ],
+  'ai-04-three-ways-to-learn': [
+    { q: 'Learning from examples that come with the right answers is called…', o: ['Supervised learning', 'Unsupervised learning', 'Reinforcement learning', 'Clustering'], a: 0, e: 'The labels act like a teacher marking each answer.' },
+    { q: 'Predicting tomorrow\'s temperature is which kind of supervised task?', o: ['Classification', 'Regression', 'Clustering', 'Anomaly detection'], a: 1, e: 'Regression predicts a number; classification predicts a category.' },
+    { q: 'k-means clustering is an example of…', o: ['Supervised learning', 'Unsupervised learning', 'Reinforcement learning', 'Fine-tuning'], a: 1, e: 'It groups unlabelled points by closeness; no right answers are given.' },
+    { q: 'In reinforcement learning, the learner discovers good actions through…', o: ['Labelled examples', 'Trial, error and rewards', 'Hand-written rules', 'Random guessing only'], a: 1, e: 'An agent acts in an environment and learns which actions earn the most reward over time.' },
+    { q: 'Why is predicting the next word "free" training data for LLMs?', o: ['Because the next word in real text is itself the label', 'Because words cost nothing to store', 'Because nobody checks the answers', 'Because it uses reinforcement learning'], a: 0, e: 'This is self-supervised learning: the data contains its own labels.' },
+  ],
+  'ai-05-neural-networks': [
+    { q: 'What does one artificial neuron do?', o: ['Stores one training example', 'Multiplies inputs by weights, adds them up, and applies an activation function', 'Draws a picture', 'Chooses the learning rate'], a: 1, e: 'Weighted sum plus bias, then an activation such as ReLU.' },
+    { q: 'What does the ReLU activation do with a negative total?', o: ['Doubles it', 'Keeps it negative', 'Turns it into 0', 'Turns it into 1'], a: 2, e: 'ReLU keeps positive values and turns negative ones into 0.' },
+    { q: 'What is a forward pass?', o: ['Running data through the network from inputs to outputs', 'Training the network backwards', 'Deleting a layer', 'Sorting the dataset'], a: 0, e: 'A forward pass is what happens every time a trained network is used.' },
+    { q: 'What does backpropagation work out?', o: ['How many layers to use', 'How much each weight contributed to the error', 'Which data to collect', 'The reading order of lessons'], a: 1, e: 'It goes backwards through the layers using the chain rule, so every weight can be nudged.' },
+    { q: 'Which kind of network is designed especially for images, using small sliding filters?', o: ['Recurrent network', 'Convolutional network (CNN)', 'Decision tree', 'Diffusion model'], a: 1, e: 'CNNs slide small filters across the image to find the same pattern anywhere.' },
+  ],
+  'ai-06-training-testing-overfitting': [
+    { q: 'What is inference?', o: ['Collecting more data', 'Using a trained model to get answers', 'Choosing the features', 'Splitting the data'], a: 1, e: 'Training learns the parameters; inference uses them, fast and many times.' },
+    { q: 'Why must the test set be used only once, at the end?', o: ['It is too big to use twice', 'If you tune the model to it, it stops being an honest estimate', 'It contains the training labels', 'It is only needed for regression'], a: 1, e: 'Adjusting the model to look good on the test set leaks information and inflates the score.' },
+    { q: 'A model scores 99% on training data and 70% on test data. What is most likely happening?', o: ['Underfitting', 'Overfitting', 'Perfect generalisation', 'Data drift during training'], a: 1, e: 'Great on training, poor on new data: the model memorised noise.' },
+    { q: 'Of all the real fraud cases, the share the model caught is called…', o: ['Precision', 'Recall', 'Accuracy', 'Loss'], a: 1, e: 'Recall = real cases caught. Precision = alarms that were real.' },
+    { q: 'What is drift?', o: ['A model getting slowly worse because the world changes', 'A training method', 'A kind of neural network', 'A bug in the test set'], a: 0, e: 'That is why models are monitored and retrained after launch.' },
+  ],
+  'ai-07-generative-ai-and-llms': [
+    { q: 'At its core, a large language model is trained to…', o: ['Search the web', 'Predict the next token', 'Store every book word for word', 'Translate only'], a: 1, e: 'All its abilities come from predicting what comes next, very well.' },
+    { q: 'What is a token?', o: ['A password', 'A piece of text such as a word, part of a word or punctuation', 'A type of neural network', 'A payment for each answer'], a: 1, e: 'Models read and write tokens, each with a number (token ID).' },
+    { q: 'Why can the same question get a different answer the second time?', o: ['The model forgot its training', 'The next token is sampled from probabilities', 'The internet changed', 'The model learns from every chat instantly'], a: 1, e: 'A setting called temperature controls how adventurous the choice is.' },
+    { q: 'What is the context window?', o: ['The browser window', 'How many tokens the model can take into account at once', 'The time limit for an answer', 'The list of training data'], a: 1, e: 'Prompt, documents, history and the reply all share it.' },
+    { q: 'Why does a chat app re-send the whole conversation every time?', o: ['To save money', 'Because the model itself keeps no memory between calls', 'For security only', 'It doesn\'t; the model remembers'], a: 1, e: 'Everything the model can use must be in the text it is given right now.' },
+  ],
+  'ai-08-limits-and-responsible-ai': [
+    { q: 'A speech model trained mostly on one accent makes more mistakes on another. This is an example of…', o: ['Overfitting to the test set', 'Bias from unrepresentative data', 'Hallucination', 'Prompt injection'], a: 1, e: 'A group that is rare in the data tends to get worse results.' },
+    { q: 'What is hallucination?', o: ['A model refusing to answer', 'Fluent, confident output that is made up', 'A slow model', 'A model that sees images'], a: 1, e: 'The model chooses likely-sounding text even when it does not know.' },
+    { q: 'Which habit best reduces hallucination when using a chat assistant?', o: ['Asking the same question louder', 'Giving it the source documents and asking for citations', 'Using a higher temperature', 'Asking for longer answers'], a: 1, e: 'Grounding the answer in sources you supply, and checking them, works best.' },
+    { q: 'Hidden instructions in a web page that trick an AI tool are called…', o: ['Prompt injection', 'Fine-tuning', 'Regularisation', 'Drift'], a: 0, e: 'Give AI tools only the access they need and confirm risky actions yourself.' },
+    { q: 'Why is a 95% overall accuracy not enough to know whether a model is fair?', o: ['95% is too low for any model', 'The average can hide much worse results for some groups', 'Accuracy cannot be measured', 'Fairness only matters for chatbots'], a: 1, e: 'Measure results separately for each group, not only the overall average.' },
+  ],
+  'ai-09-key-terms-cheat-sheet': [
+    { q: 'What is the first step of an AI project?', o: ['Train the model', 'Define the problem and how to measure success', 'Deploy it', 'Buy computing power'], a: 1, e: 'Decide what decision the model helps with, how success is measured, and whether AI is the right tool.' },
+    { q: 'What is the difference between a parameter and a hyperparameter?', o: ['There is no difference', 'Parameters are learned; hyperparameters are chosen by people', 'Hyperparameters are learned; parameters are chosen by people', 'Both are types of data'], a: 1, e: 'For example, weights are learned, while the learning rate is chosen.' },
+    { q: 'In which step would you discover a model works worse for one customer group?', o: ['Define the problem', 'Evaluate (and later Monitor)', 'Collect data', 'Deploy'], a: 1, e: 'Evaluation checks results per group; monitoring keeps checking after launch.' },
+    { q: 'RAG stands for…', o: ['Rapid AI Generation', 'Retrieval-augmented generation', 'Random activation gradient', 'Reinforced answer grading'], a: 1, e: 'Find relevant documents and add them to the prompt.' },
+    { q: 'What is an AI agent?', o: ['A person who sells AI', 'An AI system that uses tools in a loop to complete a goal', 'A type of dataset', 'A kind of activation function'], a: 1, e: 'Agents plan, call tools, look at results and continue until done or stopped.' },
+  ],
+};
