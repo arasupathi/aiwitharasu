@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { challenges } from '../../data/challenges.js';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.number - b.data.number);
+const ch = challenges[0];
+const playgrounds = [
+  { href: '/practice/line-fit/', key: 'line-fit', title: 'Fit a line', text: 'Drag points and watch the best line move. Then let gradient descent find it, step by step.', tag: 'Machine learning', icon: 'line' },
+  { href: '/practice/draw-a-digit/', key: 'digit', title: 'Draw a digit', text: 'Draw a number and a small neural network guesses it, live in your browser.', tag: 'Neural networks', icon: 'digit' },
+  { href: '/practice/tokenizer/', key: 'tokens', title: 'See the tokens', text: 'Type anything and see how a language model splits it into tokens and IDs.', tag: 'LLMs', icon: 'tokens' },
+];
+---
+<Base title="Practice" description="Learn AI by doing: interactive playgrounds, build-it-yourself projects and a weekly coding challenge, all running in your browser.">
+  <div class="wrap prac">
+    <header class="prac-head">
+      <p class="eyebrow">Practice</p>
+      <h1>Learn by doing</h1>
+      <p class="lead">Reading builds understanding; doing builds skill. Play with live models, build real projects step by step, and take on the weekly challenge. Everything runs in your browser, with nothing to install.</p>
+    </header>
+
+    <section aria-labelledby="pg-h" class="prac-sec">
+      <h2 id="pg-h">Playgrounds</h2>
+      <p class="muted">Five-minute experiments that make an idea click.</p>
+      <div class="prac-grid">
+        {playgrounds.map((p) => (
+          <a class="prac-card" href={p.href} data-play={p.key}>
+            <span class={`prac-icon pi-${p.icon}`} aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="prac-tag">{p.tag}</span>
+            <strong>{p.title}</strong>
+            <span class="muted">{p.text}</span>
+            <span class="prac-done" hidden>✓ Tried</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="pj-h" class="prac-sec">
+      <h2 id="pj-h">Build-it-yourself projects</h2>
+      <p class="muted">Step-by-step builds of real AI systems in Python. Press Run on each step.</p>
+      <div class="prac-grid prac-grid-2">
+        {projects.map((p) => (
+          <a class="prac-card" href={`/practice/projects/${p.id}/`} data-project={p.id}>
+            <span class="prac-tag">Project {p.data.number} · {p.data.level} · {p.data.minutes} min</span>
+            <strong>{p.data.title}</strong>
+            <span class="muted">{p.data.description}</span>
+            <span class="prac-done" hidden>✓ Finished</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="ch-h" class="prac-sec">
+      <h2 id="ch-h">Weekly challenge</h2>
+      <a class="prac-card prac-ch" href="/practice/challenge/" data-challenge={ch.id}>
+        <span class="prac-tag">{ch.week} · {ch.level}</span>
+        <strong>{ch.title}</strong>
+        <span class="muted">{ch.intro}</span>
+        <span class="next-meta">Take the challenge →</span>
+        <span class="prac-done" hidden>✓ Solved</span>
+      </a>
+    </section>
+  </div>
+  <script is:inline>
+    (function () {
+      function get(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
+      var play = get('aiwa:play'), proj = get('aiwa:projects'), chal = get('aiwa:challenge');
+      document.querySelectorAll('[data-play]').forEach(function (a) { if (play[a.dataset.play]) a.querySelector('.prac-done').hidden = false; });
+      document.querySelectorAll('[data-project]').forEach(function (a) { if (proj[a.dataset.project]) a.querySelector('.prac-done').hidden = false; });
+      document.querySelectorAll('[data-challenge]').forEach(function (a) { if (chal[a.dataset.challenge]) a.querySelector('.prac-done').hidden = false; });
+    })();
+  </script>
+</Base>
+
+<style is:global>
+  .prac { padding-block: 56px 72px; display: flex; flex-direction: column; gap: 44px; }
+  .prac-head { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+  .prac-head h1 { font-size: clamp(32px, 5vw, 46px); }
+  .prac-sec { display: flex; flex-direction: column; gap: 12px; }
+  .prac-sec h2 { font-size: 26px; }
+  .prac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .prac-grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .prac-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; transition: transform .15s ease, box-shadow .15s ease, border-color .15s; }
+  .prac-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(16,27,44,.12); border-color: var(--accent); color: inherit; }
+  .prac-card strong { font-family: var(--display); font-size: 20px; color: var(--ink); }
+  .prac-tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .prac-done { position: absolute; top: 14px; right: 16px; font-size: 13px; font-weight: 700; color: #1F8A5B; }
+  .prac-ch { border-left: 4px solid var(--accent); }
+  .prac-icon { width: 64px; height: 44px; position: relative; display: block; margin-bottom: 4px; }
+  .prac-icon i { position: absolute; display: block; }
+  .pi-line i { width: 8px; height: 8px; border-radius: 50%; background: #2F6FDB; }
+  .pi-line i:nth-child(1) { left: 4px; top: 30px; } .pi-line i:nth-child(2) { left: 28px; top: 20px; animation: pi-bob 2.4s ease-in-out infinite; } .pi-line i:nth-child(3) { left: 52px; top: 6px; }
+  .pi-line::after { content: ''; position: absolute; left: 0; top: 22px; width: 64px; height: 3px; background: var(--accent); transform: rotate(-22deg); transform-origin: left center; animation: pi-tilt 2.4s ease-in-out infinite; }
+  .pi-digit i { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); }
+  .pi-digit i:nth-child(1) { left: 18px; top: 4px; } .pi-digit i:nth-child(2) { left: 28px; top: 16px; animation: pi-blink 1.6s steps(2) infinite; } .pi-digit i:nth-child(3) { left: 18px; top: 28px; }
+  .pi-tokens i { height: 14px; border-radius: 4px; top: 14px; animation: pi-split 2.4s ease-in-out infinite; }
+  .pi-tokens i:nth-child(1) { left: 0; width: 18px; background: #2F6FDB; } .pi-tokens i:nth-child(2) { left: 22px; width: 22px; background: var(--accent); animation-delay: .15s; } .pi-tokens i:nth-child(3) { left: 48px; width: 14px; background: #1E8E5A; animation-delay: .3s; }
+  @keyframes pi-bob { 50% { transform: translateY(-8px); } }
+  @keyframes pi-tilt { 50% { transform: rotate(-30deg); } }
+  @keyframes pi-blink { 50% { opacity: .2; } }
+  @keyframes pi-split { 50% { transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .prac-icon i, .pi-line::after { animation: none !important; } }
+</style>

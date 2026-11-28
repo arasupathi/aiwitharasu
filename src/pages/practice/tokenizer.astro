@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Playground: see the tokens" description="Type any text and watch it split into tokens and token IDs, the way a language model reads it." image="/og/stage-6.jpg">
+  <div class="wrap play">
+    <header class="play-head">
+      <p class="eyebrow"><a href="/practice/">Practice</a> · Playground 3</p>
+      <h1>See the tokens</h1>
+      <p class="lead">Type or paste anything. Each coloured chip is one token, and the number under it is its token ID: the only thing a language model actually sees.</p>
+    </header>
+    <div class="tk">
+      <textarea id="tk-in" rows="5" spellcheck="false" aria-label="Text to tokenize">Machine learning models read tokens, not words. Unbelievably, "strawberry" has 3 r's! 12345 + 67890 = 80235</textarea>
+      <div class="tk-stats">
+        <span><strong id="tk-chars">0</strong> characters</span>
+        <span><strong id="tk-words">0</strong> words</span>
+        <span><strong id="tk-tokens">0</strong> tokens</span>
+        <span><strong id="tk-ratio">0</strong> tokens per word</span>
+      </div>
+      <div class="tk-out" id="tk-out" aria-live="polite"></div>
+      <label class="play-check"><input type="checkbox" id="tk-ids" checked /> Show token IDs</label>
+      <div class="tk-try">
+        <span class="muted small">Try:</span>
+        <button class="pg-btn" type="button" data-try="The cat sat on the mat. The cat sat on the mat.">Repeated words</button>
+        <button class="pg-btn" type="button" data-try="antidisestablishmentarianism pneumonoultramicroscopic">Long rare words</button>
+        <button class="pg-btn" type="button" data-try="3.14159265358979 and 2026-11-28 and ₹1,25,000">Numbers</button>
+        <button class="pg-btn" type="button" data-try="def add(a, b):\n    return a + b">Python code</button>
+        <button class="pg-btn" type="button" data-try="வணக்கம், எப்படி இருக்கிறீர்கள்?">Tamil</button>
+      </div>
+      <details class="play-learn" open><summary>What to notice</summary>
+        <p>Common words such as " the" and " learning" are a single token, usually with the space in front attached. Rare words are split into several pieces, and numbers are split into chunks of digits. Text in languages that were rare in the training text breaks into many small pieces, so it costs more tokens.</p>
+        <p>This tokenizer uses byte-pair encoding with 3,000 merges learned from the lessons on this site, so its counts are only a guide. Real models learn much bigger vocabularies (often 50,000 to over 200,000 tokens) from far more text, and each model family has its own.</p>
+        <p>Learn more: <a href="/learn/llm-02-tokens-and-tokenizers/">Lesson 6.2: Tokens</a>.</p>
+      </details>
+    </div>
+  </div>
+
+  <script is:inline>
+  (function () {
+    var tk = null, ranks = null, ids = null;
+    var PAT = /'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu;
+    var COLORS = ['tk-c0', 'tk-c1', 'tk-c2', 'tk-c3', 'tk-c4'];
+    fetch('/practice-data/tokenizer.json').then(function (r) { return r.json(); }).then(function (d) {
+      tk = d; ranks = {}; ids = {};
+      var vocab = Array.from(d.chars);
+      d.merges.forEach(function (m, i) { var p = m.split('\u0001'); ranks[p[0] + '\u0001' + p[1]] = i; vocab.push(p[0] + p[1]); });
+      vocab.forEach(function (v, i) { if (!(v in ids)) ids[v] = i + 1; });
+      run();
+    });
+    var cache = {};
+    function bpe(word) {
+      if (cache[word]) return cache[word];
+      var s = Array.from(word);
+      while (s.length > 1) {
+        var best = Infinity, at = -1;
+        for (var i = 0; i < s.length - 1; i++) { var r = ranks[s[i] + '\u0001' + s[i + 1]]; if (r !== undefined && r < best) { best = r; at = i; } }
+        if (at < 0) break;
+        var a = s[at], b = s[at + 1], out = [];
+        for (i = 0; i < s.length; i++) { if (i < s.length - 1 && s[i] === a && s[i + 1] === b) { out.push(a + b); i++; } else out.push(s[i]); }
+        s = out;
+      }
+      return (cache[word] = s);
+    }
+    function run() {
+      if (!tk) return;
+      var text = document.getElementById('tk-in').value, out = document.getElementById('tk-out'), showIds = document.getElementById('tk-ids').checked;
+      var toks = [];
+      (text.match(PAT) || []).forEach(function (w) { toks = toks.concat(bpe(w)); });
+      out.textContent = '';
+      toks.forEach(function (t, i) {
+        if (t === '\n') { out.appendChild(document.createElement('br')); }
+        var chip = document.createElement('span'); chip.className = 'tk-chip ' + COLORS[i % COLORS.length];
+        var lab = document.createElement('span'); lab.className = 'tk-t'; lab.textContent = t.replace(/ /g, '␣').replace(/\n/g, '↵').replace(/\t/g, '⇥');
+        chip.appendChild(lab);
+        if (showIds) { var id = document.createElement('span'); id.className = 'tk-id'; id.textContent = ids[t] !== undefined ? ids[t] : 'unk'; chip.appendChild(id); }
+        out.appendChild(chip);
+      });
+      var words = (text.match(/\S+/g) || []).length;
+      document.getElementById('tk-chars').textContent = Array.from(text).length;
+      document.getElementById('tk-words').textContent = words;
+      document.getElementById('tk-tokens').textContent = toks.length;
+      document.getElementById('tk-ratio').textContent = words ? (toks.length / words).toFixed(2) : '0';
+      try { var pl = JSON.parse(localStorage.getItem('aiwa:play') || '{}'); if (!pl['tokens'] && text.trim()) { pl['tokens'] = Date.now(); localStorage.setItem('aiwa:play', JSON.stringify(pl)); if (window.aiwaBadges) setTimeout(window.aiwaBadges.check, 2000); } } catch (e) {}
+    }
+    document.getElementById('tk-in').addEventListener('input', run);
+    document.getElementById('tk-ids').addEventListener('change', run);
+    document.querySelectorAll('[data-try]').forEach(function (b) { b.addEventListener('click', function () { document.getElementById('tk-in').value = b.getAttribute('data-try').replace(/\\n/g, '\n'); run(); }); });
+  })();
+  </script>
+</Base>
+
+<style is:global>
+  .tk { display: flex; flex-direction: column; gap: 14px; max-width: 980px; }
+  .tk textarea { font: 17px/1.5 var(--mono); padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); resize: vertical; }
+  .tk-stats { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); }
+  .tk-stats strong { font-family: var(--display); font-size: 22px; color: var(--ink); }
+  .tk-out { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 80px; }
+  .tk-out br { flex-basis: 100%; }
+  .tk-chip { display: inline-flex; flex-direction: column; align-items: center; border-radius: 6px; padding: 3px 6px; border: 1px solid; }
+  .tk-t { font-family: var(--mono); font-size: 15px; white-space: pre; color: var(--ink); }
+  .tk-id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .tk-c0 { background: color-mix(in srgb, #2F6FDB 14%, var(--surface)); border-color: color-mix(in srgb, #2F6FDB 50%, var(--surface)); }
+  .tk-c1 { background: color-mix(in srgb, #E0702A 14%, var(--surface)); border-color: color-mix(in srgb, #E0702A 50%, var(--surface)); }
+  .tk-c2 { background: color-mix(in srgb, #1E8E5A 14%, var(--surface)); border-color: color-mix(in srgb, #1E8E5A 50%, var(--surface)); }
+  .tk-c3 { background: color-mix(in srgb, #7A4CC8 14%, var(--surface)); border-color: color-mix(in srgb, #7A4CC8 50%, var(--surface)); }
+  .tk-c4 { background: color-mix(in srgb, #C9A227 16%, var(--surface)); border-color: color-mix(in srgb, #C9A227 55%, var(--surface)); }
+  .tk-try { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>

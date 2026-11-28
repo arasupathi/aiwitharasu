@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import { challenges } from '../../data/challenges.js';
+const c = challenges[0];
+const data = JSON.stringify(challenges.map((x) => ({ id: x.id, starter: x.starter, tests: x.tests, solution: x.solution }))).replace(/</g, '\\u003c');
+---
+<Base title={`Weekly challenge: ${c.title}`} description={c.intro} image="/og/stage-2.jpg">
+  <div class="wrap play ch">
+    <header class="play-head">
+      <p class="eyebrow"><a href="/practice/">Practice</a> · Weekly challenge · {c.week}</p>
+      <h1>{c.title}</h1>
+      <p class="lead">{c.intro}</p>
+    </header>
+    <section class="ch-task" aria-labelledby="ch-task-h">
+      <h2 id="ch-task-h">Your task</h2>
+      <ol>{c.task.map((t) => <li>{t}</li>)}</ol>
+      <p class="muted small">Write your code below and press <strong>Run tests</strong>. Python runs in your browser; the first run takes a few seconds to load.</p>
+    </section>
+    <div class="ch-editor">
+      <textarea id="ch-code" spellcheck="false" aria-label="Your Python code">{c.starter}</textarea>
+      <div class="play-btns">
+        <button class="pg-btn ch-run" type="button" id="ch-run">▶ Run tests</button>
+        <button class="pg-btn" type="button" id="ch-hint">💡 Hint</button>
+        <button class="pg-btn" type="button" id="ch-reset">Start again</button>
+        <button class="pg-btn" type="button" id="ch-sol">Show a solution</button>
+      </div>
+      <p class="ch-hint muted" id="ch-hint-text" hidden>{c.hint}</p>
+      <div class="ch-out" id="ch-out" aria-live="polite" hidden></div>
+    </div>
+    <p class="muted small">A new challenge is added from time to time. Solved challenges count towards the <a href="/progress/">Challenger badge</a>.</p>
+  </div>
+  <script type="application/json" id="ch-data" is:inline set:html={data}></script>
+  <script is:inline src="/site/pyrun.js"></script>
+  <script is:inline>
+  (function () {
+    var all = JSON.parse(document.getElementById('ch-data').textContent), ch = all[0];
+    var ta = document.getElementById('ch-code'), out = document.getElementById('ch-out'), runBtn = document.getElementById('ch-run');
+    var KEY = 'aiwa:challenge-code:' + ch.id;
+    try { var saved = localStorage.getItem(KEY); if (saved) ta.value = saved; } catch (e) {}
+    ta.addEventListener('input', function () { try { localStorage.setItem(KEY, ta.value); } catch (e) {} });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') { e.preventDefault(); var s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runBtn.click(); }
+    });
+    document.getElementById('ch-hint').addEventListener('click', function () { document.getElementById('ch-hint-text').hidden = false; });
+    document.getElementById('ch-reset').addEventListener('click', function () { if (confirm('Replace your code with the starter code?')) { ta.value = ch.starter; try { localStorage.removeItem(KEY); } catch (e) {} } });
+    document.getElementById('ch-sol').addEventListener('click', function () { if (confirm('Show a solution? Try a little longer first if you can. Your code will be replaced.')) { ta.value = ch.solution; } });
+    function show(nodes) { out.hidden = false; out.textContent = ''; nodes.forEach(function (n) { out.appendChild(n); }); }
+    function line(text, cls) { var p = document.createElement('p'); p.className = cls || ''; p.textContent = text; return p; }
+    runBtn.addEventListener('click', function () {
+      if (!window.aiwaPython) return show([line('Python could not start. Reload the page and try again.', 'bad')]);
+      runBtn.disabled = true; runBtn.textContent = '… Running';
+      window.aiwaPython(function (m) { show([line(m)]); }).then(function (py) {
+        var printed = [];
+        py.setStdout({ batched: function (s) { printed.push(s); } });
+        py.setStderr({ batched: function (s) { printed.push(s); } });
+        var ns = py.runPython('{"__name__": "__main__"}');
+        return py.runPythonAsync(ta.value, { globals: ns }).then(function () {
+          var res = ch.tests.map(function (t) {
+            try { return { label: t[0], ok: !!py.runPython('bool(' + t[1] + ')', { globals: ns }) }; }
+            catch (e) { return { label: t[0], ok: false, err: String(e.message || e).split('\n').filter(Boolean).pop() }; }
+          });
+          var pass = res.filter(function (r) { return r.ok; }).length, nodes = [];
+          if (printed.length) { var pre = document.createElement('pre'); pre.className = 'ch-printed'; pre.textContent = printed.join('\n'); nodes.push(line('Your program printed:', 'muted')); nodes.push(pre); }
+          nodes.push(line(pass + ' of ' + res.length + ' tests passed' + (pass === res.length ? ' 🎉 Challenge solved!' : ''), pass === res.length ? 'ch-score good' : 'ch-score'));
+          var ul = document.createElement('ul'); ul.className = 'ch-tests';
+          res.forEach(function (r) { var li = document.createElement('li'); li.className = r.ok ? 'ok' : 'no'; li.textContent = (r.ok ? '✓ ' : '✗ ') + r.label + (r.err ? '  (' + r.err + ')' : ''); ul.appendChild(li); });
+          nodes.push(ul);
+          show(nodes);
+          if (pass === res.length) { try { var s = JSON.parse(localStorage.getItem('aiwa:challenge') || '{}'); if (!s[ch.id]) { s[ch.id] = Date.now(); localStorage.setItem('aiwa:challenge', JSON.stringify(s)); if (window.aiwaBadges) window.aiwaBadges.check(); } } catch (e) {} }
+          if (ns.destroy) ns.destroy();
+        }, function (err) {
+          var msg = String(err && err.message || err).split('\n').filter(function (l) { return !/_pyodide|pyodide\/|\/lib\/python|CodeRunner|run_async|coroutine/.test(l); }).join('\n').replace(/File "<exec>"/g, 'File "your code"');
+          show([line('Your code raised an error before the tests could run:', 'bad'), Object.assign(document.createElement('pre'), { className: 'ch-printed', textContent: (printed.join('\n') ? printed.join('\n') + '\n' : '') + msg })]);
+        });
+      }).catch(function (e) { show([line(String(e.message || e), 'bad')]); })
+        .then(function () { runBtn.disabled = false; runBtn.textContent = '▶ Run tests'; });
+    });
+  })();
+  </script>
+</Base>
+
+<style is:global>
+  .ch { max-width: 900px; }
+  .ch-task { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .ch-task h2 { font-size: 22px; }
+  .ch-task ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--text); }
+  .ch-editor { display: flex; flex-direction: column; gap: 10px; }
+  .ch-editor textarea { min-height: 320px; font: 15px/1.5 var(--mono); padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #0F1724; color: #E6EDF6; tab-size: 4; resize: vertical; }
+  .ch-run { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ch-out { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ch-printed { font: 14px/1.5 var(--mono); background: var(--ground); padding: 10px; border-radius: 8px; white-space: pre-wrap; margin: 0; }
+  .ch-score { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--ink); }
+  .ch-score.good { color: #1F8A5B; }
+  .ch-tests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 14px; }
+  .ch-tests .ok { color: #1F8A5B; } .ch-tests .no { color: #C0392B; }
+  .ch .bad { color: #C0392B; font-weight: 600; }
+  .ch-hint { background: var(--surface); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 14px; }
+</style>

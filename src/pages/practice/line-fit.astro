@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Playground: fit a line" description="Drag the points and watch the best-fitting line move. Then let gradient descent find the line step by step." image="/og/stage-4.jpg">
+  <div class="wrap play">
+    <header class="play-head">
+      <p class="eyebrow"><a href="/practice/">Practice</a> · Playground 1</p>
+      <h1>Fit a line</h1>
+      <p class="lead">Drag any point, click empty space to add one, double-click a point to remove it. The orange line is the best straight line, the one with the smallest average squared error.</p>
+    </header>
+    <div class="play-grid">
+      <div class="play-canvas-box">
+        <canvas id="lf" width="760" height="480" aria-label="Scatter plot with points you can drag and a fitted line"></canvas>
+      </div>
+      <aside class="play-side">
+        <div class="play-readout">
+          <div><span class="muted">Line</span><strong id="lf-eq">y = …</strong></div>
+          <div><span class="muted">Average squared error</span><strong id="lf-mse">…</strong></div>
+          <div><span class="muted">Points</span><strong id="lf-n">…</strong></div>
+        </div>
+        <label class="play-check"><input type="checkbox" id="lf-res" checked /> Show the errors</label>
+        <button class="pg-btn" type="button" id="lf-gd">▶ Let gradient descent find it</button>
+        <p class="muted small" id="lf-gd-note">Starts from a flat line and takes small steps downhill on the error, like a model training.</p>
+        <div class="play-btns">
+          <button class="pg-btn" type="button" id="lf-rand">New random data</button>
+          <button class="pg-btn" type="button" id="lf-outlier">Add an outlier</button>
+          <button class="pg-btn" type="button" id="lf-clear">Clear</button>
+        </div>
+        <details class="play-learn"><summary>What is going on?</summary>
+          <p>For every point, the error is the vertical gap between the point and the line (the thin lines). Squaring the gaps and averaging them gives one number to minimise. The best line has a formula, called least squares; gradient descent reaches the same line by repeatedly nudging the slope and the starting height downhill.</p>
+          <p>Try adding an outlier far from the others: one point can pull the whole line, because squared errors punish big gaps heavily.</p>
+          <p>Learn more: <a href="/learn/ai-03-data-and-learning/">Lesson 1.3</a> and the <a href="/labs/linear-regression.html">Linear Regression course</a>.</p>
+        </details>
+      </aside>
+    </div>
+  </div>
+
+  <script is:inline>
+  (function () {
+    var cv = document.getElementById('lf'), cx = cv.getContext('2d');
+    var W = cv.width, H = cv.height, PAD = 44;
+    var pts = [], drag = -1, gd = null, showRes = true;
+    function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888'; }
+    function X(x) { return PAD + x / 10 * (W - PAD - 16); } function Y(y) { return H - PAD - y / 10 * (H - PAD - 16); }
+    function iX(px) { return (px - PAD) / (W - PAD - 16) * 10; } function iY(py) { return (H - PAD - py) / (H - PAD - 16) * 10; }
+    function rnd() {
+      pts = []; var m = 0.3 + Math.random() * 0.7, b = 0.5 + Math.random() * 2.5;
+      for (var i = 0; i < 14; i++) { var x = 0.5 + Math.random() * 9; pts.push([x, Math.max(0.2, Math.min(9.8, m * x + b + (Math.random() - 0.5) * 2.4))]); }
+    }
+    function fit() {
+      var n = pts.length; if (n < 2) return null;
+      var sx = 0, sy = 0, sxx = 0, sxy = 0;
+      pts.forEach(function (p) { sx += p[0]; sy += p[1]; sxx += p[0] * p[0]; sxy += p[0] * p[1]; });
+      var d = n * sxx - sx * sx; if (Math.abs(d) < 1e-9) return null;
+      var m = (n * sxy - sx * sy) / d, b = (sy - m * sx) / n;
+      return { m: m, b: b };
+    }
+    function mse(l) { if (!l || !pts.length) return NaN; var s = 0; pts.forEach(function (p) { var e = l.m * p[0] + l.b - p[1]; s += e * e; }); return s / pts.length; }
+    function draw() {
+      var ink = css('--ink'), line = css('--line'), muted = css('--muted'), acc = css('--accent'), surf = css('--surface');
+      cx.fillStyle = surf; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = line; cx.lineWidth = 1;
+      for (var g = 0; g <= 10; g += 2) { cx.beginPath(); cx.moveTo(X(g), Y(0)); cx.lineTo(X(g), Y(10)); cx.moveTo(X(0), Y(g)); cx.lineTo(X(10), Y(g)); cx.stroke(); }
+      cx.fillStyle = muted; cx.font = '12px IBM Plex Mono, monospace'; cx.textAlign = 'center';
+      for (g = 0; g <= 10; g += 2) { cx.fillText(g, X(g), H - PAD + 18); }
+      cx.textAlign = 'right'; for (g = 2; g <= 10; g += 2) cx.fillText(g, PAD - 8, Y(g) + 4);
+      var l = gd ? gd.l : fit();
+      if (l && showRes) { cx.strokeStyle = acc; cx.globalAlpha = 0.55; cx.lineWidth = 1.5; pts.forEach(function (p) { cx.beginPath(); cx.moveTo(X(p[0]), Y(p[1])); cx.lineTo(X(p[0]), Y(l.m * p[0] + l.b)); cx.stroke(); }); cx.globalAlpha = 1; }
+      if (l) { cx.strokeStyle = acc; cx.lineWidth = 3.5; cx.beginPath(); cx.moveTo(X(0), Y(l.b)); cx.lineTo(X(10), Y(l.m * 10 + l.b)); cx.stroke(); }
+      pts.forEach(function (p, i) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), i === drag ? 10 : 8, 0, 7); cx.fillStyle = '#2F6FDB'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = surf; cx.stroke(); });
+      document.getElementById('lf-eq').textContent = l ? 'y = ' + l.m.toFixed(2) + 'x ' + (l.b >= 0 ? '+ ' : '− ') + Math.abs(l.b).toFixed(2) : 'add 2+ points';
+      document.getElementById('lf-mse').textContent = l ? mse(l).toFixed(3) + (gd ? '  (step ' + gd.step + ')' : '') : '–';
+      document.getElementById('lf-n').textContent = pts.length;
+    }
+    function pos(e) { var r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * W / r.width, (t.clientY - r.top) * H / r.height]; }
+    function hit(p) { for (var i = pts.length - 1; i >= 0; i--) if (Math.hypot(X(pts[i][0]) - p[0], Y(pts[i][1]) - p[1]) < 16) return i; return -1; }
+    function down(e) {
+      stopGD(); var p = pos(e), i = hit(p);
+      if (i < 0) { var x = iX(p[0]), y = iY(p[1]); if (x < 0 || x > 10 || y < 0 || y > 10) return; pts.push([x, y]); i = pts.length - 1; }
+      drag = i; e.preventDefault(); draw(); mark();
+    }
+    function move(e) { if (drag < 0) return; var p = pos(e); pts[drag] = [Math.max(0, Math.min(10, iX(p[0]))), Math.max(0, Math.min(10, iY(p[1])))]; e.preventDefault(); draw(); }
+    function up() { drag = -1; draw(); }
+    cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    cv.addEventListener('touchstart', down, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', up);
+    cv.addEventListener('dblclick', function (e) { var i = hit(pos(e)); if (i >= 0) { pts.splice(i, 1); draw(); } });
+    document.getElementById('lf-res').addEventListener('change', function (e) { showRes = e.target.checked; draw(); });
+    document.getElementById('lf-rand').addEventListener('click', function () { stopGD(); rnd(); draw(); });
+    document.getElementById('lf-clear').addEventListener('click', function () { stopGD(); pts = []; draw(); });
+    document.getElementById('lf-outlier').addEventListener('click', function () { stopGD(); pts.push([8.5 + Math.random(), 0.4]); draw(); mark(); });
+    function stopGD() { if (gd) { cancelAnimationFrame(gd.raf); gd = null; document.getElementById('lf-gd').textContent = '▶ Let gradient descent find it'; } }
+    document.getElementById('lf-gd').addEventListener('click', function () {
+      if (gd) { stopGD(); draw(); return; }
+      if (pts.length < 2) return;
+      gd = { l: { m: 0, b: 0 }, step: 0 }; this.textContent = '■ Stop';
+      var n = pts.length, lr = 0.012;
+      (function tick() {
+        for (var k = 0; k < 3; k++) {
+          var gm = 0, gb = 0;
+          pts.forEach(function (p) { var e = gd.l.m * p[0] + gd.l.b - p[1]; gm += e * p[0]; gb += e; });
+          gd.l = { m: gd.l.m - lr * 2 * gm / n, b: gd.l.b - lr * 6 * gb / n }; gd.step++;
+        }
+        draw();
+        var best = fit();
+        if (gd.step > 1500 || (best && Math.abs(gd.l.m - best.m) < 1e-3 && Math.abs(gd.l.b - best.b) < 1e-3)) { var s = gd.step; stopGD(); draw(); document.getElementById('lf-gd-note').textContent = 'Done in ' + s + ' steps: gradient descent reached the same line as the formula.'; mark(); return; }
+        gd.raf = requestAnimationFrame(tick);
+      })();
+    });
+    function mark() { try { var p = JSON.parse(localStorage.getItem('aiwa:play') || '{}'); if (!p['line-fit']) { p['line-fit'] = Date.now(); localStorage.setItem('aiwa:play', JSON.stringify(p)); if (window.aiwaBadges) window.aiwaBadges.check(); } } catch (e) {} }
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    rnd(); draw();
+  })();
+  </script>
+</Base>
