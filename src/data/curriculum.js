@@ -1,0 +1,134 @@
+// How the course is organised: six stages, each split into sections.
+// A lesson belongs to the section that lists its file name (without .md).
+// The order of `lessons` inside a section is the reading order.
+// Interactive courses (Labs) are listed by their key from labs.js.
+
+export const curriculum = [
+  {
+    number: 1,
+    short: 'AI basics',
+    outcomes: [
+      'Explain what AI is and how it differs from ordinary software',
+      'Tell AI, machine learning, deep learning and generative AI apart',
+      'Describe how a model learns from data and how we check it',
+      'Spot the main risks and use AI tools sensibly',
+    ],
+    sections: [
+      { title: 'The big picture', lessons: ['01-basics-of-ai', 'ai-02-ai-ml-deep-learning-genai'] },
+      { title: 'How machines learn', lessons: ['ai-03-data-and-learning', 'ai-04-three-ways-to-learn', 'ai-05-neural-networks', 'ai-06-training-testing-overfitting'] },
+      { title: "Today's AI", lessons: ['ai-07-generative-ai-and-llms', 'ai-08-limits-and-responsible-ai'] },
+      { title: 'Review', lessons: ['ai-09-key-terms-cheat-sheet'] },
+    ],
+    courses: [],
+    practice: [{ label: 'See how text becomes tokens', href: '/practice/tokenizer/' }],
+  },
+  {
+    number: 2,
+    short: 'Python',
+    outcomes: [
+      'Write and run Python programs with confidence',
+      'Use lists, dictionaries, functions and classes to organise code',
+      'Read and write files, CSV and JSON, and talk to databases and web APIs',
+      'Analyse data with NumPy and pandas, and test your code',
+    ],
+    sections: [
+      { title: 'Getting started', lessons: ['python-00-start-here', 'python-01-what-programming-is-and-why-python', 'python-02-setting-up', 'python-03-your-first-programs'] },
+      { title: 'The basics', lessons: ['python-04-variables-and-data-types', 'python-05-numbers-and-operators', 'python-06-strings-in-depth', 'python-07-making-decisions', 'python-08-loops'] },
+      { title: 'Data structures and functions', lessons: ['python-09-lists-and-tuples', 'python-10-dictionaries-and-sets', 'python-11-functions', 'python-12-more-on-functions'] },
+      { title: 'Writing solid programs', lessons: ['python-13-errors-and-exceptions', 'python-14-working-with-files-and-paths', 'python-15-modules-packages-pip-and-virtual-environments', 'python-16-comprehensions-iterators-and-generators'] },
+      { title: 'Objects and classes', lessons: ['python-17-object-oriented-programming-i', 'python-18-object-oriented-programming-ii'] },
+      { title: 'Working with real data', lessons: ['python-19-working-with-data', 'python-20-regular-expressions-and-text-processing', 'python-21-a-tour-of-the-standard-library'] },
+      { title: 'Advanced Python', lessons: ['python-22-decorators-and-context-managers', 'python-23-type-hints-and-code-quality', 'python-24-testing-your-code-with-pytest', 'python-25-concurrency'] },
+      { title: 'Python at work', lessons: ['python-26-python-and-databases', 'python-27-talking-to-the-web', 'python-28-data-analysis-with-numpy-pandas-and-matplotlib', 'python-29-automation-and-scripting-for-everyday-operations', 'python-30-packaging-performance-and-professional-habits'] },
+      { title: 'Finish line', lessons: ['python-31-capstone-project', 'python-32-where-to-go-next-and-a-python-cheat-sheet'] },
+    ],
+    courses: [],
+    practice: [{ label: 'This week\'s Python challenge', href: '/practice/challenge/' }],
+  },
+  {
+    number: 3,
+    short: 'Maths',
+    outcomes: [
+      'Work with vectors and matrices, the language of data',
+      'Understand gradients, the engine behind every model that learns',
+      'Reason about chance with probability and distributions',
+      'See how it all combines in linear regression',
+    ],
+    sections: [
+      { title: 'Orientation', lessons: ['maths-roadmap', 'maths-start-here'] },
+      { title: 'Linear algebra', lessons: ['maths-chapter-01', 'maths-chapter-02', 'maths-chapter-03', 'maths-chapter-04', 'maths-chapter-05'] },
+      { title: 'Calculus', lessons: ['maths-chapter-06', 'maths-chapter-07'] },
+      { title: 'Probability', lessons: ['maths-chapter-08', 'maths-chapter-09'] },
+      { title: 'Putting it together', lessons: ['maths-chapter-10', 'maths-chapter-11', 'maths-answers'] },
+    ],
+    courses: ['mth'],
+    practice: [{ label: 'Fit a line with gradient descent', href: '/practice/line-fit/' }],
+  },
+  {
+    number: 4,
+    short: 'Machine learning',
+    outcomes: [
+      'Choose the right kind of model for a problem',
+      'Train regression, classification and clustering models',
+      'Measure a model honestly and avoid overfitting',
+      'Forecast time series and detect anomalies',
+    ],
+    sections: [
+      { title: 'Start here', lessons: ['ml-algorithms-map'] },
+    ],
+    courses: ['lra', 'lgr', 'tea', 'knb', 'svm', 'uns', 'tsa'],
+    practice: [
+      { label: 'Build a spam filter', href: '/practice/projects/spam-filter/' },
+      { label: 'Build a movie recommender', href: '/practice/projects/movie-recommender/' },
+    ],
+  },
+  {
+    number: 5,
+    short: 'Deep learning',
+    outcomes: [
+      'Explain how neurons, layers and backpropagation work',
+      'Train a neural network and tune it',
+      'Understand sequence models, attention and transformers',
+    ],
+    sections: [
+      { title: 'Start here', lessons: ['deep-learning-map'] },
+    ],
+    courses: ['nn', 'seq'],
+    practice: [{ label: 'Draw a digit for a neural network', href: '/practice/draw-a-digit/' }],
+  },
+  {
+    number: 6,
+    short: 'LLMs and agents',
+    outcomes: [
+      'Explain tokens, embeddings, attention and how text is generated',
+      'Write prompts that get reliable results',
+      'Build retrieval (RAG) and tool use into an app',
+      'Design, test and ship a small AI agent safely',
+    ],
+    sections: [
+      { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-05-generating-text'] },
+      { title: 'Building with LLMs', lessons: ['llm-06-prompting', 'llm-07-retrieval-augmented-generation', 'llm-08-tool-use'] },
+      { title: 'Agents and shipping', lessons: ['llm-09-ai-agents', 'llm-10-evaluating-and-shipping'] },
+    ],
+    courses: [],
+    practice: [
+      { label: 'Build a notes chatbot', href: '/practice/projects/notes-chatbot/' },
+      { label: 'Build a study planner agent', href: '/practice/projects/study-planner-agent/' },
+    ],
+  },
+];
+
+// Look up where a lesson sits: its stage, section and position.
+export function placeOf(id) {
+  for (const st of curriculum) {
+    let pos = 0;
+    const total = st.sections.reduce((n, s) => n + s.lessons.length, 0);
+    for (const sec of st.sections) {
+      for (const l of sec.lessons) {
+        pos++;
+        if (l === id) return { stage: st, section: sec, position: pos, total };
+      }
+    }
+  }
+  return null;
+}
