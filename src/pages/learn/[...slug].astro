@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import 'katex/dist/katex.min.css';
 import { stages } from '../../data/roadmap.js';
 import { quizzes } from '../../data/quizzes/index.js';
+import { placeOf } from '../../data/curriculum.js';
 
 export async function getStaticPaths() {
   const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
@@ -26,28 +27,46 @@ const mins = minutes(lesson);
 const quiz = quizzes[lesson.id];
 const quizJson = quiz ? JSON.stringify(quiz).replace(/</g, '\\u003c') : '';
 const nextLabel = next ? `${next.data.stage}.${next.data.number}` : '';
+const place = placeOf(lesson.id);
+const body = lesson.body ?? '';
+const hasCode = /```python/.test(body);
+const animCount = (body.match(/data-anim=/g) || []).length;
 const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null;
 ---
 <Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`}>
   <article class="lesson">
     <header class="lesson-head">
-      <p class="eyebrow">Lesson {label}{stage && ` · Stage ${pad(stage.number)}: ${stage.title}`}</p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/learn/">Learn</a><span aria-hidden="true">›</span><a href={`/learn/stage-${lesson.data.stage}/`}>Stage {lesson.data.stage}{stage && `: ${stage.title}`}</a>{place && <><span aria-hidden="true">›</span><span>{place.section.title}</span></>}</nav>
+      <p class="eyebrow">Lesson {label}{place && ` · ${place.position} of ${place.total} in this stage`}</p>
       <h1>{lesson.data.title}</h1>
       <p class="lead">{lesson.data.description}</p>
       <p class="meta">Published {date} · {mins} min read</p>
     </header>
-    {toc.length >= 5 && (
-      <details class="toc">
-        <summary>On this page <span class="muted">({toc.length} sections)</span></summary>
-        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-      </details>
-    )}
+    <aside class="glance" aria-label="This lesson at a glance">
+      <div class="glance-facts">
+        <span><strong>{mins} min</strong> read</span>
+        {toc.length > 0 && <span><strong>{toc.length}</strong> parts</span>}
+        {animCount > 0 && <span><strong>{animCount}</strong> animation{animCount === 1 ? '' : 's'}</span>}
+        {hasCode && <span><strong>Runnable</strong> code</span>}
+        {quiz && <span><strong>{quiz.length}</strong>-question quiz</span>}
+      </div>
+      {toc.length > 0 && (
+        <details class="glance-toc" open={toc.length <= 8}>
+          <summary>What's in this lesson</summary>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details>
+      )}
+    </aside>
     <div class="prose">
       <Content />
     </div>
     <script is:inline src="/site/codeblocks.js"></script>
     <script is:inline src="/site/pyrun.js" defer></script>
     <script is:inline src="/site/anim.js" defer></script>
+    <section class="recap" aria-labelledby="recap-title">
+      <h2 id="recap-title">In short</h2>
+      <p>{lesson.data.description}</p>
+    </section>
     {quiz && (
       <section class="quiz" data-quiz-id={lesson.id} aria-labelledby="quiz-title">
         <div class="quiz-head"><h2 id="quiz-title">Check your understanding</h2><span class="quiz-best" hidden></span></div>
@@ -72,6 +91,7 @@ const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null
     )}
     <nav class="lesson-nav" aria-label="Lessons">
       {prev ? <a href={`/learn/${prev.id}/`}>Previous: {prev.data.title}</a> : <a href="/learn/">All lessons</a>}
+      <a href={`/learn/stage-${lesson.data.stage}/`}>Stage {lesson.data.stage} overview</a>
       {next ? <a href={`/learn/${next.id}/`}>Next: {next.data.title}</a> : <a href="/roadmap/">See the roadmap</a>}
     </nav>
   </article>

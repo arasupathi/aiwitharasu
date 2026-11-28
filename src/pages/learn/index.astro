@@ -2,52 +2,91 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { stages } from '../../data/roadmap.js';
+import { curriculum } from '../../data/curriculum.js';
+import { labs } from '../../data/labs.js';
 
-const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.stage - b.data.stage || a.data.number - b.data.number);
-const pad = (n) => String(n).padStart(2, '0');
+const lessons = await getCollection('lessons', ({ data }) => !data.draft);
+const byId = Object.fromEntries(lessons.map((l) => [l.id, l]));
+const minutes = (l) => Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200));
+const allIds = curriculum.flatMap((c) => c.sections.flatMap((s) => s.lessons));
+const courseCount = curriculum.reduce((n, c) => n + c.courses.length, 0);
 ---
-<Base title="Learn" description="Every AI lesson on the site, in order, grouped by stage.">
+<Base title="Learn" description="The whole course in one place: six stages, each split into short sections, with lessons, interactive courses and practice.">
   <div class="wrap">
     <div class="page-head">
       <p class="eyebrow">Learn</p>
-      <h1>All lessons, in order</h1>
-      <p class="lead">Start at the top and work down. Each stage builds on the one before it.</p>
-      <div class="pg-bar pg-bar-big" data-stage-progress={lessons.map((l) => l.id).join(',')}>
-        <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {lessons.length} done</span>
+      <h1>The course, stage by stage</h1>
+      <p class="lead">{allIds.length} lessons in six stages, plus {courseCount} interactive courses. Each stage builds on the one before it, so start at stage 1 unless you already know the basics.</p>
+      <div class="pg-bar pg-bar-big" data-stage-progress={allIds.join(',')}>
+        <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {allIds.length} done</span>
       </div>
-      <p class="muted" style="font-size:14px">Tick lessons with "Mark this lesson as complete" at the end of each one. Your progress stays in this browser.</p>
+      <a class="continue-card" href={`/learn/${allIds[0]}/`} data-continue={allIds.join(',')} hidden>
+        <span class="eyebrow">Continue where you left off</span>
+        <strong data-continue-title></strong>
+      </a>
     </div>
-    <section class="section" style="padding-top: 40px">
-      <ol class="stage-list">
-        {stages.map((s) => {
-          const items = lessons.filter((l) => l.data.stage === s.number);
-          return (
-            <li class="stage">
-              <div class="stage-top">
-                <span class="eyebrow">Stage {pad(s.number)}</span>
-                <h2>{s.title}</h2>
-                <span class={items.length ? 'pill pill-done' : 'pill'}>
-                  {items.length ? `${items.length} lesson${items.length > 1 ? 's' : ''}` : 'Planned'}
-                </span>
+
+    <ol class="stage-cards">
+      {curriculum.map((c) => {
+        const s = stages.find((x) => x.number === c.number);
+        const ids = c.sections.flatMap((x) => x.lessons);
+        const mins = ids.reduce((n, id) => n + (byId[id] ? minutes(byId[id]) : 0), 0);
+        return (
+          <li class="stage-card">
+            <div class="sc-head">
+              <span class="sc-num">{c.number}</span>
+              <div>
+                <h2><a href={`/learn/stage-${c.number}/`}>{s.title}</a></h2>
+                <p class="muted">{s.summary}</p>
               </div>
-              <p>{s.summary}</p>
-              {items.length > 0 && (
-                <div class="pg-bar" data-stage-progress={items.map((l) => l.id).join(',')}>
-                  <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {items.length} done</span>
+            </div>
+            <p class="stage-facts">
+              <span><strong>{ids.length}</strong> lesson{ids.length === 1 ? '' : 's'}</span>
+              {c.courses.length > 0 && <span><strong>{c.courses.length}</strong> interactive course{c.courses.length === 1 ? '' : 's'}</span>}
+              <span>~{mins >= 90 ? `${Math.round(mins / 60)} h` : `${mins} min`} reading</span>
+            </p>
+            <div class="pg-bar" data-stage-progress={ids.join(',')}>
+              <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {ids.length} done</span>
+            </div>
+            <details class="sc-list">
+              <summary>{c.sections.length > 1 ? `${c.sections.length} sections: ${c.sections.map((x) => x.title).join(' · ')}` : 'Show lessons'}</summary>
+              {c.sections.map((sec) => (
+                <div class="sc-sec">
+                  <h3>{sec.title}</h3>
+                  <ul>
+                    {sec.lessons.map((id) => byId[id] && (
+                      <li><a href={`/learn/${id}/`} data-lesson-id={id}><span class="num">{byId[id].data.stage}.{byId[id].data.number}</span>{byId[id].data.title}<span class="mins">{minutes(byId[id])} min</span></a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {c.courses.length > 0 && (
+                <div class="sc-sec">
+                  <h3>Interactive courses</h3>
+                  <ul>{c.courses.map((k) => { const lab = labs.find((x) => x.key === k); return lab && <li><a href={lab.href}>{lab.title}</a></li>; })}</ul>
                 </div>
               )}
-              {items.length > 0 && (
-                <ul>
-                  {items.map((l) => (
-                    <li><a href={`/learn/${l.id}/`} data-lesson-id={l.id}><span class="num">{l.data.stage}.{l.data.number}</span>{l.data.title}<span class="mins">{Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200))} min</span></a></li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+            </details>
+            <a class="sc-open" href={`/learn/stage-${c.number}/`}>Open stage {c.number} →</a>
+          </li>
+        );
+      })}
+    </ol>
   </div>
+  <script is:inline>
+    (function () {
+      var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}'); } catch (e) { done = {}; }
+      var a = document.querySelector('[data-continue]');
+      if (!a) return;
+      var ids = a.getAttribute('data-continue').split(',');
+      if (!ids.some(function (i) { return done[i]; })) return;
+      var next = ids.find(function (i) { return !done[i]; });
+      if (!next) return;
+      var link = document.querySelector('a[data-lesson-id="' + next + '"]');
+      a.href = '/learn/' + next + '/';
+      var num = link && link.querySelector('.num'); var t = link ? link.childNodes : []; var title = ''; for (var i = 0; i < t.length; i++) if (t[i].nodeType === 3) title += t[i].textContent;
+      a.querySelector('[data-continue-title]').textContent = link ? (num ? 'Lesson ' + num.textContent + ' · ' : '') + title.trim() : next;
+      a.hidden = false;
+    })();
+  </script>
 </Base>
