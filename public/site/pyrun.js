@@ -97,7 +97,7 @@
         py.setStdout({ batched: function (s) { buf.push(s); } });
         py.setStderr({ batched: function (s) { buf.push(s); } });
         py.setStdin({ stdin: function () { var v = window.prompt('Your program is asking for input:'); return v == null ? '' : v; } });
-        return py.loadPackagesFromImports(code).catch(function () {}).then(function () {
+        return py.loadPackagesFromImports(code, { messageCallback: function () {}, errorCallback: function () {} }).catch(function () {}).then(function () {
           return py.runPythonAsync(code, { globals: ns });
         }).then(function (result) {
           var text = buf.join('\n');
