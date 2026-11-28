@@ -13,6 +13,10 @@ const pad = (n) => String(n).padStart(2, '0');
       <p class="eyebrow">Learn</p>
       <h1>All lessons, in order</h1>
       <p class="lead">Start at the top and work down. Each stage builds on the one before it.</p>
+      <div class="pg-bar pg-bar-big" data-stage-progress={lessons.map((l) => l.id).join(',')}>
+        <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {lessons.length} done</span>
+      </div>
+      <p class="muted" style="font-size:14px">Tick lessons with "Mark this lesson as complete" at the end of each one. Your progress stays in this browser.</p>
     </div>
     <section class="section" style="padding-top: 40px">
       <ol class="stage-list">
@@ -29,9 +33,14 @@ const pad = (n) => String(n).padStart(2, '0');
               </div>
               <p>{s.summary}</p>
               {items.length > 0 && (
+                <div class="pg-bar" data-stage-progress={items.map((l) => l.id).join(',')}>
+                  <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {items.length} done</span>
+                </div>
+              )}
+              {items.length > 0 && (
                 <ul>
                   {items.map((l) => (
-                    <li><a href={`/learn/${l.id}/`}><span class="num">{l.data.stage}.{l.data.number}</span>{l.data.title}</a></li>
+                    <li><a href={`/learn/${l.id}/`} data-lesson-id={l.id}><span class="num">{l.data.stage}.{l.data.number}</span>{l.data.title}</a></li>
                   ))}
                 </ul>
               )}
