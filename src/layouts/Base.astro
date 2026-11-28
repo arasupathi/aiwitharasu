@@ -24,8 +24,7 @@ const path = Astro.url.pathname;
 
 const nav = [
   { href: '/learn/', label: 'Learn' },
-  { href: '/roadmap/', label: 'Roadmap' },
-  { href: '/labs/', label: 'Labs' },
+  { href: '/labs/', label: 'Courses' },
   { href: '/practice/', label: 'Practice' },
   { href: '/news/', label: 'AI this week' },
   { href: '/glossary/', label: 'Glossary' },
@@ -95,8 +94,23 @@ const nav = [
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">
-        <span>{siteName}. Written and maintained by Arasu.</span>
+      <div class="wrap foot-grid">
+        <div class="foot-about">
+          <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">ai</span>{siteName}</a>
+          <p>Plain-language AI lessons with animations, runnable code and quizzes. Written and maintained by Arasu.</p>
+        </div>
+        <nav aria-label="Stages">
+          <strong>The course</strong>
+          <a href="/learn/stage-1/">1 · AI basics</a><a href="/learn/stage-2/">2 · Python</a><a href="/learn/stage-3/">3 · Maths</a><a href="/learn/stage-4/">4 · Machine learning</a><a href="/learn/stage-5/">5 · Deep learning</a><a href="/learn/stage-6/">6 · LLMs and agents</a>
+        </nav>
+        <nav aria-label="Practice">
+          <strong>Practice</strong>
+          <a href="/practice/">Playgrounds and projects</a><a href="/practice/challenge/">Weekly challenge</a><a href="/progress/">My progress</a>
+        </nav>
+        <nav aria-label="Resources">
+          <strong>Resources</strong>
+          <a href="/labs/">Interactive courses</a><a href="/roadmap/">Roadmap</a><a href="/glossary/">Glossary</a><a href="/news/">AI this week</a><a href="/about/">About</a>
+        </nav>
       </div>
     </footer>
   </body>
