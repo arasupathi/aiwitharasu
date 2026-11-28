@@ -10570,8 +10570,8 @@ function mix(c1, c2, t) {
 }
 function store(key, val) {
   try {
-    if (val === undefined) { const s = localStorage.getItem('uns:' + key); return s == null ? null : JSON.parse(s); }
-    localStorage.setItem('uns:' + key, JSON.stringify(val));
+    if (val === undefined) { const s = localStorage.getItem('mth:' + key); return s == null ? null : JSON.parse(s); }
+    localStorage.setItem('mth:' + key, JSON.stringify(val));
   } catch (e) { return null; }
   return null;
 }
