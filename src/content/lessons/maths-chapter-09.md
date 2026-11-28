@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 9: Random variables and distributions"
+title: "Random variables and distributions"
 description: "A random variable is a number that comes out of a chance event, like the face of a die. A distribution lists every value it can take and how likely each one is. ML..."
 number: 11
 stage: 3

@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 10: Optimization: finding the best answer"
+title: "Optimization: finding the best answer"
 description: "Training a model means finding the weights that make the error as small as possible. That is optimization, and its main tool is gradient descent: walk downhill, one..."
 number: 12
 stage: 3

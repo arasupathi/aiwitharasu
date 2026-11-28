@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 7: Many variables: gradients and backpropagation"
+title: "Many variables: gradients and backpropagation"
 description: "Real models have millions of knobs (weights), not one x. The gradient collects the slope for every knob into one vector, and backpropagation computes it with the..."
 number: 9
 stage: 3

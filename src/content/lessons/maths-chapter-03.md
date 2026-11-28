@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 3: Matrices: tables of numbers"
+title: "Matrices: tables of numbers"
 description: "A matrix is a rectangular table of numbers. It is how ML stores a whole dataset and how it transforms vectors."
 number: 5
 stage: 3

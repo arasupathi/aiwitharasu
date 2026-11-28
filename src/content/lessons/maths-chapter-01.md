@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 1: Warm-up: the school algebra you need"
+title: "Warm-up: the school algebra you need"
 description: "Everything later is built from six school ideas: variables, equations, functions, graphs, powers, and the summation sign."
 number: 3
 stage: 3

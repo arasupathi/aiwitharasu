@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 8: Probability: measuring chance"
+title: "Probability: measuring chance"
 description: "Probability is a number from 0 (impossible) to 1 (certain) that says how likely something is. ML models rarely say \"yes\" or \"no\"; they say \"spam with probability 0.93\"."
 number: 10
 stage: 3

@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 6: Calculus basics: how fast things change"
+title: "Calculus basics: how fast things change"
 description: "The derivative tells you how fast a function's output changes when you nudge its input. ML uses it to find which way to adjust a model to reduce its error."
 number: 8
 stage: 3

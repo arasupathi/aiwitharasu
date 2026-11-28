@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 11: Putting it together: linear regression"
+title: "Putting it together: linear regression"
 description: "One small problem uses all four topics. Three students studied 1, 2 and 3 hours and scored 2, 3 and 5 marks. We want a line ŷ = wx + b that predicts marks from hours."
 number: 13
 stage: 3

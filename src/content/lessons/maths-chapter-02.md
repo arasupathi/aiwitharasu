@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 2: Vectors: lists of numbers"
+title: "Vectors: lists of numbers"
 description: "A vector is an ordered list of numbers. In ML, every data item becomes a vector."
 number: 4
 stage: 3

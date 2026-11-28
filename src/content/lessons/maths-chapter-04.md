@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 4: Analytic geometry: distance, angle and shadow"
+title: "Analytic geometry: distance, angle and shadow"
 description: "Analytic geometry measures vectors: how long they are, how far apart, and the angle between them. ML uses these to decide which data items are \"similar\"."
 number: 6
 stage: 3

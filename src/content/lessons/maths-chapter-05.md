@@ -1,5 +1,5 @@
 ---
-title: "Maths chapter 5: Matrix decompositions: eigenvectors and SVD"
+title: "Matrix decompositions: eigenvectors and SVD"
 description: "A matrix moves most arrows to new directions. A few special arrows only get longer or shorter. Those are eigenvectors, and they reveal what the matrix really does."
 number: 7
 stage: 3
