@@ -136,7 +136,7 @@
   var mode = get('mode') || 'walk';
   var homeX = mode === 'stay' ? (parseFloat(get('x') || '0') || 0) : 0;
   var walkX = 0, walkTimer = null, walkEnd = null, dragging = false;
-  function maxRight() { return Math.max(0, document.documentElement.clientWidth - 260); }   // keeps clear of Chitti's corner
+  function maxRight() { var off = parseFloat(getComputedStyle(root).left) || 0; return Math.max(0, document.documentElement.clientWidth - 260 - off); }   // keeps clear of Chitti's corner
   function clampX(x) { return Math.max(0, Math.min(maxRight(), x)); }
   function busy() { return root.classList.contains('is-open') || bubble.classList.contains('is-on'); }
   function moveTo(x, speed, done) {
