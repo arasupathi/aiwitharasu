@@ -370,8 +370,9 @@ html.is-dark .i-sun { display: block; } html.is-dark .i-moon { display: none; }
 .home-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .home-extra .note p { margin-top: 8px; color: var(--muted, inherit); font-size: 15px; }
 
-/* Language switch and Tamil text */
-.lang-switch { margin-top: 12px; font-size: 15px; }
-.lang-switch a { font-weight: 600; }
-:lang(ta) .prose { line-height: 1.95; }
-:lang(ta) h1, :lang(ta) h2 { line-height: 1.4; letter-spacing: 0; }
+
+/* Background network animation and scroll reveal (public/site/bg.js) */
+.aiwa-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.rv.rv-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }
