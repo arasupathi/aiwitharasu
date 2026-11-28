@@ -213,7 +213,7 @@
   background: var(--av-accent); color: var(--av-accent-ink);
   font-weight: 600;
 }
-.av-foot { padding: 0 14px 10px; font-size: 11.5px; color: var(--av-muted); display: flex; justify-content: space-between; gap: 8px; }
+.av-foot { padding: 0 14px 10px; font-size: 11.5px; color: var(--av-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 .av-foot button { padding: 0; border: 0; background: none; color: var(--av-muted); text-decoration: underline; font-size: 11.5px; }
 .av-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -232,3 +232,29 @@
 .av-selbtn { position: absolute; z-index: 9990; display: none; font: 600 13px 'IBM Plex Sans', system-ui, sans-serif; color: #fff; background: #101B2C; border: 1px solid #FF9D6B; border-radius: 999px; padding: 7px 12px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .av-selbtn.is-on { display: block; }
 .av-selbtn:hover { background: #1B2A40; }
+
+/* ---------- walking around the page ---------- */
+.arivu .av-walker { position: relative; width: 90px; margin-left: auto; transition-property: transform; transition-timing-function: linear; will-change: transform; }
+.arivu.is-strolling .av-leg-l, .arivu.is-dragging .av-leg-l { animation: av-step .42s ease-in-out infinite alternate; }
+.arivu.is-strolling .av-leg-r, .arivu.is-dragging .av-leg-r { animation: av-step .42s ease-in-out infinite alternate-reverse; }
+.arivu.is-strolling .av-body-group { animation: av-walk-bob .42s ease-in-out infinite alternate; }
+.arivu.is-strolling .arivu-bot svg { transform: rotate(-4deg); transition: transform .3s; }
+.arivu.is-strolling.is-facing-right .arivu-bot svg { transform: rotate(4deg); }
+.arivu.is-dragging .arivu-bot { cursor: grabbing; }
+.arivu .arivu-bot { touch-action: pan-y; }
+.arivu .av-quip {
+  position: absolute; bottom: 118px; left: 50%; transform: translate(-50%, 6px);
+  width: max-content; max-width: 190px; text-align: center; line-height: 1.35;
+  background: var(--av-bg); color: var(--av-ink); border: 1px solid var(--av-line); border-radius: 12px;
+  padding: 5px 11px; font-size: 13px; font-weight: 600; box-shadow: var(--av-shadow);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.arivu .av-quip.is-on { opacity: 1; transform: translate(-50%, 0); }
+.arivu .av-foot .av-mode { margin-left: 6px; }
+@media (prefers-reduced-motion: reduce) { .arivu .av-walker { transition: none; } }
+@media (max-width: 560px) { .arivu .av-quip { bottom: 84px; font-size: 12px; } }
+
+.arivu .av-quip.q-left { transform: translate(-88%, 0); }
+.arivu .av-quip.q-right { transform: translate(-12%, 0); }
+.arivu .av-quip.q-left:not(.is-on) { transform: translate(-88%, 6px); }
+.arivu .av-quip.q-right:not(.is-on) { transform: translate(-12%, 6px); }

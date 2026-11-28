@@ -195,6 +195,9 @@
   var quietBtn = el('button');
   quietBtn.type = 'button';
   foot.appendChild(quietBtn);
+  var modeBtn = el('button', 'av-mode');
+  modeBtn.type = 'button';
+  foot.appendChild(modeBtn);
   panel.appendChild(head); panel.appendChild(log); panel.appendChild(chips); panel.appendChild(form); panel.appendChild(foot);
 
   var bot = el('button', 'arivu-bot');
@@ -202,7 +205,11 @@
   bot.setAttribute('aria-label', 'Chat with ' + NAME + ', ' + ROLE);
   bot.innerHTML = ROBOT_SVG;
 
-  root.appendChild(panel); root.appendChild(bubble); root.appendChild(bot);
+  var walker = el('div', 'av-walker');
+  var quip = el('div', 'av-quip');
+  quip.setAttribute('aria-hidden', 'true');
+  walker.appendChild(quip); walker.appendChild(bot);
+  root.appendChild(panel); root.appendChild(bubble); root.appendChild(walker);
 
   /* ---------- robot states ---------- */
   var quiet = store.get('localStorage', 'quiet') === '1';
@@ -223,15 +230,107 @@
   }
   function goBack() {
     if (root.classList.contains('is-open')) return;
+    if (walkX < 0) return;
     if (!root.classList.contains('is-out')) return;
     if (!reduced) flash('is-walking', 900);
     root.classList.remove('is-out');
     setQuietLabel();
   }
 
+  /* ---------- walking around the page ----------
+     mode 'walk': strolls along the bottom of the window now and then.
+     mode 'stay': stands still where the reader left it (drag it, or type "stay"). */
+  var mode = store.get('localStorage', 'mode') || 'walk';
+  var homeX = mode === 'stay' ? (parseFloat(store.get('localStorage', 'x') || '0') || 0) : 0;
+  var walkX = 0, walkTimer = null, walkEnd = null;
+  function maxLeft() { return Math.max(0, document.documentElement.clientWidth - 150); }
+  function clampX(x) { return Math.max(-maxLeft(), Math.min(0, x)); }
+  function canWalk() {
+    return mode === 'walk' && !reduced && !quiet && document.visibilityState === 'visible' && !dragging &&
+      !root.classList.contains('is-open') && !bubble.classList.contains('is-on');
+  }
+  function moveTo(x, speed, done) {
+    x = clampX(x);
+    var dist = Math.abs(x - walkX);
+    var ms = dist < 2 ? 0 : (reduced ? 0 : Math.max(450, dist / (speed || 60) * 1000));
+    clearTimeout(walkEnd);
+    walker.style.transitionDuration = ms + 'ms';
+    if (dist >= 2) root.classList.toggle('is-facing-right', x > walkX);
+    walkX = x;
+    walker.style.transform = 'translateX(' + x + 'px)';
+    if (ms) root.classList.add('is-strolling');
+    walkEnd = setTimeout(function () { root.classList.remove('is-strolling'); if (done) done(); }, ms);
+  }
+  function stroll() {
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(stroll, 10000 + Math.random() * 14000);
+    if (!canWalk()) return;
+    root.classList.add('is-out');
+    root.classList.remove('is-quiet');
+    var target = Math.random() < .22 ? 0 : -Math.random() * maxLeft();
+    moveTo(target, 55, function () {
+      if (Math.random() < .35) flash('is-waving', 1600);
+      if (target === 0 && Math.random() < .5) goBack();
+    });
+  }
+  // talking happens from the home corner, so walk back first
+  function comeHome() { if (walkX !== 0) moveTo(0, 700); }
+  function backToSpot() {
+    if (root.classList.contains('is-open') || bubble.classList.contains('is-on')) return;
+    if (mode === 'stay' && homeX < 0) { root.classList.add('is-out'); moveTo(homeX, 700); }
+  }
+  function setModeLabel() { modeBtn.textContent = mode === 'stay' ? '🚶 Walk around' : '📍 Stay in one place'; }
+  function setMode(m, x) {
+    mode = m;
+    store.set('localStorage', 'mode', m);
+    homeX = m === 'stay' ? clampX(typeof x === 'number' ? x : walkX) : 0;
+    store.set('localStorage', 'x', String(homeX));
+    setModeLabel();
+    if (m === 'walk') { clearTimeout(walkTimer); walkTimer = setTimeout(stroll, 2500); }
+  }
+
+  // drag the robot sideways to park it somewhere
+  var dragging = false, dragStart = null, justDragged = false;
+  bot.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || root.classList.contains('is-open')) return;
+    dragStart = { x: e.clientX, w: walkX, id: e.pointerId };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragStart || e.pointerId !== dragStart.id) return;
+    var dx = e.clientX - dragStart.x;
+    if (!dragging && Math.abs(dx) < 8) return;
+    if (!dragging) { dragging = true; root.classList.add('is-dragging', 'is-out'); root.classList.remove('is-quiet'); hideBubble(true); walker.style.transitionDuration = '0ms'; }
+    walkX = clampX(dragStart.w + dx);
+    walker.style.transform = 'translateX(' + walkX + 'px)';
+  });
+  window.addEventListener('pointerup', function () {
+    if (!dragStart) return;
+    dragStart = null;
+    if (!dragging) return;
+    dragging = false; justDragged = true;
+    root.classList.remove('is-dragging');
+    setTimeout(function () { justDragged = false; }, 60);
+    setMode('stay', walkX);
+    flash('is-waving', 1200);
+    showQuip(pick(['I\'ll stay right here.', 'Nice spot!', 'Parked. 📍']));
+  });
+
+  // short speech above the robot, used when the two agents meet
+  var quipTimer;
+  function showQuip(text, ms, side) {
+    quip.classList.remove('q-left', 'q-right');
+    if (side) quip.classList.add('q-' + side);
+    quip.textContent = text;
+    quip.classList.add('is-on');
+    flash('is-talking', 900);
+    clearTimeout(quipTimer);
+    quipTimer = setTimeout(function () { quip.classList.remove('is-on'); }, ms || 2600);
+  }
+
   /* ---------- bubble (the robot starts a conversation) ---------- */
   var bubbleTimer;
   function say(text, options) {
+    comeHome();
     bubbleText.textContent = text;
     bubbleChips.textContent = '';
     (options || []).forEach(function (o) {
@@ -248,13 +347,15 @@
   function hideBubble(keepOut) {
     clearTimeout(bubbleTimer);
     bubble.classList.remove('is-on');
-    if (!keepOut) setTimeout(goBack, 300);
+    if (!keepOut) setTimeout(function () { if (mode === 'stay' && homeX < 0) backToSpot(); else goBack(); }, 300);
   }
 
   /* ---------- chat panel ---------- */
   var started = false;
   function openChat(run) {
     hideBubble(true);
+    comeHome();
+    if (window.aiwaNila && window.aiwaNila.close) window.aiwaNila.close();
     root.classList.add('is-open', 'is-out');
     root.classList.remove('is-quiet');
     bot.setAttribute('aria-expanded', 'true');
@@ -266,7 +367,7 @@
     root.classList.remove('is-open');
     bot.setAttribute('aria-expanded', 'false');
     lastPopAt = now();
-    setTimeout(goBack, 400);
+    setTimeout(function () { if (mode === 'stay' && homeX < 0) backToSpot(); else goBack(); }, 400);
     bot.focus();
   }
   function scrollLog() { log.scrollTop = log.scrollHeight; }
@@ -529,6 +630,20 @@
       store.set('localStorage', 'name', n);
       return reply('Nice to meet you, ' + n + '! I\'ll remember that on this device only. What would you like to explore?', mainChips());
     }
+    var both = /\b(both|all|everyone|everybody|you two|nila and|and nila)\b/.test(t);
+    if (/\b(stay|stop walking|stop moving|don't move|dont move|stand still|sit down|be still|park)\b/.test(t) && words <= 8) {
+      setMode('stay', homeX < 0 ? homeX : 0);
+      if (both && window.aiwaNila) window.aiwaNila.setMode('stay');
+      return reply((both ? 'We\'ll both stay put. ' : 'Okay, I\'ll stay in one place. ') + 'Tip: drag me left or right to park me anywhere along the bottom. Type "walk" when you want me to stroll again.', mainChips());
+    }
+    if (/\b(walk|move around|roam|wander|stroll|explore the page|go for a walk)\b/.test(t) && !/random walk|walk.?forward/.test(t) && words <= 8) {
+      setMode('walk');
+      if (both && window.aiwaNila) window.aiwaNila.setMode('walk');
+      return reply((both ? 'Off we go! ' : 'Yay, walking time! ') + 'I\'ll stroll along the bottom now and then. Say "stay" whenever you want me to stand still.', mainChips());
+    }
+    if (/\b(nila)\b/.test(t) && words <= 8) {
+      return reply(window.aiwaNila ? 'Nila is my teammate: she\'s Arasu\'s practice coach. She looks after quizzes, playgrounds, the weekly challenge and your streak. Click her any time, she\'s usually on the left.' : 'Nila is my teammate, but she isn\'t on this page.', [{ label: 'Say hi to Nila', run: function () { closeChat(); if (window.aiwaNila) window.aiwaNila.open(); } }].concat(mainChips().slice(0, 2)));
+    }
     if (/^(hi+|hello+|hey+|hai|helo|vanakkam|namaste|namaskaram|yo|hola|good (morning|afternoon|evening|night))\b/.test(t) && words <= 4) {
       var nm = userName();
       return reply(pick(['Hello', 'Hi', 'Hey']) + (nm ? ' ' + nm : '') + '! ' + pick(['What are we learning today?', 'Good to see you. What shall we explore?', 'Ask me anything about AI, or pick one:']), mainChips());
@@ -736,10 +851,21 @@
   window.aiwaChitti = {
     say: function (text) { openChat(function () { reply(text, [{ label: 'Thanks!', run: function () { reply(pick(['Good luck!', 'You\'ve got this.', 'Go for it!'])); } }]); }); },
     next: function () { openChat(suggestNext); },
+    ask: function (q) { openChat(function () { addMe(q); handle(q); }); },
+    quip: function (text, ms, side) { if (!root.classList.contains('is-open') && !bubble.classList.contains('is-on')) showQuip(text, ms, side); },
+    pos: function () { var r = bot.getBoundingClientRect(); return { x: r.left + r.width / 2, w: r.width, open: root.classList.contains('is-open') || bubble.classList.contains('is-on') || root.classList.contains('is-quiet') }; },
+    close: function () { if (root.classList.contains('is-open')) closeChat(); },
+    pause: function (ms) { clearTimeout(walkTimer); walkTimer = setTimeout(stroll, ms || 6000); },
+    setMode: function (m) { setMode(m, m === 'stay' ? walkX : 0); },
   };
 
   /* ---------- events ---------- */
-  bot.addEventListener('click', function () { if (root.classList.contains('is-open')) closeChat(); else openChat(); });
+  bot.addEventListener('click', function () { if (justDragged) return; if (root.classList.contains('is-open')) closeChat(); else openChat(); });
+  modeBtn.addEventListener('click', function () {
+    if (mode === 'walk') { setMode('stay', 0); reply('Okay, I\'ll stay in this corner. Drag me left or right to park me somewhere else.'); }
+    else { setMode('walk'); reply('Walking again! I\'ll stroll along the bottom now and then.'); }
+  });
+  window.addEventListener('resize', function () { if (walkX < -maxLeft()) moveTo(-maxLeft(), 2000); });
   closeBtn.addEventListener('click', closeChat);
   bubbleX.addEventListener('click', function () { hideBubble(); });
   quietBtn.addEventListener('click', function () {
@@ -769,7 +895,11 @@
     document.body.appendChild(root);
     document.body.appendChild(selBtn);
     setQuietLabel();
+    setModeLabel();
     bot.setAttribute('aria-expanded', 'false');
+    if (mode === 'stay' && homeX < 0) { walker.style.transitionDuration = '0ms'; root.classList.add('is-out'); walkX = clampX(homeX); walker.style.transform = 'translateX(' + walkX + 'px)'; }
+    else walkTimer = setTimeout(stroll, 5000 + Math.random() * 4000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mode === 'walk') { clearTimeout(walkTimer); walkTimer = setTimeout(stroll, 4000); } });
     // a friendly wave on arrival, without opening anything
     if (!quiet) setTimeout(function () { flash('is-waving', 2000); }, 1500);
     // courses switch to the linked chapter during their own start-up, so arm the watcher a moment later

@@ -1,0 +1,51 @@
+/* Nila, the second agent. Re-uses the chat styles from arivu.css and only changes
+   her side of the screen, her colours and her hovering animation. */
+.arivu.nila {
+  right: auto;
+  left: 18px;
+  --av-accent: #6A4FE0;
+  --av-me: #3B2C8F;
+  --av-focus: #6A4FE0;
+}
+:root[data-theme="dark"] .arivu.nila { --av-accent: #B7A6FF; --av-me: #B7A6FF; --av-me-ink: #1A1440; --av-focus: #B7A6FF; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .arivu.nila { --av-accent: #B7A6FF; --av-me: #B7A6FF; --av-me-ink: #1A1440; --av-focus: #B7A6FF; }
+}
+.arivu.nila .av-walker { margin-left: 0; margin-right: auto; }
+.arivu.nila .arivu-bot { margin-left: 0; transform: translateX(-46px); filter: drop-shadow(0 6px 10px rgba(42, 33, 80, .28)); }
+.arivu.nila.is-out .arivu-bot, .arivu.nila .arivu-bot:hover { transform: translateX(0); }
+.arivu.nila.is-quiet .arivu-bot { transform: translateX(-54px) scale(.8); transform-origin: bottom left; }
+.arivu.nila .arivu-bubble { right: auto; left: 84px; border-radius: 16px 16px 16px 4px; transform-origin: bottom left; }
+.arivu.nila .arivu-panel { right: auto; left: 0; transform-origin: bottom left; }
+
+/* hovering instead of walking */
+.arivu.nila .av-body-group { animation: nl-hover 2.6s ease-in-out infinite; transform-origin: 60px 80px; }
+.arivu.nila .nl-shadow { animation: nl-shadow 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.arivu.nila .nl-flame { animation: nl-flame .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.arivu.nila .nl-flame-2 { animation-delay: .09s; }
+.arivu.nila .nl-gem { animation: av-glow 2s ease-in-out infinite; }
+.arivu.nila .av-eye { animation: nl-blink 6s infinite; transform-box: fill-box; transform-origin: center; }
+.arivu.nila.is-strolling .av-body-group { animation: nl-hover 1.2s ease-in-out infinite; }
+.arivu.nila.is-strolling .arivu-bot svg { transform: rotate(-7deg); transition: transform .3s; }
+.arivu.nila.is-strolling.is-facing-right .arivu-bot svg { transform: rotate(7deg); }
+.arivu.nila.is-strolling .nl-flame { animation-duration: .1s; }
+/* the shared leg animations don't apply: she has no legs */
+.arivu.nila .av-leg-l, .arivu.nila .av-leg-r { animation: none; }
+@keyframes nl-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes nl-shadow { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.78); opacity: .55; } }
+@keyframes nl-flame { from { transform: scaleY(.7); opacity: .75; } to { transform: scaleY(1.15); opacity: 1; } }
+@keyframes nl-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.15); } }
+
+@media (max-width: 560px) {
+  .arivu.nila { left: 8px; right: auto; bottom: 8px; }
+  .arivu.nila .arivu-bot { transform: translateX(-30px); }
+  .arivu.nila .arivu-bubble { left: 58px; right: auto; }
+  .arivu.nila .arivu-panel { left: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arivu.nila *, .arivu.nila .arivu-bot { animation: none !important; }
+}
+
+/* her speech line sits a little higher, so it never covers Chitti's when they meet */
+.arivu.nila .av-quip { bottom: 150px; }
+@media (max-width: 560px) { .arivu.nila .av-quip { bottom: 104px; } }
