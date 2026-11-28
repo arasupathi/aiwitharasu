@@ -4,13 +4,18 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 const siteName = 'AI with Arasu';
 const {
   title,
-  description = 'Free AI lessons, roadmaps and animated labs, from zero to advanced, written in plain language.',
+  description = 'AI lessons, roadmaps and animated labs, from zero to advanced, written in plain language.',
+  image = '/og/default.jpg',
+  imageAlt = 'AI with Arasu: learn AI from zero, with plain-language lessons and animations',
 } = Astro.props;
+const imageUrl = new URL(image, Astro.site);
 const pageTitle = title ? `${title} | ${siteName}` : `${siteName}: learn AI from zero`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
@@ -38,7 +43,17 @@ const nav = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:secure_url" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="/robot/arivu.css" />
@@ -69,11 +84,7 @@ const nav = [
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>{siteName}. Written and maintained by Arasu. Free for everyone.</span>
-        <nav aria-label="Elsewhere">
-          <a href="https://learn-ai-with-arasu.hashnode.dev">Hashnode</a>
-          <a href="https://github.com/arasupathi">GitHub</a>
-        </nav>
+        <span>{siteName}. Written and maintained by Arasu.</span>
       </div>
     </footer>
   </body>
