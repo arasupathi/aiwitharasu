@@ -321,9 +321,9 @@
   }
   function mainChips() {
     var list = [
+      { label: 'What should I learn next?', run: suggestNext },
       { label: 'Quiz me', run: startQuiz },
       { label: 'Fun fact', run: tellFact },
-      { label: 'Where should I start?', run: whereToStart },
       { label: 'Tell me a joke', run: tellJoke },
     ];
     if (course) list.splice(1, 0, { label: 'What\'s in this course?', run: aboutCourse });
@@ -556,6 +556,7 @@
       reply(pick(['Bye! Come back soon. I\'ll keep your spot warm.', 'See you! Learn something small every day.', 'Good night! Your brain will tidy up today\'s learning while you sleep.']));
       return setTimeout(closeChat, 2200);
     }
+    if (/\b(what next|whats next|what's next|learn next|next lesson|continue|my progress|where was i|where did i stop)\b/.test(t)) return suggestNext();
     if (/\b(where (do|should|can) i start|beginner|new to ai|from scratch|from zero|how to start|learning path|what should i learn|roadmap)\b/.test(t)) return whereToStart();
     if (/\b(courses|labs|animations?|interactive)\b/.test(t) && words <= 6) return listCourses();
     if (/\b(continue|where was i|last time|resume)\b/.test(t)) return resume();
@@ -652,6 +653,91 @@
     endObserver.observe(target);
   }
 
+  /* ---------- progress-aware suggestions ---------- */
+  function readJSON(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function suggestNext() {
+    loadIndex().then(function (ix) {
+      var done = readJSON('aiwa:done', {}), quiz = readJSON('aiwa:quiz', {});
+      var lessons = ix.lessons.map(function (l) { return { id: l.u.replace(/^\/learn\/|\/$/g, ''), t: l.t, u: l.u, n: l.n }; });
+      var doneCount = lessons.filter(function (l) { return done[l.id]; }).length;
+      var here = lessons.filter(function (l) { return l.u === path; })[0];
+      var next = null;
+      if (here && !done[here.id]) next = here;
+      if (!next) {
+        var lastDone = -1;
+        lessons.forEach(function (l, i) { if (done[l.id]) lastDone = Math.max(lastDone, i); });
+        next = lessons.slice(lastDone + 1).filter(function (l) { return !done[l.id]; })[0] || lessons.filter(function (l) { return !done[l.id]; })[0];
+      }
+      var retry = Object.keys(quiz).filter(function (k) { return quiz[k].best < Math.ceil(quiz[k].total * 0.8); })
+        .map(function (k) { return lessons.filter(function (l) { return l.id === k; })[0]; }).filter(Boolean)[0];
+      var parts = [];
+      if (!doneCount) parts.push('You haven\'t completed a lesson yet, so let\'s begin at the start:');
+      else parts.push('You\'ve completed ' + doneCount + ' of ' + lessons.length + ' lessons. ' + (next ? (next === here ? 'Finish this one first:' : 'Next up for you:') : 'You\'ve finished every lesson! 🎉'));
+      if (next) parts.push({ hit: 'Lesson ' + next.n + ': ' + next.t, href: next.u, sub: next === here ? 'You are here' : 'Continue' });
+      if (retry && retry !== next) parts.push('\nAlso worth a retry, your quiz score there was below the pass mark:', { hit: 'Lesson ' + retry.n + ': ' + retry.t, href: retry.u + '#quiz-title', sub: 'Retake the quiz' });
+      parts.push('\nSee all your badges and streak on ', { a: 'My progress', href: '/progress/' }, '.');
+      reply(parts, [{ label: 'Quiz me', run: startQuiz }, { label: 'Fun fact', run: tellFact }]);
+    }, offline);
+  }
+
+  /* ---------- explain a highlighted passage ---------- */
+  function explainText(text) {
+    addMe('Explain: "' + (text.length > 90 ? text.slice(0, 87) + '…' : text) + '"');
+    loadIndex().then(function (ix) {
+      prep(ix);
+      var nt = ' ' + norm(text) + ' ';
+      var found = ix.glossary.filter(function (g) {
+        var names = [g._t].concat(g._alias ? [g._alias] : []);
+        return names.some(function (n) { return n && n.length > 1 && nt.indexOf(' ' + n + ' ') >= 0; });
+      }).sort(function (a, b) { return b._t.length - a._t.length; }).slice(0, 4);
+      var r = search(ix, text);
+      var parts = [];
+      if (found.length) {
+        parts.push('Here are the key terms in that passage:');
+        found.forEach(function (g) { parts.push('\n\n', { b: g.t }, ': ' + g.m); });
+      }
+      var hits = r.hits.filter(function (h) { return h.u.split('#')[0] !== path; });
+      if (hits.length) {
+        parts.push(found.length ? '\n\nTo go deeper:' : 'I can\'t rewrite text like a large AI model, but these pages explain this idea step by step:');
+        hits.forEach(function (h) { parts.push({ hit: h.t, href: h.u, sub: h.sub }); });
+      }
+      if (!parts.length) parts.push('I couldn\'t find a key term from that passage in my notes. Try highlighting a single term, such as "gradient" or "overfitting", or ask me in your own words.');
+      reply(parts, [{ label: 'What should I learn next?', run: suggestNext }, { label: 'Quiz me', run: startQuiz }]);
+    }, offline);
+  }
+  var selBtn = el('button', 'av-selbtn', '🤖 Ask Chitti');
+  selBtn.type = 'button';
+  selBtn.setAttribute('aria-label', 'Ask ' + NAME + ' to explain the highlighted text');
+  var selText = '';
+  selBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  selBtn.addEventListener('click', function () {
+    selBtn.classList.remove('is-on');
+    var t = selText;
+    openChat(function () { explainText(t); });
+  });
+  function checkSelection() {
+    var sel = window.getSelection ? window.getSelection() : null;
+    var t = sel && !sel.isCollapsed ? String(sel).replace(/\s+/g, ' ').trim() : '';
+    if (!t || t.length < 3 || t.length > 400 || !sel.rangeCount) { selBtn.classList.remove('is-on'); return; }
+    var node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode);
+    if (!node || !node.closest || node.closest('.arivu, input, textarea, .quiz, .cm-editor, .py-edit') || !node.closest('main, .prose, article, section, .chapter')) { selBtn.classList.remove('is-on'); return; }
+    var rect = sel.getRangeAt(0).getBoundingClientRect();
+    if (!rect || (!rect.width && !rect.height)) { selBtn.classList.remove('is-on'); return; }
+    selText = t;
+    selBtn.style.top = Math.max(8, rect.top + window.scrollY - 44) + 'px';
+    selBtn.style.left = Math.min(window.scrollX + document.documentElement.clientWidth - 140, Math.max(8, rect.left + window.scrollX + rect.width / 2 - 60)) + 'px';
+    selBtn.classList.add('is-on');
+  }
+  document.addEventListener('mouseup', function () { setTimeout(checkSelection, 10); });
+  document.addEventListener('keyup', function (e) { if (e.shiftKey || e.key === 'Shift') setTimeout(checkSelection, 10); });
+  document.addEventListener('selectionchange', function () { if (window.getSelection && window.getSelection().isCollapsed) selBtn.classList.remove('is-on'); else if ('ontouchstart' in window) { clearTimeout(selBtn._t); selBtn._t = setTimeout(checkSelection, 600); } });
+
+  /* ---------- a small API for other parts of the site (quiz hints) ---------- */
+  window.aiwaChitti = {
+    say: function (text) { openChat(function () { reply(text, [{ label: 'Thanks!', run: function () { reply(pick(['Good luck!', 'You\'ve got this.', 'Go for it!'])); } }]); }); },
+    next: function () { openChat(suggestNext); },
+  };
+
   /* ---------- events ---------- */
   bot.addEventListener('click', function () { if (root.classList.contains('is-open')) closeChat(); else openChat(); });
   closeBtn.addEventListener('click', closeChat);
@@ -681,6 +767,7 @@
 
   function start() {
     document.body.appendChild(root);
+    document.body.appendChild(selBtn);
     setQuietLabel();
     bot.setAttribute('aria-expanded', 'false');
     // a friendly wave on arrival, without opening anything
