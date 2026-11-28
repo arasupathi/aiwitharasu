@@ -59,6 +59,7 @@ const coursePitch = {
   'neural-networks': 'From one neuron to deep nets.',
   'sequence-models': 'RNNs, attention, transformers.',
 };
+const latestNews = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 ---
 <Base>
   <!-- ===================== hero ===================== -->
@@ -200,6 +201,31 @@ const coursePitch = {
           </a>
         ))}
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== practice + news ===================== -->
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Practise and keep up</h2>
+      <a class="more" href="/progress/">My progress</a>
+    </div>
+    <div class="note-list home-extra">
+      <a class="note" href="/practice/">
+        <span class="meta">Practice</span>
+        <h3>Playgrounds, projects and a weekly challenge</h3>
+        <p>Draw a digit for a neural network, fit a line by dragging points, see how text becomes tokens, and build four small AI projects.</p>
+      </a>
+      <a class="note" href="/news/">
+        <span class="meta">AI this week</span>
+        <h3>{latestNews ? latestNews.data.title : 'AI news, explained simply'}</h3>
+        <p>The AI news worth knowing, in plain words, with the lesson that explains each idea.</p>
+      </a>
+      <a class="note" href="/progress/">
+        <span class="meta">Progress</span>
+        <h3>Quizzes, badges, streaks and stage certificates</h3>
+        <p>Every lesson ends with a short quiz. Pass it to finish the lesson, earn badges and download a certificate for each stage.</p>
+      </a>
     </div>
   </section>
 
