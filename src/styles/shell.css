@@ -17,6 +17,8 @@
 .topbar svg, .sidebar svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .topbar .brand { font-size: 16px; gap: 10px; white-space: nowrap; }
 .topbar .brand-mark { width: 28px; height: 28px; font-size: 12px; }
+.brand-logo { width: 30px; height: 32px; flex: none; color: var(--ink); }
+.brand-logo svg, .topbar .brand-logo { stroke: none; }
 .tb-menu { display: none; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; align-items: center; justify-content: center; }
 .tb-menu svg { width: 20px; height: 20px; }
 .tb-sep { width: 1px; height: 24px; background: var(--line); }
