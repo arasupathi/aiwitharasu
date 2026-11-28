@@ -90,6 +90,7 @@
       if (!done[id]) { done[id] = Date.now(); set('aiwa:done', done); }
       var btn = document.querySelector('[data-progress-toggle]');
       if (btn) { btn.classList.add('is-done'); btn.setAttribute('aria-pressed', 'true'); var l = btn.querySelector('.pg-label'); if (l) l.textContent = 'Completed ✓  (click to undo)'; }
+      try { window.dispatchEvent(new Event('aiwa:lesson-done')); } catch (e) { /* old browser */ }
     }
     if (window.aiwaBadges) window.aiwaBadges.check();
   }
