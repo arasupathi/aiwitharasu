@@ -1,17 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 
-// Add a term: one entry per line, kept in A to Z order.
-const terms = [
-  { term: 'Artificial intelligence (AI)', meaning: 'Software that performs tasks we normally connect with human thinking.' },
-  { term: 'Deep learning', meaning: 'Machine learning that uses neural networks with many layers.' },
-  { term: 'Inference', meaning: 'Using a trained model to get an answer.' },
-  { term: 'LLM', meaning: 'A large language model: a deep-learning model trained on huge amounts of text to predict the next word.' },
-  { term: 'Machine learning (ML)', meaning: 'The part of AI where a computer learns patterns from data instead of following hand-written rules.' },
-  { term: 'Model', meaning: 'The thing that has learned. You give it an input and it gives you an output.' },
-  { term: 'Parameters', meaning: 'The numbers inside a model that training adjusts.' },
-  { term: 'Training', meaning: 'Showing a model many examples so it can adjust itself and improve.' },
-];
+import { terms } from '../data/glossary.js';
 ---
 <Base title="Glossary" description="AI terms explained in one or two plain sentences.">
   <div class="lesson">
@@ -24,7 +14,7 @@ const terms = [
       <table>
         <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
         <tbody>
-          {terms.map((t) => <tr><td><strong>{t.term}</strong></td><td>{t.meaning}</td></tr>)}
+          {terms.map((t) => <tr><td><strong>{t.term}</strong></td><td>{t.meaning}{t.link && <> <a href={t.link}>Read more</a></>}</td></tr>)}
         </tbody>
       </table>
     </div>
