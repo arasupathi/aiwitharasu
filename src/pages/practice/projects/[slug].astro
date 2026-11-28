@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.number - b.data.number);
+  return projects.map((p, i) => ({ params: { slug: p.id }, props: { project: p, next: projects[i + 1] } }));
+}
+const { project, next } = Astro.props;
+const { Content, headings } = await render(project);
+const steps = headings.filter((h) => h.depth === 2);
+---
+<Base title={`Project: ${project.data.title}`} description={project.data.description} image="/og/stage-6.jpg">
+  <article class="lesson">
+    <header class="lesson-head">
+      <p class="eyebrow"><a href="/practice/">Practice</a> · Project {project.data.number} · {project.data.level} · about {project.data.minutes} min</p>
+      <h1>{project.data.title}</h1>
+      <p class="lead">{project.data.description}</p>
+    </header>
+    <details class="toc"><summary>Steps <span class="muted">({steps.length})</span></summary><ol>{steps.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details>
+    <div class="prose"><Content /></div>
+    <script is:inline src="/site/codeblocks.js"></script>
+    <script is:inline src="/site/pyrun.js" defer></script>
+    <div class="pg-done-row">
+      <button class="pg-btn" type="button" id="proj-done" data-project={project.id}><span class="pg-check" aria-hidden="true"></span><span class="pg-label">I built it: mark this project as finished</span></button>
+      <span class="muted pg-note">Saved in this browser only.</span>
+    </div>
+    {next && (
+      <a class="next-card" href={`/practice/projects/${next.id}/`}>
+        <span class="eyebrow">Next project</span>
+        <strong>{next.data.title}</strong>
+        <span class="muted">{next.data.description}</span>
+        <span class="next-meta">{next.data.level} · about {next.data.minutes} min →</span>
+      </a>
+    )}
+    <nav class="lesson-nav" aria-label="Practice"><a href="/practice/">All practice</a><a href="/progress/">My progress</a></nav>
+  </article>
+  <script is:inline>
+    (function () {
+      var b = document.getElementById('proj-done'), id = b.getAttribute('data-project');
+      function get() { try { return JSON.parse(localStorage.getItem('aiwa:projects') || '{}'); } catch (e) { return {}; } }
+      function paint() { var on = !!get()[id]; b.classList.toggle('is-done', on); b.querySelector('.pg-label').textContent = on ? 'Finished ✓  (click to undo)' : 'I built it: mark this project as finished'; }
+      b.addEventListener('click', function () { var p = get(); if (p[id]) delete p[id]; else p[id] = Date.now(); try { localStorage.setItem('aiwa:projects', JSON.stringify(p)); } catch (e) {} paint(); if (window.aiwaBadges) window.aiwaBadges.check(); });
+      paint();
+    })();
+  </script>
+</Base>
