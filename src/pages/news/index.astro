@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const posts = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base title="AI this week" description="A short, plain-language roundup of the AI news that matters, with a link to the lesson that explains each idea.">
+  <section class="page-head">
+    <p class="eyebrow">News</p>
+    <h1>AI this week</h1>
+    <p class="lead">A short roundup of the AI news worth knowing, explained in plain words. Every story links to the lesson that teaches the idea behind it, and every post lists its sources.</p>
+  </section>
+  <ul class="news-list">
+    {posts.map((p) => (
+      <li>
+        <a class="next-card" href={`/news/${p.id}/`} data-news={p.id}>
+          <span class="eyebrow">{p.data.week}</span>
+          <strong>{p.data.title}</strong>
+          <span class="muted">{p.data.description}</span>
+          <span class="next-meta"><span class="news-read" hidden>✓ Read · </span>{fmt(p.data.date)} →</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <script is:inline>
+    (function () {
+      var r; try { r = JSON.parse(localStorage.getItem('aiwa:news') || '{}'); } catch (e) { r = {}; }
+      document.querySelectorAll('[data-news]').forEach(function (a) { if (r[a.getAttribute('data-news')]) a.querySelector('.news-read').hidden = false; });
+    })();
+  </script>
+</Base>

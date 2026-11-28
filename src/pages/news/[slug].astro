@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+export async function getStaticPaths() {
+  const posts = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((p, i) => ({ params: { slug: p.id }, props: { post: p, older: posts[i + 1] } }));
+}
+const { post, older } = Astro.props;
+const { Content, headings } = await render(post);
+const stories = headings.filter((h) => h.depth === 2);
+const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={post.data.title} description={post.data.description}>
+  <article class="lesson">
+    <header class="lesson-head">
+      <p class="eyebrow"><a href="/news/">AI this week</a> · {post.data.week}</p>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+      <p class="muted">Published {fmt(post.data.date)}</p>
+    </header>
+    <details class="toc"><summary>In this edition <span class="muted">({stories.length})</span></summary><ol>{stories.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details>
+    <div class="prose"><Content /></div>
+    {older && (
+      <a class="next-card" href={`/news/${older.id}/`}>
+        <span class="eyebrow">Previous edition</span>
+        <strong>{older.data.title}</strong>
+        <span class="muted">{older.data.description}</span>
+      </a>
+    )}
+    <nav class="lesson-nav" aria-label="News"><a href="/news/">All editions</a><a href="/learn/">Lessons</a></nav>
+  </article>
+  <script is:inline define:vars={{ id: post.id }}>
+    try { var r = JSON.parse(localStorage.getItem('aiwa:news') || '{}'); if (!r[id]) { r[id] = Date.now(); localStorage.setItem('aiwa:news', JSON.stringify(r)); if (window.aiwaBadges) window.aiwaBadges.check(); } } catch (e) {}
+  </script>
+</Base>
