@@ -483,7 +483,7 @@
             if (t) hitTok++;
             s += t;
           });
-          if (s && hitTok) hits.push({ s: s * hitTok / toks.length, t: ch.t.replace(/^\d+\.\s*/, ''), u: c.u + '#' + ch.id, sub: c.t + ' · chapter ' + (ch.t.match(/^\d+/) || [''])[0] });
+          if (s && hitTok) hits.push({ s: s * hitTok / toks.length, t: ch.t.replace(/^S?\d+\.\s*/, ''), u: c.u + '#' + ch.id, sub: c.t + ' · chapter ' + (ch.t.match(/^S?\d+/) || [''])[0] });
         });
         var cs = 0;
         toks.forEach(function (w) { cs += (c._t.indexOf(w) >= 0 ? 5 : 0) + (c._d.indexOf(w) >= 0 ? 2 : 0); });
