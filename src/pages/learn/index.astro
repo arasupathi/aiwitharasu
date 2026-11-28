@@ -32,7 +32,6 @@ const pad = (n) => String(n).padStart(2, '0');
                 </span>
               </div>
               <p>{s.summary}</p>
-              {s.number === 1 && <p class="lang-switch"><a href="/ta/learn/01-basics-of-ai/" hreflang="ta" lang="ta">இந்த நிலையைத் தமிழில் படிக்க</a> <span class="muted">(Stage 1 is also available in Tamil)</span></p>}
               {items.length > 0 && (
                 <div class="pg-bar" data-stage-progress={items.map((l) => l.id).join(',')}>
                   <span class="pg-track"><span class="pg-fill"></span></span><span class="pg-text">0 of {items.length} done</span>

@@ -26,8 +26,6 @@ const mins = minutes(lesson);
 const quiz = quizzes[lesson.id];
 const quizJson = quiz ? JSON.stringify(quiz).replace(/</g, '\\u003c') : '';
 const nextLabel = next ? `${next.data.stage}.${next.data.number}` : '';
-const taIds = new Set((await getCollection('lessonsTa')).map((l) => l.id));
-const hasTa = taIds.has(lesson.id);
 const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null;
 ---
 <Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`}>
@@ -37,7 +35,6 @@ const nextStage = next ? stages.find((s) => s.number === next.data.stage) : null
       <h1>{lesson.data.title}</h1>
       <p class="lead">{lesson.data.description}</p>
       <p class="meta">Published {date} · {mins} min read</p>
-      {hasTa && <p class="lang-switch"><a href={`/ta/learn/${lesson.id}/`} hreflang="ta" lang="ta">இந்தப் பாடத்தைத் தமிழில் படிக்க</a></p>}
     </header>
     {toc.length >= 5 && (
       <details class="toc">
