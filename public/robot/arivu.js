@@ -46,6 +46,7 @@
     'sequence-models': 'Sequence Models',
   };
   var course = labMatch ? labMatch[1] : null;
+  var pyLesson = /^\/learn\/python-/.test(path);
   var isLesson = /^\/learn\/[^/]+\/$/.test(path);
   function currentChapter() {
     if (!course) return null;
@@ -85,6 +86,16 @@
     'I don\'t get bored. I just reset my attention weights.',
   ];
   var QUIZ = [
+    { tag: 'python', q: 'What does print(type(3.0)) show?', o: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'number'>"], a: 1, e: 'Any number written with a decimal point is a float, even 3.0.' },
+    { tag: 'python', q: 'What is the result of 7 // 2 in Python?', o: ['3.5', '3', '4', '1'], a: 1, e: '// is floor division: it divides and drops the fraction. 7 / 2 would give 3.5, and 7 % 2 gives the remainder, 1.' },
+    { tag: 'python', q: 'nums = [10, 20, 30]. What is nums[-1]?', o: ['10', '30', 'An error', '-1'], a: 1, e: 'Negative indexes count from the end, so -1 is the last item.' },
+    { tag: 'python', q: 'Which of these can you NOT change after creating it?', o: ['A list', 'A tuple', 'A dictionary', 'A set'], a: 1, e: 'Tuples are immutable. Lists, dictionaries and sets can be changed in place.' },
+    { tag: 'python', q: 'What does range(3) produce when you loop over it?', o: ['1, 2, 3', '0, 1, 2', '0, 1, 2, 3', '3'], a: 1, e: 'range(n) starts at 0 and stops before n.' },
+    { tag: 'python', q: 'A function has no return statement. What does calling it give back?', o: ['0', 'None', 'An empty string', 'An error'], a: 1, e: 'Every function returns something. Without return, Python returns None.' },
+    { tag: 'python', q: 'Which block always runs, whether an exception happened or not?', o: ['except', 'finally', 'else', 'raise'], a: 1, e: 'finally runs in every case, which makes it the place for clean-up such as closing a file.' },
+    { tag: 'python', q: 'What does [x * 2 for x in range(3)] create?', o: ['[2, 4, 6]', '[0, 2, 4]', '[0, 1, 2]', '(0, 2, 4)'], a: 1, e: 'A list comprehension: for x = 0, 1, 2 it collects x * 2.' },
+    { tag: 'python', q: 'Why use a virtual environment?', o: ['To make Python run faster', 'To keep each project\'s packages separate', 'To write code without errors', 'To run Python in a browser'], a: 1, e: 'Each project gets its own installed packages, so upgrading one project cannot break another.' },
+    { tag: 'python', q: 'In a class, what is self?', o: ['A Python keyword for the class', 'The object the method is being called on', 'A global variable', 'The parent class'], a: 1, e: 'Python passes the object itself as the first argument to every normal method, and by convention we call it self.' },
     { tag: 'linear-regression', q: 'In least squares, what do we make as small as possible?', o: ['The sum of the residuals', 'The sum of the squared residuals', 'The largest residual', 'The number of features'], a: 1, e: 'Plain residuals can cancel out (+5 and -5 add to 0), so we square them first. The best line has the smallest total of squared residuals.' },
     { tag: 'linear-regression', q: 'A model has R² = 0.80. What does that mean?', o: ['80% of predictions are exactly right', 'The model explains 80% of the variation in y', 'The error is 20 units', 'The slope is 0.8'], a: 1, e: 'R² is the share of the variation in the target that the model accounts for.' },
     { tag: 'logistic-regression', q: 'What does logistic regression output?', o: ['A category name only', 'A probability between 0 and 1', 'Any number from minus to plus infinity', 'A cluster number'], a: 1, e: 'It passes a weighted sum through the sigmoid function, which squashes it into 0 to 1.' },
@@ -362,7 +373,7 @@
   /* ---------- quiz ---------- */
   var asked = [];
   function startQuiz() {
-    var pool = QUIZ.filter(function (q) { return course ? q.tag === course : true; });
+    var pool = QUIZ.filter(function (q) { return course ? q.tag === course : pyLesson ? q.tag === 'python' : true; });
     pool = pool.filter(function (q) { return asked.indexOf(q) < 0; });
     if (!pool.length) pool = QUIZ.filter(function (q) { return asked.indexOf(q) < 0; });
     if (!pool.length) { asked = []; pool = QUIZ.slice(); }
@@ -378,7 +389,7 @@
   }
   var streak = 0;
   function checkAnswer(q, chosen) {
-    var link = q.tag !== 'general' ? { a: 'Learn more in the ' + COURSE_NAMES[q.tag] + ' course', href: '/labs/' + q.tag + '.html' } : null;
+    var link = q.tag === 'python' ? { a: 'Learn more in the Python course', href: '/learn/python-00-start-here/' } : q.tag !== 'general' ? { a: 'Learn more in the ' + COURSE_NAMES[q.tag] + ' course', href: '/labs/' + q.tag + '.html' } : null;
     var parts;
     if (chosen === q.a) {
       streak++;
