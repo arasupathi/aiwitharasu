@@ -21,7 +21,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const label = `${lesson.data.stage}.${lesson.data.number}`;
 const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title={lesson.data.title} description={lesson.data.description}>
+<Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`}>
   <article class="lesson">
     <header class="lesson-head">
       <p class="eyebrow">Lesson {label}{stage && ` · Stage ${pad(stage.number)}: ${stage.title}`}</p>
