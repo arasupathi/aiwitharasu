@@ -109,7 +109,7 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
       <a class="lb-arrow" href={next ? `/learn/${next.id}/` : '/roadmap/'} aria-label={next ? `Next lesson: ${next.data.title}` : 'See the roadmap'} set:html={arrowR}></a>
     </div>
     <div class="lb-right">
-      {next ? <a class="btn-dark" href={`/learn/${next.id}/`}><span class="lb-next-label">Next</span> <span aria-hidden="true">→</span></a> : <a class="btn-dark" href="/roadmap/">Roadmap →</a>}
+      {next ? <a class="btn-dark" href={`/learn/${next.id}/`}><span class="lb-next-label">Next</span> <span aria-hidden="true">→</span></a> : <a class="btn-dark" href="/roadmap/"><span class="lb-next-label">Roadmap</span> <span aria-hidden="true">→</span></a>}
     </div>
   </nav>
 </Base>
