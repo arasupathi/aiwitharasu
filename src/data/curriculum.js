@@ -116,6 +116,10 @@ export const curriculum = [
       { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-05-generating-text'] },
       { title: 'Building with LLMs', lessons: ['llm-06-prompting', 'llm-07-retrieval-augmented-generation', 'llm-08-tool-use'] },
       { title: 'Agents and shipping', lessons: ['llm-09-ai-agents', 'llm-10-evaluating-and-shipping'] },
+      { title: 'Customising and running models', lessons: ['llm-11-fine-tuning-and-lora', 'llm-12-running-models-locally'] },
+      { title: 'Bigger systems', lessons: ['llm-13-vector-databases', 'llm-14-multi-agent-systems', 'llm-15-model-context-protocol'] },
+      { title: 'Safety and beyond text', lessons: ['llm-16-guardrails-and-safety', 'llm-17-multimodal-models'] },
+      { title: 'Put it together', lessons: ['llm-18-project-document-assistant'] },
     ],
     courses: [],
     practice: [
