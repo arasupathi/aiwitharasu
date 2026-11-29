@@ -629,6 +629,324 @@
     };
   };
 
+  /* ---------- 5.10: three optimisers on the same narrow valley ---------- */
+  S['optimisers-3d'] = function () {
+    var K = 12;
+    function L(x, z) { return 0.5 * (x * x + K * z * z); }
+    function sim(kind, n) {
+      var w = [-2.7, 0.85], v = [0, 0], m = [0, 0], s = [0, 0], out = [[w[0], w[1]]];
+      for (var t = 1; t <= n; t++) {
+        var g = [w[0], K * w[1]];
+        if (kind === 0) { w = [w[0] - 0.15 * g[0], w[1] - 0.15 * g[1]]; }
+        else if (kind === 1) { v = [0.8 * v[0] + g[0], 0.8 * v[1] + g[1]]; w = [w[0] - 0.05 * v[0], w[1] - 0.05 * v[1]]; }
+        else {
+          for (var i = 0; i < 2; i++) { m[i] = 0.9 * m[i] + 0.1 * g[i]; s[i] = 0.999 * s[i] + 0.001 * g[i] * g[i]; }
+          w = [w[0] - 0.22 * (m[0] / (1 - Math.pow(0.9, t))) / (Math.sqrt(s[0] / (1 - Math.pow(0.999, t))) + 1e-8),
+               w[1] - 0.22 * (m[1] / (1 - Math.pow(0.9, t))) / (Math.sqrt(s[1] / (1 - Math.pow(0.999, t))) + 1e-8)];
+        }
+        out.push([w[0], w[1]]);
+      }
+      return out;
+    }
+    var STEPS = 40, paths = [sim(0, STEPS), sim(1, STEPS), sim(2, STEPS)], cols = ['acc', 'blu', 'grn'], names = ['SGD', 'momentum', 'Adam'];
+    var N = 20, RX = 3, RZ = 1.0, H = 0.17, STEP = 0.2, T0 = 1.2;
+    return {
+      aspect: 0.6, period: T0 + STEP * STEPS + 3, still: T0 + STEP * 14, yaw: -0.55, pitch: 0.7, spin: 0.4,
+      draw: function (c, t, P) {
+        var C = P.col, items = [];
+        for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+          var x0 = -RX + 2 * RX * a / N, x1 = -RX + 2 * RX * (a + 1) / N, z0 = -RZ + 2 * RZ * b / N, z1 = -RZ + 2 * RZ * (b + 1) / N;
+          var q = [[x0, L(x0, z0) * H, z0], [x1, L(x1, z0) * H, z0], [x1, L(x1, z1) * H, z1], [x0, L(x0, z1) * H, z1]];
+          (function (q, h) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(C.blu, C.pur, clamp(h / 9, 0, 1)), rgba(C.surf, C.dark ? 0.18 : 0.5), C.dark ? 0.4 : 0.3); } }); })(q, L((x0 + x1) / 2, (z0 + z1) / 2));
+        }
+        paint(items);
+        var u = clamp((t - T0) / STEP, 0, STEPS), k = Math.floor(u), f = u - k, lines = [];
+        paths.forEach(function (path, pi) {
+          var col = C[cols[pi]];
+          c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+          for (var j = 0; j <= k; j++) { var s = P.proj(path[j][0], L(path[j][0], path[j][1]) * H + 0.05, path[j][1]); if (j === 0) c.moveTo(s[0], s[1]); else c.lineTo(s[0], s[1]); }
+          var cur = path[k], nx = path[Math.min(k + 1, STEPS)], bx = lerp(cur[0], nx[0], f), bz = lerp(cur[1], nx[1], f);
+          var bp = P.proj(bx, L(bx, bz) * H + 0.05, bz); c.lineTo(bp[0], bp[1]); c.stroke();
+          P.ball(bp[0], bp[1], 6.5, col);
+          lines.push(names[pi] + ' ' + L(bx, bz).toFixed(3));
+        });
+        var m = P.proj(0, 0.02, 0); P.dot(m[0], m[1], 3.5, C.ink);
+        c.font = '600 12px system-ui, sans-serif'; c.textAlign = 'left';
+        names.forEach(function (nm, i) { c.fillStyle = C[cols[i]]; c.fillRect(12, 46 + i * 17, 10, 10); c.fillStyle = C.text; c.fillText(lines[i].replace(nm + ' ', nm + ': loss '), 28, 55 + i * 17); });
+        P.hud(['Step ' + Math.min(k, STEPS) + ' of ' + STEPS + ': the same start, the same valley, three update rules', 'the black dot is the lowest point']);
+      }
+    };
+  };
+
+  /* ---------- 4.13: grid search and random search on a score surface ---------- */
+  S['tuning-3d'] = function () {
+    function f(x, z) { return 0.2 + 0.75 * Math.exp(-(Math.pow(x - 0.55, 2) / 0.9 + Math.pow(z + 0.35, 2) / 0.12)); }
+    var N = 20, R = 2.4, H = 2.0, grid = [], rnd = [], r = rng(31), gv = [-1.8, -0.6, 0.6, 1.8], i, j;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) grid.push([gv[i], gv[j]]);
+    for (i = 0; i < 16; i++) rnd.push([(r() * 2 - 1) * 2.2, (r() * 2 - 1) * 2.2]);
+    function best(a) { return a.reduce(function (m, p) { return f(p[0], p[1]) > f(m[0], m[1]) ? p : m; }); }
+    var bg = best(grid), br = best(rnd);
+    return {
+      aspect: 0.6, period: 13, still: 10, yaw: -0.6, pitch: 0.6,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], showG = seg(t, 1.5, 4.5), showR = seg(t, 6.5, 9.5), hideG = seg(t, 5.8, 6.4);
+        for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+          var x0 = -R + 2 * R * a / N, x1 = -R + 2 * R * (a + 1) / N, z0 = -R + 2 * R * b / N, z1 = -R + 2 * R * (b + 1) / N;
+          var q = [[x0, f(x0, z0) * H, z0], [x1, f(x1, z0) * H, z0], [x1, f(x1, z1) * H, z1], [x0, f(x0, z1) * H, z1]];
+          (function (q, v) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(C.blu, C.acc, clamp((v - 0.2) / 0.75, 0, 1)), rgba(C.surf, C.dark ? 0.2 : 0.55), C.dark ? 0.5 : 0.42); } }); })(q, f((x0 + x1) / 2, (z0 + z1) / 2));
+        }
+        function pts(arr, show, col, bst, alpha) {
+          arr.forEach(function (p, idx) {
+            if (show * arr.length < idx + 0.5) return;
+            var top = [p[0], f(p[0], p[1]) * H + 0.06, p[1]], s = P.proj(top[0], top[1], top[2]);
+            items.push({ z: s[2] - 0.3, fn: function () {
+              c.globalAlpha = alpha; P.line([p[0], 0, p[1]], top, col, 1); P.ball(s[0], s[1], p === bst && show >= 1 ? 8 : 5, col);
+              if (p === bst && show >= 1) { c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.arc(s[0], s[1], 11, 0, 6.2832); c.stroke(); }
+              c.globalAlpha = 1;
+            } });
+          });
+        }
+        if (hideG < 1) pts(grid, showG, C.ink, bg, 1 - hideG);
+        if (showR > 0) pts(rnd, showR, C.grn, br, 1);
+        paint(items);
+        P.label('setting 1 (log scale)', P.proj(0, 0, R + 0.55), C.muted); P.label('setting 2 (log scale)', P.proj(R + 0.9, 0, 0), C.muted);
+        P.hud(t < 1.5 ? ['Height = validation score for each pair of settings', 'the ridge is narrow: one setting matters much more than the other'] :
+          t < 5.8 ? ['Grid search: 16 trials, but only 4 different values of each setting', showG >= 1 ? 'best score found: ' + f(bg[0], bg[1]).toFixed(2) : ''] :
+          ['Random search: 16 trials, and 16 different values of each setting', showR >= 1 ? 'best score found: ' + f(br[0], br[1]).toFixed(2) + '  (grid: ' + f(bg[0], bg[1]).toFixed(2) + ')' : '']);
+      }
+    };
+  };
+
+  /* ---------- 4.15: projecting a flat 3D cloud onto its best plane ---------- */
+  S['projection-3d'] = function () {
+    var r = rng(9), pts = [], nrm = [0.28, 0.93, 0.24], nl = Math.hypot(nrm[0], nrm[1], nrm[2]);
+    nrm = [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl];
+    var u1 = [1, -nrm[0] / nrm[1], 0], l1 = Math.hypot(u1[0], u1[1], u1[2]); u1 = [u1[0] / l1, u1[1] / l1, 0];
+    var u2 = [nrm[1] * u1[2] - nrm[2] * u1[1], nrm[2] * u1[0] - nrm[0] * u1[2], nrm[0] * u1[1] - nrm[1] * u1[0]];
+    function g() { return (r() + r() + r() + r() - 2) * 1.2; }
+    for (var i = 0; i < 70; i++) { var a = g() * 1.9, b = g() * 1.3, h = g() * 0.28; pts.push({ on: [a * u1[0] + b * u2[0], a * u1[1] + b * u2[1], a * u1[2] + b * u2[2]], h: h, col: a > 0 ? 'blu' : 'acc' }); }
+    var E = 2.6, corners = [[-E, -E * 0.75], [E, -E * 0.75], [E, E * 0.75], [-E, E * 0.75]].map(function (q) { return [q[0] * u1[0] + q[1] * u2[0], q[0] * u1[1] + q[1] * u2[1], q[0] * u1[2] + q[1] * u2[2]]; });
+    return {
+      aspect: 0.6, period: 12, still: 6, yaw: 0.5, pitch: 0.5, spin: 0.2,
+      draw: function (c, t, P) {
+        var C = P.col, plane = seg(t, 2, 3), drop = seg(t, 3.6, 4.6), flat = ease(seg(t, 6, 8)), items = [];
+        if (plane > 0) P.poly(corners, C.pur, C.pur, 0.14 * plane);
+        pts.forEach(function (p) {
+          var k = p.h * (1 - flat), pos = [p.on[0] + nrm[0] * k, p.on[1] + nrm[1] * k, p.on[2] + nrm[2] * k], s = P.proj(pos[0], pos[1], pos[2]);
+          items.push({ z: s[2], fn: function () {
+            if (drop > 0 && flat < 1) { c.globalAlpha = drop * 0.8; P.line(pos, p.on, C.ink, 1.1); c.globalAlpha = 1; }
+            P.ball(s[0], s[1], 4.8 * s[3], C[p.col]);
+          } });
+        });
+        paint(items);
+        P.hud(t < 2 ? ['70 points in 3 dimensions. The cloud is wide and long, but thin'] :
+          t < 3.6 ? ['PCA finds the plane through the cloud that keeps the most spread'] :
+          t < 6 ? ['Each point is a short distance from that plane', 'those short lines are all the information that will be lost'] :
+          ['Projected: every point is now described by 2 numbers instead of 3', 'the pattern (blue on one side, orange on the other) is kept']);
+      }
+    };
+  };
+
+  /* ---------- 5.13: an autoencoder squeezes data through a bottleneck ---------- */
+  S['autoencoder-3d'] = function () {
+    var sizes = [[3, 3], [2, 2], [2, 1], [2, 2], [3, 3]], names = ['input', 'encoder', 'code', 'decoder', 'output'], Lx = [-3.2, -1.6, 0, 1.6, 3.2], nodes = [], r = rng(3);
+    sizes.forEach(function (sz, li) { var arr = []; for (var a = 0; a < sz[0]; a++) for (var b = 0; b < sz[1]; b++) arr.push({ x: Lx[li], y: (a - (sz[0] - 1) / 2) * 0.95, z: (b - (sz[1] - 1) / 2) * 0.95, v: r() }); nodes.push(arr); });
+    nodes[4].forEach(function (nd, i) { nd.v = clamp(nodes[0][i].v + (r() - 0.5) * 0.18, 0, 1); });
+    var edges = [];
+    for (var li = 0; li < 4; li++) nodes[li].forEach(function (p) { nodes[li + 1].forEach(function (q) { edges.push({ a: p, b: q, li: li }); }); });
+    var STAGE = 1.5;
+    return {
+      aspect: 0.56, period: STAGE * 5 + 3.5, still: STAGE * 5 + 1, yaw: -0.45, pitch: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, front = t / STAGE, items = [];
+        edges.forEach(function (e) {
+          var pa = P.proj(e.a.x, e.a.y, e.a.z), pb = P.proj(e.b.x, e.b.y, e.b.z);
+          items.push({ z: (pa[2] + pb[2]) / 2 + 0.02, fn: function () {
+            var live = front > e.li && front < e.li + 1.3;
+            c.strokeStyle = e.li < 2 ? C.blu : C.grn; c.globalAlpha = live ? 0.6 : 0.14; c.lineWidth = live ? 1.4 : 0.8;
+            c.beginPath(); c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.stroke(); c.globalAlpha = 1;
+            var u = front - e.li; if (u > 0 && u < 1) P.dot(lerp(pa[0], pb[0], u), lerp(pa[1], pb[1], u), 2.1, e.li < 2 ? C.blu : C.grn);
+          } });
+        });
+        nodes.forEach(function (arr, li) {
+          arr.forEach(function (nd) {
+            var s = P.proj(nd.x, nd.y, nd.z), lit = front >= li;
+            items.push({ z: s[2], fn: function () {
+              var col = li === 2 ? C.acc : mix(C.blu, C.acc, nd.v);
+              c.globalAlpha = lit ? 1 : 0.3; P.ball(s[0], s[1], (li === 2 ? 11 : 8) * s[3], lit ? col : C.muted); c.globalAlpha = 1;
+            } });
+          });
+        });
+        paint(items);
+        names.forEach(function (nm, li) { var p = P.proj(Lx[li], -(sizes[li][0] - 1) / 2 * 0.95 - 0.75, 0); P.label(nm + (li === 0 || li === 4 ? ' (9)' : li === 2 ? ' (2)' : ' (4)'), [p[0], p[1]], li === 2 ? C.acc : C.muted, li === 2); });
+        P.hud(front < 2 ? ['Encoder: 9 input numbers are squeezed down, layer by layer'] :
+          front < 3 ? ['The code: only 2 numbers get through the bottleneck'] :
+          front < 5 ? ['Decoder: the input is rebuilt from those 2 numbers'] :
+          ['Output: close to the input, but not identical', 'training makes the difference (the reconstruction error) as small as possible']);
+      }
+    };
+  };
+
+  /* ---------- Maths 13: entropy of three outcomes, as a dome over a triangle ---------- */
+  S['entropy-3d'] = function () {
+    var A = [-2.4, 0, 1.4], B = [2.4, 0, 1.4], Cc = [0, 0, -2.75], N = 16, H = 1.35;
+    function ent(a, b, cc) { var s = 0; [a, b, cc].forEach(function (p) { if (p > 1e-9) s -= p * Math.log(p) / Math.LN2; }); return s; }
+    function at(a, b, cc, lift) { return [a * A[0] + b * B[0] + cc * Cc[0], lift ? ent(a, b, cc) * H : 0, a * A[2] + b * B[2] + cc * Cc[2]]; }
+    var tris = [];
+    for (var i = 0; i < N; i++) for (var j = 0; j < N - i; j++) {
+      var p = function (i, j) { return [i / N, j / N, (N - i - j) / N]; };
+      tris.push([p(i, j), p(i + 1, j), p(i, j + 1)]);
+      if (i + j < N - 1) tris.push([p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]);
+    }
+    return {
+      aspect: 0.6, period: 14, still: 9, yaw: 0.3, pitch: 0.5,
+      draw: function (c, t, P) {
+        var C = P.col, grow = ease(seg(t, 1.5, 4)), items = [];
+        P.poly([A, B, Cc], null, C.muted);
+        tris.forEach(function (tr) {
+          var q = tr.map(function (v) { var w = at(v[0], v[1], v[2], true); return [w[0], w[1] * grow, w[2]]; });
+          var m = ent((tr[0][0] + tr[1][0] + tr[2][0]) / 3, (tr[0][1] + tr[1][1] + tr[2][1]) / 3, (tr[0][2] + tr[1][2] + tr[2][2]) / 3) / 1.585;
+          items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(C.blu, C.acc, m), rgba(C.surf, C.dark ? 0.2 : 0.5), C.dark ? 0.6 : 0.5); } });
+        });
+        paint(items);
+        var u = t < 5 ? 0 : t < 9 ? ease(seg(t, 5, 9)) : 1 - ease(seg(t, 10.5, 13.5));
+        var pa = lerp(0.98, 1 / 3, u), pb = lerp(0.01, 1 / 3, u), pc = 1 - pa - pb, w = at(pa, pb, pc, true), s = P.proj(w[0], w[1] * grow + 0.06, w[2]);
+        if (t > 4.2) { P.line(at(pa, pb, pc, false), [w[0], w[1] * grow, w[2]], C.ink, 1.2, [3, 3]); P.ball(s[0], s[1], 7, C.ink); }
+        var la = P.proj(A[0] - 0.3, 0, A[2] + 0.35), lb = P.proj(B[0] + 0.3, 0, B[2] + 0.35), lc = P.proj(Cc[0], 0, Cc[2] - 0.4);
+        P.label('always A', [la[0], la[1]], C.muted, true); P.label('always B', [lb[0], lb[1]], C.muted, true); P.label('always C', [lc[0], lc[1]], C.muted, true);
+        P.hud(t < 4.2 ? ['Every point of the triangle is one way to share probability between A, B and C', 'height = entropy of that distribution'] :
+          ['P(A) = ' + pa.toFixed(2) + '   P(B) = ' + pb.toFixed(2) + '   P(C) = ' + pc.toFixed(2) + '   entropy = ' + ent(pa, pb, pc).toFixed(2) + ' bits',
+           u < 0.05 ? 'near a corner: almost certain, so entropy is near 0' : u > 0.95 ? 'the centre: all three equally likely, entropy is at its maximum, log₂ 3 ≈ 1.58 bits' : 'moving towards the centre: more uncertainty, more entropy']);
+      }
+    };
+  };
+
+  /* ---------- 7.4: diffusion, a noise hill sharpening into the peaks of the data ---------- */
+  S['diffusion-3d'] = function () {
+    var peaks = [[-1.7, -0.9], [1.6, -0.6], [0.1, 1.6]], r = rng(41), pts = [], N = 22, R = 2.9, H = 1.9;
+    function g() { return (r() + r() + r() + r() - 2) * 1.75; }
+    for (var i = 0; i < 110; i++) pts.push({ k: i % 3, e: [g(), g()] });
+    function dens(x, z, a, v, S) { var s = 0; for (var k = 0; k < 3; k++) { var dx = x - a * peaks[k][0], dz = z - a * peaks[k][1]; s += Math.exp(-(dx * dx + dz * dz) / (2 * v)); } return S * s; }
+    return {
+      aspect: 0.6, period: 14, still: 11, yaw: -0.5, pitch: 0.62,
+      draw: function (c, t, P) {
+        var C = P.col, u = ease(seg(t, 1.8, 9.5)), a = u, v = lerp(1.0, 0.09, u), S = lerp(0.3, 1.0, u), sd = Math.sqrt(v), items = [];
+        for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) {
+          var x0 = -R + 2 * R * i / N, x1 = -R + 2 * R * (i + 1) / N, z0 = -R + 2 * R * j / N, z1 = -R + 2 * R * (j + 1) / N;
+          var q = [[x0, dens(x0, z0, a, v, S) * H, z0], [x1, dens(x1, z0, a, v, S) * H, z0], [x1, dens(x1, z1, a, v, S) * H, z1], [x0, dens(x0, z1, a, v, S) * H, z1]];
+          (function (q, h) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(C.blu, C.acc, clamp(h, 0, 1)), rgba(C.surf, C.dark ? 0.2 : 0.55), C.dark ? 0.55 : 0.45); } }); })(q, dens((x0 + x1) / 2, (z0 + z1) / 2, a, v, S));
+        }
+        pts.forEach(function (p) {
+          var x = a * peaks[p.k][0] + sd * p.e[0], z = a * peaks[p.k][1] + sd * p.e[1];
+          if (Math.abs(x) > R || Math.abs(z) > R) return;
+          var s = P.proj(x, dens(x, z, a, v, S) * H + 0.05, z);
+          items.push({ z: s[2] - 0.25, fn: function () { P.ball(s[0], s[1], 3.6 * s[3], C.ink); } });
+        });
+        paint(items);
+        var stepNo = Math.round(lerp(1000, 0, u));
+        P.hud(t < 1.8 ? ['Start: pure noise. One broad hill, and the samples are scattered over it', 'step 1000 of the reverse process'] :
+          u < 1 ? ['Each step removes a little noise: step ' + stepNo, 'the landscape sharpens, and every sample moves uphill with it'] :
+          ['Step 0: the samples have gathered on the three peaks of the data', 'nothing was copied: each one started as random noise']);
+      }
+    };
+  };
+
+  /* ---------- 8.2: value spreading backwards from the goal in a grid world ---------- */
+  S['qvalues-3d'] = function () {
+    var ROWS = 4, COLS = 5, GOAL = [0, 4], PIT = [1, 3], WALLS = ['1,1', '2,1'], START = [3, 0], G = 0.95, ACT = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    function is(p, q) { return p[0] === q[0] && p[1] === q[1]; }
+    function mv(rw, cl, a) { var nr = rw + ACT[a][0], nc = cl + ACT[a][1]; if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || WALLS.indexOf(nr + ',' + nc) >= 0) return [rw, cl]; return [nr, nc]; }
+    function qv(V, rw, cl, a) { var n = mv(rw, cl, a); if (is(n, GOAL)) return 10; if (is(n, PIT)) return -10; return -1 + G * V[n[0]][n[1]]; }
+    var snaps = [], V = [], i, j;
+    for (i = 0; i < ROWS; i++) { V.push([]); for (j = 0; j < COLS; j++) V[i].push(0); }
+    snaps.push(V.map(function (x) { return x.slice(); }));
+    for (var k = 0; k < 10; k++) {
+      var W = V.map(function (x) { return x.slice(); });
+      for (i = 0; i < ROWS; i++) for (j = 0; j < COLS; j++) {
+        if (is([i, j], GOAL) || is([i, j], PIT) || WALLS.indexOf(i + ',' + j) >= 0) continue;
+        W[i][j] = Math.max(qv(V, i, j, 0), qv(V, i, j, 1), qv(V, i, j, 2), qv(V, i, j, 3));
+      }
+      V = W; snaps.push(V.map(function (x) { return x.slice(); }));
+    }
+    var path = [START], cur = START;
+    for (k = 0; k < 12 && !is(cur, GOAL); k++) { var best = 0, bv = -1e9; for (var a = 0; a < 4; a++) { var val = qv(V, cur[0], cur[1], a); if (val > bv) { bv = val; best = a; } } cur = mv(cur[0], cur[1], best); path.push(cur); }
+    var s = 1.05, SW = 0.9;
+    function cx(cl) { return (cl - (COLS - 1) / 2) * s; } function cz(rw) { return (rw - (ROWS - 1) / 2) * s; }
+    return {
+      aspect: 0.6, period: 1.5 + snaps.length * SW + 5, still: 1.5 + snaps.length * SW + 2, yaw: 2.55, pitch: 0.68, spin: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, f = clamp((t - 1.5) / SW, 0, snaps.length - 1), k0 = Math.floor(f), k1 = Math.min(k0 + 1, snaps.length - 1), fr = ease(f - k0), items = [];
+        function box(x, z, h, col, alpha) {
+          var w = s * 0.44, tp = [[x - w, h, z - w], [x + w, h, z - w], [x + w, h, z + w], [x - w, h, z + w]], bt = tp.map(function (v) { return [v[0], 0, v[2]]; });
+          if (h > 0.02) for (var e = 0; e < 4; e++) (function (q) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(col, C.ink, 0.25), rgba(C.surf, 0.5), alpha); } }); })([bt[e], bt[(e + 1) % 4], tp[(e + 1) % 4], tp[e]]);
+          items.push({ z: P.depth(tp) - 0.02, fn: function () { P.poly(tp, col, rgba(C.surf, 0.6), alpha); } });
+        }
+        for (var i = 0; i < ROWS; i++) for (var j = 0; j < COLS; j++) {
+          var x = cx(j), z = cz(i);
+          if (WALLS.indexOf(i + ',' + j) >= 0) box(x, z, 0.5, C.muted, 1);
+          else if (is([i, j], GOAL)) box(x, z, 1.25, C.grn, 1);
+          else if (is([i, j], PIT)) box(x, z, 0.03, C.acc, 1);
+          else { var v = lerp(snaps[k0][i][j], snaps[k1][i][j], fr), h = Math.pow(Math.max(0, v) / 10, 1.8) * 1.25; box(x, z, h, v > 0 ? mix(C.blu, C.grn, clamp(v / 10, 0, 1)) : C.line, 1); }
+        }
+        paint(items);
+        var done = t > 1.5 + (snaps.length - 1) * SW + 0.4;
+        if (done) for (var p = 0; p < path.length - 1; p++) {
+          var A = path[p], B = path[p + 1], ha = Math.pow(Math.max(0, V[A[0]][A[1]]) / 10, 1.8) * 1.25, hb = is(B, GOAL) ? 1.25 : Math.pow(Math.max(0, V[B[0]][B[1]]) / 10, 1.8) * 1.25;
+          P.arrow([cx(A[1]), ha + 0.08, cz(A[0])], [cx(B[1]), hb + 0.08, cz(B[0])], C.ink, 2.5);
+        }
+        var ls = P.proj(cx(START[1]), 0, cz(START[0]) + 0.85), lg = P.proj(cx(GOAL[1]), 1.5, cz(GOAL[0])), lp = P.proj(cx(PIT[1]), 0.3, cz(PIT[0]));
+        P.label('start', [ls[0], ls[1]], C.ink, true); P.label('goal +10', [lg[0], lg[1]], C.grn, true); P.label('pit', [lp[0], lp[1]], C.acc, true);
+        P.hud(t < 1.5 ? ['A grid world. Bar height will show the value of each square', 'at first the agent knows nothing: every value is zero'] :
+          !done ? ['Sweep ' + k1 + ': each square takes its value from its best neighbour', 'value appears beside the goal and spreads backwards, one step per sweep'] :
+          ['The values now rise all the way from the start to the goal', 'follow the arrows: always step to the more valuable square']);
+      }
+    };
+  };
+
+  /* ---------- 9.3: drift, the data moves while the decision boundary stays ---------- */
+  S['drift-3d'] = function () {
+    var M = 5, r = rng(77), months = [];
+    function g() { return (r() + r() + r() + r() - 2) * 1.7; }
+    for (var m = 0; m < M; m++) {
+      var pts = [], wrong = 0, sh = 0.34 * m, rot = 0.16 * m;
+      for (var i = 0; i < 34; i++) {
+        var cls = i % 2, bx = (cls ? 0.85 : -0.85) + g() * 0.42, by = 0.25 + g() * 0.55;
+        var x = bx * Math.cos(rot) - (by - 0.25) * Math.sin(rot) + sh * (cls ? 0.35 : 1), y = 0.25 + bx * Math.sin(rot) + (by - 0.25) * Math.cos(rot);
+        var bad = (x > 0) !== (cls === 1); if (bad) wrong++;
+        pts.push({ x: clamp(x, -1.9, 1.9), y: clamp(y, -0.9, 1.35), cls: cls, bad: bad });
+      }
+      months.push({ pts: pts, acc: 1 - wrong / 34, z: (m - (M - 1) / 2) * -1.15 });
+    }
+    return {
+      aspect: 0.6, period: 2 + M * 1.4 + 4, still: 2 + M * 1.4 + 1, yaw: 0.62, pitch: 0.2, spin: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], shown = clamp((t - 1) / 1.4, 0, M), last = Math.min(M - 1, Math.floor(shown));
+        months.forEach(function (mo, m) {
+          var al = clamp(shown - m, 0, 1); if (al <= 0) return;
+          var z = mo.z, fr = [[-2, -1, z], [2, -1, z], [2, 1.45, z], [-2, 1.45, z]];
+          items.push({ z: P.depth(fr) + 0.05, fn: function () {
+            c.globalAlpha = al; P.poly(fr, C.surf, C.line, C.dark ? 0.35 : 0.6);
+            c.globalAlpha = al; P.line([0, -1, z], [0, 1.45, z], C.ink, 2, [5, 4]);
+            var lb = P.proj(-2, 1.62 + (m % 2) * 0.3, z); c.fillStyle = C.muted; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'left';
+            c.fillText('month ' + (m + 1) + ': ' + Math.round(mo.acc * 100) + '% correct', lb[0], lb[1]); c.globalAlpha = 1;
+          } });
+          mo.pts.forEach(function (p) {
+            var s = P.proj(p.x, p.y, z);
+            items.push({ z: s[2] - 0.02, fn: function () {
+              c.globalAlpha = al; P.ball(s[0], s[1], 4.3 * s[3], p.cls ? C.acc : C.blu);
+              if (p.bad) { c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(s[0], s[1], 6.2 * s[3], 0, 6.2832); c.stroke(); }
+              c.globalAlpha = 1;
+            } });
+          });
+        });
+        paint(items);
+        P.hud(t < 1 ? ['A model learns one decision boundary from month 1 data (the dashed line)'] :
+          shown < M ? ['Month ' + (last + 1) + ': ' + Math.round(months[last].acc * 100) + '% of points on the correct side', 'the boundary never moves, but the data keeps sliding and turning'] :
+          ['Five months later: accuracy fell from ' + Math.round(months[0].acc * 100) + '% to ' + Math.round(months[M - 1].acc * 100) + '%', 'ringed points are on the wrong side. Nothing crashed: the model just stopped being right']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
