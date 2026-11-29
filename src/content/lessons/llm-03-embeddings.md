@@ -38,6 +38,8 @@ print("apple =", words["apple"])
 
 Real embeddings have hundreds or thousands of numbers, and nobody chooses what each number means. The model learns them, and the individual numbers usually have no simple meaning. But the geometry works the same way as in this toy: **similar meanings point in similar directions**.
 
+<figure class="anim3d" data-anim3d="embeddings-3d" aria-label="Words floating in a 3D space. They start scattered, then drift into four coloured groups: animals, fruit, vehicles and feelings. Then a new word, puppy, appears next to dog, cat and lion, with dashed lines to its three nearest neighbours."><figcaption>Words squeezed down to 3 dimensions so we can see them. Drag to turn the space. Training moves words used in similar ways close together; a new word's nearest neighbours reveal its meaning.</figcaption></figure>
+
 ## Cosine similarity
 
 To compare two vectors, we look at the **angle** between them. The cosine of that angle is
