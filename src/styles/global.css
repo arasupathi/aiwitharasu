@@ -447,3 +447,18 @@ html.is-dark .i-sun { display: block; } html.is-dark .i-moon { display: none; }
 .anim3d-canvas { display: block; width: 100%; border-radius: 8px; background: var(--ground); cursor: grab; touch-action: pan-y; }
 .anim3d-canvas:active { cursor: grabbing; }
 .anim3d-hint { position: absolute; right: 22px; top: 20px; font: 500 12px var(--body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; pointer-events: none; }
+
+/* Folded topic lists on the maths roadmap page */
+.prose details.rm-level { margin: 10px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.prose details.rm-level > summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; font-weight: 650; color: var(--ink); list-style: none; }
+.prose details.rm-level > summary::-webkit-details-marker { display: none; }
+.prose details.rm-level > summary::after { content: '+'; margin-left: 4px; font-weight: 500; font-size: 18px; color: var(--muted); }
+.prose details.rm-level[open] > summary::after { content: '\2212'; }
+.prose details.rm-level[open] > summary { border-bottom: 1px solid var(--line); }
+.prose details.rm-level > summary:hover { background: var(--ground); }
+.prose details.rm-level > ul { margin: 0; padding: 10px 18px 14px 36px; }
+.prose details.rm-level > ul > li { margin: 7px 0; }
+.rm-badge { flex: none; min-width: 34px; padding: 3px 8px; border-radius: 6px; font: 700 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; color: #0A0F1C; }
+.rm-l0 { background: #C9CED8; } .rm-l1 { background: #3DD6A0; } .rm-l2 { background: #4DA8FF; } .rm-l3 { background: #A98BFF; } .rm-l4 { background: #FF8FC7; }
+.rm-count { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--muted); }
+.rm-use { display: block; margin-top: 2px; font-size: .92em; color: var(--muted); }
