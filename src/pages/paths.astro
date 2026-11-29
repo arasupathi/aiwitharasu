@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCourse, readingTime } from '../lib/course.js';
+import { paths } from '../data/paths.js';
+
+const { lessons, stages } = await getCourse();
+const byId = Object.fromEntries(lessons.map((l) => [l.id, l]));
+const colourOf = (l) => stages.find((s) => s.lessons.some((x) => x.id === l.id))?.colour;
+const built = paths.map((p) => {
+  const steps = p.steps.map((id) => byId[id]).filter(Boolean);
+  return { ...p, steps, minutes: steps.reduce((n, l) => n + l.minutes, 0) };
+});
+---
+<Base title="Learning paths" description="Short routes through the course for one goal at a time: understand AI, build with language models, become a machine learning practitioner, and more." crumbs={[{ label: 'Learning paths' }]}>
+  <div class="col">
+    <header class="pg-head">
+      <span class="kick">Start</span>
+      <h1>Learning paths</h1>
+      <p class="lead">You do not have to read every stage in order. Pick the goal closest to yours and follow its lessons. Each path takes lessons from several stages and puts them in a sensible reading order.</p>
+    </header>
+
+    <nav class="card path-jump" aria-label="Paths on this page">
+      {built.map((p) => <a href={`#${p.key}`}>{p.title}<span>{p.steps.length} lessons · {readingTime(p.minutes)}</span></a>)}
+    </nav>
+
+    {built.map((p, i) => (
+      <section class="card" id={p.key}>
+        <div class="mod-head">
+          <span class="mod-num">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{p.title}</h2>
+          <span class="mod-done">{p.steps.length} lessons</span>
+          <p class="muted">{p.who} Reading time: {readingTime(p.minutes)}.</p>
+        </div>
+        <ol class="rows">
+          {p.steps.map((l, k) => (
+            <li class="row">
+              <a href={`/learn/${l.id}/`}>
+                <span class="rn" style={`color:${colourOf(l)}`}>{k + 1}</span><span class="ra" aria-hidden="true">→</span>
+                <span class="rt">{l.title}</span>
+                <span class="rtags">
+                  <span class="tag">{l.label}</span>
+                  <span class="tag">{l.minutes} min</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <p class="muted path-note">Want everything in order instead? <a href="/learn/">See all stages</a>.</p>
+  </div>
+  <style>
+    .path-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; padding: 14px; }
+    .path-jump a { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+    .path-jump a:hover { border-color: var(--accent); }
+    .path-jump a span { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+    .path-note { padding: 0 4px 8px; }
+    section.card { scroll-margin-top: 80px; }
+  </style>
+</Base>

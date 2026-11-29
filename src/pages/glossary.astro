@@ -1,22 +1,71 @@
 ---
 import Base from '../layouts/Base.astro';
-
 import { terms } from '../data/glossary.js';
+
+const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
 ---
-<Base title="Glossary" description="AI terms explained in one or two plain sentences.">
-  <div class="lesson">
-    <header class="lesson-head">
-      <p class="eyebrow">Glossary</p>
+<Base title="Glossary" description="AI terms explained in one or two plain sentences, with a search box and links to the lesson that covers each one." crumbs={[{ label: 'Glossary' }]}>
+  <div class="col">
+    <header class="pg-head">
+      <span class="kick">Glossary</span>
       <h1>AI terms in plain language</h1>
-      <p class="lead">Short meanings you can read in ten seconds. The list grows with every lesson.</p>
+      <p class="lead">{terms.length} short meanings you can read in ten seconds. Type to filter, or jump to a letter.</p>
     </header>
-    <div class="prose">
-      <table>
-        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
-        <tbody>
-          {terms.map((t) => <tr><td><strong>{t.term}</strong></td><td>{t.meaning}{t.link && <> <a href={t.link}>Read more</a></>}</td></tr>)}
-        </tbody>
-      </table>
+
+    <div class="card gl-tools">
+      <label class="gl-search">
+        <span class="sr-only">Filter the glossary</span>
+        <input type="search" id="gl-q" placeholder="Type a term, for example: gradient" autocomplete="off" />
+      </label>
+      <nav class="gl-letters" aria-label="Jump to a letter">
+        {letters.map((l) => <a href={`#gl-${l}`}>{l}</a>)}
+      </nav>
+      <p class="muted gl-count" id="gl-count" aria-live="polite"></p>
     </div>
+
+    <dl class="card gl-list" id="gl-list">
+      {terms.map((t, i) => {
+        const letter = t.term[0].toUpperCase();
+        const first = i === 0 || terms[i - 1].term[0].toUpperCase() !== letter;
+        return (
+          <div class="gl-item" data-text={`${t.term} ${t.meaning}`.toLowerCase()} id={first ? `gl-${letter}` : undefined}>
+            <dt>{t.term}</dt>
+            <dd>{t.meaning}{t.link && <> <a href={t.link}>Read the lesson</a></>}</dd>
+          </div>
+        );
+      })}
+      <p class="muted gl-empty" id="gl-empty" hidden>No term matches. Try a shorter word.</p>
+    </dl>
   </div>
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .gl-tools { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; position: sticky; top: 64px; z-index: 5; }
+    .gl-search input { width: 100%; padding: 11px 14px; font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; }
+    .gl-search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .gl-letters { display: flex; flex-wrap: wrap; gap: 4px; }
+    .gl-letters a { min-width: 28px; padding: 4px 6px; text-align: center; font-weight: 600; font-size: 13px; color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; }
+    .gl-letters a:hover { border-color: var(--accent); color: var(--accent); }
+    .gl-count { margin: 0; font-size: 12.5px; min-height: 1em; }
+    .gl-list { padding: 6px 24px; margin: 0; }
+    .gl-item { display: grid; grid-template-columns: 220px 1fr; gap: 6px 22px; padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 220px; }
+    .gl-item[hidden] { display: none; }
+    .gl-item:last-of-type { border-bottom: 0; }
+    .gl-item dt { font-weight: 700; color: var(--ink); }
+    .gl-item dd { margin: 0; color: var(--text); line-height: 1.55; }
+    .gl-item dd a { white-space: nowrap; }
+    .gl-empty { padding: 18px 0; }
+    @media (max-width: 720px) { .gl-item { grid-template-columns: 1fr; } .gl-tools { position: static; } }
+  </style>
+  <script is:inline>
+    (function () {
+      var q = document.getElementById('gl-q'), items = [].slice.call(document.querySelectorAll('.gl-item')), count = document.getElementById('gl-count'), empty = document.getElementById('gl-empty');
+      function run() {
+        var v = q.value.trim().toLowerCase(), n = 0;
+        items.forEach(function (el) { var show = !v || el.getAttribute('data-text').indexOf(v) >= 0; el.hidden = !show; if (show) n++; });
+        count.textContent = v ? n + (n === 1 ? ' term matches' : ' terms match') : '';
+        empty.hidden = n > 0;
+      }
+      q.addEventListener('input', run);
+    })();
+  </script>
 </Base>
