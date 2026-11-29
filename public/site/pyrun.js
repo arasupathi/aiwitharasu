@@ -20,7 +20,11 @@
       status('Loading Python… the first time takes a few seconds (about 10 MB, then it is cached).');
       pyPromise = loadScript(PYODIDE + 'pyodide.js')
         .then(function () { return window.loadPyodide({ indexURL: PYODIDE }); })
-        .then(function (py) { ns = py.runPython('{"__name__": "__main__"}'); return py; });
+        .then(function (py) {
+          // hide two warnings that only confuse a learner: one comes from Pyodide itself, one from scikit-learn's small demo networks
+          py.runPython('import warnings\nwarnings.filterwarnings("ignore", message=".*as_object_map.*")\nwarnings.filterwarnings("ignore", message=".*Maximum iterations.*")');
+          ns = py.runPython('{"__name__": "__main__"}'); return py;
+        });
       pyPromise.catch(function () { pyPromise = null; });
     }
     return pyPromise;
@@ -100,7 +104,13 @@
         py.setStderr({ batched: function (s) { buf.push(s); } });
         py.setStdin({ stdin: function () { var v = window.prompt('Your program is asking for input:'); return v == null ? '' : v; } });
         return py.loadPackagesFromImports(code, { messageCallback: function () {}, errorCallback: function () {} }).catch(function () {}).then(function () {
-          return py.runPythonAsync(code, { globals: ns });
+          return py.runPythonAsync(code, { globals: ns }).catch(function (err) {
+            // a library can need a second package that the import scan cannot see (pandas needs scipy for some methods): load it and try once more
+            var m = /loadPackage\("([\w.-]+)"\)/.exec(String(err && err.message || err));
+            if (!m) throw err;
+            buf.length = 0;
+            return py.loadPackage(m[1], { messageCallback: function () {}, errorCallback: function () {} }).then(function () { return py.runPythonAsync(code, { globals: ns }); });
+          });
         }).then(function (result) {
           var text = buf.join('\n');
           if (result !== undefined && result !== null && !/print\s*\(/.test(code.split('\n').pop())) {

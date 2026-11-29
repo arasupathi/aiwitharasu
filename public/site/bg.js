@@ -18,11 +18,12 @@
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); }
       });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
     document.querySelectorAll(sel).forEach(function (el, i) {
       if (el.closest('.arivu, .nila')) return;
       var r = el.getBoundingClientRect();
       if (r.top < vh * 0.92) return;               // already on screen: leave it alone
+      if (r.height > vh * 1.5) return;             // very tall blocks (a whole lesson) are never hidden
       el.classList.add('rv');
       el.style.transitionDelay = (i % 4) * 60 + 'ms';
       io.observe(el);

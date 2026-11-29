@@ -1234,6 +1234,7 @@
         c.textAlign = 'left';
         lines.forEach(function (s, i) {
           c.fillStyle = i === 0 ? P.col.ink : P.col.muted; c.font = (i === 0 ? '600 13px' : '400 12px') + ' system-ui, sans-serif';
+          var fs = i === 0 ? 13 : 12; while (fs > 9 && c.measureText(s).width > W - 20) { fs -= 0.5; c.font = (i === 0 ? '600 ' : '400 ') + fs + 'px system-ui, sans-serif'; }
           c.fillText(s, 12, 20 + i * 17);
         });
       }
