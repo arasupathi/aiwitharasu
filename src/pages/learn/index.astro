@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ProgressCard from '../../components/ProgressCard.astro';
 import StageCards from '../../components/StageCards.astro';
 import { getCourse } from '../../lib/course.js';
 
@@ -14,8 +13,6 @@ const { stages, lessons, courses } = await getCourse();
       <p class="lead">{lessons.length} short lessons and {courses.length} interactive courses. Each stage builds on the one before it, so start at stage 1 unless you already know the basics.</p>
     </header>
 
-    <ProgressCard lessons={lessons} />
-
     <StageCards stages={stages} />
 
     <div class="sec-head">Everything in the course</div>
@@ -24,9 +21,8 @@ const { stages, lessons, courses } = await getCourse();
         <div class="mod-head">
           <span class="mod-num" style={`background:${s.colour};color:#0A0F1C;border-color:${s.colour}`}>{String(s.number).padStart(2, '0')}</span>
           <h3><a href={`/learn/stage-${s.number}/`}>Stage {s.number}: {s.title}</a></h3>
-          <span class="mod-done" data-mod-done={s.ids.join(',')}>0/{s.lessons.length} done</span>
+          <span class="mod-done">{s.lessons.length} lesson{s.lessons.length === 1 ? '' : 's'}</span>
           <p>{s.summary}</p>
-          <span class="mod-bar"><span data-mod-fill></span></span>
         </div>
         <div class="struct-grid">
           {s.sections.map((sec) => (
@@ -49,5 +45,4 @@ const { stages, lessons, courses } = await getCourse();
       </section>
     ))}
   </div>
-  <script is:inline src="/site/modprogress.js"></script>
 </Base>

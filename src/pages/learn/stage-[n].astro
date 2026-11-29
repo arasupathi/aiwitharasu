@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ProgressCard from '../../components/ProgressCard.astro';
 import { getCourse, readingTime } from '../../lib/course.js';
 import { curriculum } from '../../data/curriculum.js';
 
@@ -17,13 +16,12 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 ---
 <Base title={`Stage ${s.number}: ${s.title}`} description={s.summary} image={`/og/stage-${s.number}.jpg`} imageAlt={`AI with Arasu, Stage ${s.number}: ${s.title}`} stage={s.number} crumbs={[{ label: 'Learn', href: '/learn/' }, { label: `Stage ${s.number}: ${s.short}` }]}>
   <div class="col" style={`--c:${s.colour}`}>
-    <ProgressCard lessons={s.lessons} scope="this stage" doneHref={nextStage ? `/learn/stage-${nextStage.number}/` : '/progress/'} />
-
     <header class="st-hero">
       <div class="st-text">
         <span class="kick">Stage {s.number} of 6</span>
         <h1>{s.title}</h1>
         <p class="lead">{s.summary}</p>
+        <p class="st-cta"><a class="btn-dark" href={`/learn/${s.lessons[0].id}/`}>Start with lesson {s.lessons[0].short} <span aria-hidden="true">→</span></a></p>
         <p class="st-facts">
           <span><b>{s.lessons.length}</b> {s.lessons.length === 1 ? 'lesson' : 'lessons'}</span>
           <span><b>{s.sections.length}</b> {s.sections.length === 1 ? 'section' : 'sections'}</span>
@@ -69,15 +67,13 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
         <section class="card mod-head" id={`section-${sec.n}`}>
           <span class="mod-num">{String(sec.n).padStart(2, '0')}</span>
           <h3>{sec.title}</h3>
-          <span class="mod-done" data-mod-done={sec.lessons.map((l) => l.id).join(',')}>0/{sec.lessons.length} done</span>
-          <p class="muted">{plural(sec.lessons.length, 'lesson')} · {readingTime(sec.lessons.reduce((k, l) => k + l.minutes, 0))}</p>
-          <span class="mod-bar"><span data-mod-fill></span></span>
+          <span class="mod-done">{plural(sec.lessons.length, 'lesson')}</span>
+          <p class="muted">{readingTime(sec.lessons.reduce((k, l) => k + l.minutes, 0))} of reading</p>
         </section>
         <ol class="rows">
           {sec.lessons.map((l) => (
             <li class="row">
-              <a href={`/learn/${l.id}/`} data-lesson-id={l.id}>
-                <span class="box" aria-hidden="true"></span>
+              <a href={`/learn/${l.id}/`}>
                 <span class="rn">{l.label}</span><span class="ra" aria-hidden="true">→</span>
                 <span class="rt">{l.title}</span>
                 <span class="rtags">
@@ -127,5 +123,4 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
       {nextStage ? <a class="card st-next" href={`/learn/stage-${nextStage.number}/`}><small>Next stage →</small><strong>{nextStage.number} · {nextStage.short}</strong></a> : <a class="card st-next" href="/practice/"><small>Next →</small><strong>Practice and projects</strong></a>}
     </nav>
   </div>
-  <script is:inline src="/site/modprogress.js"></script>
 </Base>

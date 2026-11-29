@@ -49,7 +49,6 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
       <h1>{lesson.data.title}</h1>
       <p class="lead">{lesson.data.description}</p>
       <div class="lh-row">
-        <button class="pg-btn lh-done" type="button" data-lesson-done={lesson.id} aria-pressed="false"><span class="pg-check" aria-hidden="true"></span><span data-ld-label>Mark complete</span></button>
         <span class="meta">Published {date} · {mins} min read</span>
       </div>
     </header>
@@ -93,10 +92,6 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
       </section>
     )}
     <script is:inline src="/site/quiz.js" defer></script>
-    <div class="pg-done-row">
-      <button class="pg-btn" type="button" data-progress-toggle={lesson.id} aria-pressed="false"><span class="pg-check" aria-hidden="true"></span><span class="pg-label">Mark this lesson as complete</span></button>
-      <span class="muted pg-note">Saved in this browser only.</span>
-    </div>
     {next && (
       <a class="next-card" href={`/learn/${next.id}/`}>
         <span class="eyebrow">Up next · Lesson {nextLabel}{next.data.stage !== lesson.data.stage && nextStage ? ` · starts Stage ${nextStage.number}: ${nextStage.title}` : ''}</span>
@@ -114,23 +109,7 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
       <a class="lb-arrow" href={next ? `/learn/${next.id}/` : '/roadmap/'} aria-label={next ? `Next lesson: ${next.data.title}` : 'See the roadmap'} set:html={arrowR}></a>
     </div>
     <div class="lb-right">
-      <button class="lb-check" type="button" data-lesson-done={lesson.id} aria-pressed="false" aria-label="Mark this lesson as complete" title="Mark complete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
       {next ? <a class="btn-dark" href={`/learn/${next.id}/`}><span class="lb-next-label">Next</span> <span aria-hidden="true">→</span></a> : <a class="btn-dark" href="/roadmap/">Roadmap →</a>}
     </div>
   </nav>
-  <script is:inline>
-    (function () {
-      var btns = document.querySelectorAll('[data-lesson-done]'); if (!btns.length) return;
-      var id = btns[0].getAttribute('data-lesson-done'), main = document.querySelector('[data-progress-toggle]');
-      function read() { try { return JSON.parse(localStorage.getItem('aiwa:done') || '{}') || {}; } catch (e) { return {}; } }
-      function paint() {
-        var on = !!read()[id];
-        btns.forEach(function (b) { b.classList.toggle('is-done', on); b.setAttribute('aria-pressed', String(on)); var l = b.querySelector('[data-ld-label]'); if (l) l.textContent = on ? 'Completed' : 'Mark complete'; });
-      }
-      btns.forEach(function (b) { b.addEventListener('click', function () { if (main) { main.click(); } else { var d = read(); if (d[id]) delete d[id]; else d[id] = Date.now(); try { localStorage.setItem('aiwa:done', JSON.stringify(d)); } catch (e) {} } paint(); }); });
-      if (main) main.addEventListener('click', function () { setTimeout(paint, 0); });
-      window.addEventListener('aiwa:lesson-done', paint);
-      paint();
-    })();
-  </script>
 </Base>
