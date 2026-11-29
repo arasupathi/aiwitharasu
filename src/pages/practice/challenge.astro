@@ -27,7 +27,7 @@ const data = JSON.stringify(challenges.map((x) => ({ id: x.id, starter: x.starte
       <p class="ch-hint muted" id="ch-hint-text" hidden>{c.hint}</p>
       <div class="ch-out" id="ch-out" aria-live="polite" hidden></div>
     </div>
-    <p class="muted small">A new challenge is added from time to time. Solved challenges count towards the <a href="/progress/">Challenger badge</a>.</p>
+    <p class="muted small">A new challenge is added from time to time.</p>
   </div>
   <script type="application/json" id="ch-data" is:inline set:html={data}></script>
   <script is:inline src="/site/pyrun.js"></script>
