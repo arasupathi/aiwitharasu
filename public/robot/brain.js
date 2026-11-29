@@ -125,7 +125,7 @@
       }
     });
     var own = list.filter(function (t) { return t.w === 1 && t.t !== 'example'; }).length;
-    if (last && last.terms && ((starter && own <= 1) || (pronoun && own <= 2) || own === 0)) {
+    if (last && last.terms && ((pronoun && own <= 2) || own === 0)) {
       last.terms.forEach(function (t) { if (!seen[t.t]) { seen[t.t] = { t: t.t, w: t.w }; list.push(seen[t.t]); } });
       own = list.filter(function (t) { return t.w === 1 && t.t !== 'example'; }).length;
     }
