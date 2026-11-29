@@ -44,7 +44,9 @@
   function vis(n, o) { n.setAttribute('opacity', clamp(o, 0, 1).toFixed(3)); }
   function view(svg, w, h) { svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); }
 
-  var FIG = {};
+  // figures from other files (anim-ml.js) register into window.AIWA_FIG before this file runs
+  var FIG = window.AIWA_FIG = window.AIWA_FIG || {};
+  var H = { E: E, T: T, A: A, clamp: clamp, seg: seg, ease: ease, lerp: lerp, rng: rng, box: box, arrow: arrow, vis: vis, view: view };
 
   /* ---------- 1.1 What AI is ---------- */
 
@@ -901,7 +903,7 @@
     var svg = E('svg', { role: 'img', 'aria-label': fig.getAttribute('aria-label') || '', 'class': 'anim-svg' });
     fig.insertBefore(svg, fig.firstChild);
     var api;
-    try { api = make(svg); } catch (e) { if (window.console) console.error('anim', e); return; }
+    try { api = make(svg, H); } catch (e) { if (window.console) console.error('anim', e); return; }
     if (reduce) { api.draw(api.still); return; }
     var on = false, last = null, acc = 0;
     function frame(ts) {
