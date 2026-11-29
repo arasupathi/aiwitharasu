@@ -1,5 +1,12 @@
 // End-of-lesson quizzes for Stages 3 (maths), 4 (machine learning) and 5 (deep learning).
 export default {
+  'maths-symbols': [
+    { q: 'How do you read Σ?', o: ['Multiply everything', 'The sum of: add up the terms', 'The square root of', 'Is approximately'], a: 1, e: 'Capital sigma means "add up". It works like a loop that adds.' },
+    { q: 'What does x ∈ ℝ³ mean?', o: ['x is the number 3', 'x is a list of 3 real numbers', 'x is a 3 × 3 matrix', 'x is greater than 3'], a: 1, e: 'ℝ³ is the set of vectors with 3 real entries.' },
+    { q: 'For the scores [0.1, 0.7, 0.2], what is the difference between max and arg max?', o: ['There is none', 'max is 0.7; arg max is the position that holds it', 'max is the position; arg max is 0.7', 'Both are 0.2'], a: 1, e: 'max gives the largest value. arg max gives where it is.' },
+    { q: 'How do you read P(A | B)?', o: ['The probability of A or B', 'The probability of A given B', 'A divided by B', 'The absolute value of A'], a: 1, e: 'The vertical bar reads "given".' },
+    { q: 'What does the hat in ŷ tell you?', o: ['It is a vector', 'It is a prediction or estimate, not the true value', 'It is squared', 'It is a Greek letter'], a: 1, e: 'y is the true answer; y hat is what the model predicts.' },
+  ],
   'maths-chapter-01': [
     { q: 'Solve 3x + 5 = 20.', o: ['x = 3', 'x = 5', 'x = 8.3', 'x = 15'], a: 1, e: 'Subtract 5: 3x = 15. Divide by 3: x = 5.' },
     { q: 'In y = 2x + 1, what is the slope?', o: ['1', '2', 'x', '3'], a: 1, e: 'In y = mx + c, m is the slope and c is where the line crosses the y-axis.' },
