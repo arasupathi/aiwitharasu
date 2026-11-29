@@ -224,4 +224,18 @@ export default {
     { q: 'What is a good way to ask for help online?', o: ['"It doesn\'t work"', 'Show a small example, the full error and what you expected', 'Paste your whole project', 'Ask without code'], a: 1, e: 'A minimal reproducible example gets fast, accurate answers.' },
     { q: 'Which tools run tests automatically on every push?', o: ['CI pipelines such as GitHub Actions or GitLab CI', 'Text editors', 'pip', 'The REPL'], a: 0, e: 'Continuous integration catches problems early.' },
   ],
+  'python-33-cleaning-messy-data': [
+    { q: 'A column of amounts has dtype "object" after read_csv. What does that suggest?', o: ['It is perfectly numeric', 'Something in the column is not a plain number, such as "1,800"', 'The file is empty', 'pandas is broken'], a: 1, e: 'One non-numeric value makes pandas read the whole column as text.' },
+    { q: 'What does errors="coerce" do in pd.to_numeric?', o: ['Stops the program on bad values', 'Turns values that cannot be converted into missing values', 'Deletes the column', 'Rounds every number'], a: 1, e: 'The bad values then show up in the missing-value count.' },
+    { q: 'Why fill missing amounts with the median and not the mean?', o: ['The median is quicker to type', 'One extreme value drags the mean but barely moves the median', 'The mean cannot be computed', 'They are always equal'], a: 1, e: 'The table contained one amount a hundred times larger than the rest.' },
+    { q: 'Why is "06/01/2026" dangerous to parse automatically?', o: ['It has slashes', 'It could mean 6 January or 1 June, depending on the source', 'It is too long', 'pandas cannot read dates'], a: 1, e: 'State the format explicitly, based on what the source system used.' },
+    { q: 'What is the purpose of the assert lines at the end?', o: ['To make the code longer', 'To state what "clean" means and fail loudly if new data breaks the rules', 'To delete rows', 'To speed up pandas'], a: 1, e: 'They document the rules and catch the same problems next time.' },
+  ],
+  'python-34-exploring-a-dataset': [
+    { q: 'In describe(), which row is the median?', o: ['mean', 'std', '50%', 'max'], a: 2, e: 'The 50th percentile is the median.' },
+    { q: 'A few deliveries took four times longer than normal. Which summary is least affected?', o: ['The mean', 'The median', 'The maximum', 'The sum'], a: 1, e: 'The median barely moves when a few values are extreme.' },
+    { q: 'Why print the count beside each group\'s average?', o: ['For decoration', 'An average over a few rows deserves much less trust than one over many', 'pandas requires it', 'To sort the table'], a: 1, e: 'Small groups give unstable averages.' },
+    { q: 'Rush hour added far more time for cars than for bikes or scooters. What is this called?', o: ['A duplicate', 'An interaction between two columns', 'A missing value', 'A histogram'], a: 1, e: 'The effect of one column depends on another.' },
+    { q: 'Bikes looked faster overall, but scooters were faster for both short and long trips. Why?', o: ['A calculation error', 'The overall figure compared mostly short bike trips with mostly long scooter trips', 'Scooters were mislabelled', 'Medians cannot be compared'], a: 1, e: 'This is Simpson\'s paradox. Always check subgroups.' },
+  ],
 };
