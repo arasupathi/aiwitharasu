@@ -1,4 +1,4 @@
-// How the course is organised: six stages, each split into sections.
+// How the course is organised: nine stages, each split into sections.
 // A lesson belongs to the section that lists its file name (without .md).
 // The order of `lessons` inside a section is the reading order.
 // Interactive courses (Labs) are listed by their key from labs.js.
@@ -41,6 +41,7 @@ export const curriculum = [
       { title: 'Advanced Python', lessons: ['python-22-decorators-and-context-managers', 'python-23-type-hints-and-code-quality', 'python-24-testing-your-code-with-pytest', 'python-25-concurrency'] },
       { title: 'Python at work', lessons: ['python-26-python-and-databases', 'python-27-talking-to-the-web', 'python-28-data-analysis-with-numpy-pandas-and-matplotlib', 'python-29-automation-and-scripting-for-everyday-operations', 'python-30-packaging-performance-and-professional-habits'] },
       { title: 'Finish line', lessons: ['python-31-capstone-project', 'python-32-where-to-go-next-and-a-python-cheat-sheet'] },
+      { title: 'Data skills', lessons: ['python-33-cleaning-messy-data', 'python-34-exploring-a-dataset'] },
     ],
     courses: [],
     practice: [{ label: 'This week\'s Python challenge', href: '/practice/challenge/' }],
@@ -59,6 +60,7 @@ export const curriculum = [
       { title: 'Linear algebra', lessons: ['maths-chapter-01', 'maths-chapter-02', 'maths-chapter-03', 'maths-chapter-04', 'maths-chapter-05'] },
       { title: 'Calculus', lessons: ['maths-chapter-06', 'maths-chapter-07'] },
       { title: 'Probability', lessons: ['maths-chapter-08', 'maths-chapter-09'] },
+      { title: 'Statistics and information', lessons: ['maths-chapter-12', 'maths-chapter-13'] },
       { title: 'Putting it together', lessons: ['maths-chapter-10', 'maths-chapter-11', 'maths-answers'] },
     ],
     courses: ['mth'],
@@ -79,6 +81,8 @@ export const curriculum = [
       { title: 'More model families', lessons: ['ml-05-decision-trees-and-forests', 'ml-06-k-nearest-neighbours', 'ml-07-clustering-k-means'] },
       { title: 'Judging and improving models', lessons: ['ml-08-validation-and-cross-validation', 'ml-09-measuring-a-model', 'ml-10-features-and-feature-engineering'] },
       { title: 'Put it together', lessons: ['ml-11-first-end-to-end-project'] },
+      { title: 'Stronger models', lessons: ['ml-12-gradient-boosting', 'ml-13-hyperparameter-tuning'] },
+      { title: 'Real-world data', lessons: ['ml-14-imbalanced-data', 'ml-15-dimensionality-reduction', 'ml-16-explaining-models'] },
     ],
     courses: ['lra', 'lgr', 'tea', 'knb', 'svm', 'uns', 'tsa'],
     practice: [
@@ -99,6 +103,9 @@ export const curriculum = [
       { title: 'How a network works', lessons: ['dl-02-the-artificial-neuron', 'dl-03-layers-and-the-forward-pass', 'dl-04-activation-functions'] },
       { title: 'How a network learns', lessons: ['dl-05-loss-and-gradient-descent', 'dl-06-backpropagation', 'dl-07-training-in-practice'] },
       { title: 'Architectures', lessons: ['dl-08-convolutional-networks', 'dl-09-sequences-rnns-to-transformers'] },
+      { title: 'Training deep networks well', lessons: ['dl-10-optimisers', 'dl-11-initialisation-and-normalisation'] },
+      { title: 'Reusing and compressing', lessons: ['dl-12-transfer-learning', 'dl-13-autoencoders'] },
+      { title: 'Tools and project', lessons: ['dl-14-pytorch-basics', 'dl-15-project-digit-classifier'] },
     ],
     courses: ['nn', 'seq'],
     practice: [{ label: 'Draw a digit for a neural network', href: '/practice/draw-a-digit/' }],
@@ -126,6 +133,57 @@ export const curriculum = [
       { label: 'Build a notes chatbot', href: '/practice/projects/notes-chatbot/' },
       { label: 'Build a study planner agent', href: '/practice/projects/study-planner-agent/' },
     ],
+  },
+  {
+    number: 7,
+    short: 'Generative AI',
+    outcomes: [
+      'Explain how a generative model differs from a classifier',
+      'Describe how VAEs, GANs and diffusion models generate data, and their trade-offs',
+      'Follow a text prompt through a text-to-image system',
+      'Use generated media responsibly',
+    ],
+    sections: [
+      { title: 'The idea', lessons: ['gen-01-what-generative-models-do'] },
+      { title: 'Three ways to generate', lessons: ['gen-02-variational-autoencoders', 'gen-03-gans', 'gen-04-diffusion-models'] },
+      { title: 'Real systems', lessons: ['gen-05-text-to-image-and-beyond'] },
+    ],
+    courses: [],
+    practice: [],
+  },
+  {
+    number: 8,
+    short: 'Reinforcement learning',
+    outcomes: [
+      'Describe a task as states, actions and rewards',
+      'Balance exploring against exploiting',
+      'Train an agent with Q-learning and with a policy gradient',
+      'Spot a badly designed reward and judge whether RL fits a problem',
+    ],
+    sections: [
+      { title: 'The idea', lessons: ['rl-01-what-reinforcement-learning-is'] },
+      { title: 'Learning to act', lessons: ['rl-02-values-and-q-learning', 'rl-03-deep-rl-and-policy-gradients'] },
+      { title: 'In practice', lessons: ['rl-04-rl-in-the-real-world'] },
+    ],
+    courses: [],
+    practice: [],
+  },
+  {
+    number: 9,
+    short: 'AI in production',
+    outcomes: [
+      'Package a model with its preprocessing and validate its inputs',
+      'Reason about latency, throughput and cost',
+      'Detect drift and decide when to retrain',
+      'Run an LLM application with budgets, retries, evaluations and traces',
+    ],
+    sections: [
+      { title: 'Shipping a model', lessons: ['ops-01-from-notebook-to-product', 'ops-02-serving-models'] },
+      { title: 'Keeping it right', lessons: ['ops-03-monitoring-and-drift'] },
+      { title: 'LLM applications', lessons: ['ops-04-llm-apps-in-production'] },
+    ],
+    courses: [],
+    practice: [],
   },
 ];
 
