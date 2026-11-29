@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import ProgressCard from '../components/ProgressCard.astro';
 import StageCards from '../components/StageCards.astro';
 import { getCourse } from '../lib/course.js';
 import { quizzes } from '../data/quizzes/index.js';
@@ -46,8 +45,6 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
       </div>
     </section>
 
-    <ProgressCard lessons={lessons} />
-
     <h2 class="sec-title">The six stages</h2>
     <p class="muted hm-intro">Each stage builds on the one before. Start at stage 1 unless you already know the basics.</p>
     <StageCards stages={stages} />
@@ -57,7 +54,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
       <div><span class="hm-ic" style="--c:#FF7A6B">1</span><strong>Read</strong><span>Plain language, about ten minutes, no jargon left unexplained.</span></div>
       <div><span class="hm-ic" style="--c:#4DA8FF">2</span><strong>Watch</strong><span>Animations show each idea moving, not just a still diagram.</span></div>
       <div><span class="hm-ic" style="--c:#3DD6A0">3</span><strong>Try</strong><span>Run and change real Python on the page. Nothing to install.</span></div>
-      <div><span class="hm-ic" style="--c:#A98BFF">4</span><strong>Prove</strong><span>A five-question quiz marks the lesson done and builds your streak.</span></div>
+      <div><span class="hm-ic" style="--c:#A98BFF">4</span><strong>Prove</strong><span>A five-question quiz at the end checks that the idea stuck.</span></div>
     </section>
 
     <div class="sec-head">Practise</div>
@@ -116,7 +113,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
       </div>
       <div class="card hm-guide">
         <svg width="48" height="58" viewBox="0 0 110 130" aria-hidden="true"><circle cx="55" cy="60" r="42" fill="#7C62EC"/><rect x="24" y="38" width="62" height="30" rx="15" fill="#1A1440"/><path d="M34 56 Q42 44 50 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 56 Q68 44 76 56" stroke="#5EF0C8" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="114" rx="5" ry="8" fill="#FFB86B"/><ellipse cx="68" cy="114" rx="5" ry="8" fill="#FFB86B"/></svg>
-        <div><strong>Nila, your practice coach</strong><p>Quizzes you, suggests a playground and keeps an eye on your streak and badges. She hovers at the bottom left of every page.</p></div>
+        <div><strong>Nila, your practice coach</strong><p>Quizzes you, suggests a playground and sets the weekly challenge. She hovers at the bottom left of every page.</p></div>
       </div>
     </section>
   </div>
