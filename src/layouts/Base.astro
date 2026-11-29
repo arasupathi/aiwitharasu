@@ -50,7 +50,7 @@ const ic = (k: keyof typeof icons) => `<svg viewBox="0 0 24 24" aria-hidden="tru
 
 const defaultCrumbs: Crumb[] = (() => {
   if (path === '/') return [{ label: 'Home' }];
-  const map: Record<string, string> = { learn: 'Learn', labs: 'Interactive courses', practice: 'Practice', news: 'AI this week', glossary: 'Glossary', about: 'About', progress: 'My progress', roadmap: 'Roadmap' };
+  const map: Record<string, string> = { learn: 'Learn', labs: 'Interactive courses', practice: 'Practice', news: 'AI this week', glossary: 'Glossary', about: 'About', roadmap: 'Roadmap' };
   const first = path.split('/').filter(Boolean)[0];
   return [{ label: map[first] ?? (title || 'Page') }];
 })();
@@ -91,9 +91,7 @@ const trail = crumbs ?? defaultCrumbs;
     <script is:inline src="/robot/nila.js" defer></script>
     <script is:inline src="/site/bg.js" defer></script>
     <script is:inline src="/site/search.js" defer></script>
-    <script is:inline src="/site/progress.js" defer></script>
     <script is:inline src="/site/ui.js" defer></script>
-    <script is:inline src="/site/badges.js" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
   </head>
   <body class={`shell ${bodyClass}`}>
@@ -136,13 +134,7 @@ const trail = crumbs ?? defaultCrumbs;
         <span class="side-label">Start</span>
         <a href="/" aria-current={is('/') ? 'page' : undefined}><Fragment set:html={ic('home')} />Home</a>
         <a href="/roadmap/" aria-current={is('/roadmap/') ? 'page' : undefined}><Fragment set:html={ic('map')} />Course roadmap</a>
-        <a href="/progress/" aria-current={is('/progress/') ? 'page' : undefined}><Fragment set:html={ic('trophy')} />My progress</a>
 
-        <div class="side-card" data-side-progress>
-          <strong data-sp-text>Nothing finished yet</strong>
-          <span class="side-track"><span data-sp-fill></span></span>
-          <small data-sp-sub>Start with lesson 1.1</small>
-        </div>
 
         <span class="side-label">The course</span>
         <a href="/learn/" aria-current={path === '/learn/' ? 'page' : undefined}><Fragment set:html={ic('layers')} />All stages</a>
@@ -182,19 +174,6 @@ const trail = crumbs ?? defaultCrumbs;
 
     <script is:inline>
       (function () {
-        var done; try { done = JSON.parse(localStorage.getItem('aiwa:done') || '{}') || {}; } catch (e) { done = {}; }
-        var total = 0, n = 0;
-        document.querySelectorAll('[data-side-stage]').forEach(function (a) {
-          var ids = a.getAttribute('data-side-stage').split(','), k = ids.filter(function (i) { return done[i]; }).length;
-          total += ids.length; n += k;
-          if (k) { a.querySelector('[data-sc]').textContent = k + '/' + ids.length; a.classList.toggle('is-done', k === ids.length); }
-        });
-        var card = document.querySelector('[data-side-progress]');
-        if (card && n) {
-          card.querySelector('[data-sp-text]').textContent = n + ' of ' + total + ' lessons done';
-          card.querySelector('[data-sp-fill]').style.width = (100 * n / total).toFixed(1) + '%';
-          card.querySelector('[data-sp-sub]').textContent = Math.round(100 * n / total) + '% of the course';
-        }
         var body = document.body, btn = document.querySelector('[data-side-toggle]');
         function setOpen(o) { body.classList.toggle('side-open', o); btn.setAttribute('aria-expanded', String(o)); }
         btn.addEventListener('click', function () { setOpen(!body.classList.contains('side-open')); });
