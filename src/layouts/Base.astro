@@ -187,5 +187,7 @@ const trail = crumbs ?? defaultCrumbs;
         if (cur && cur.scrollIntoView && window.innerWidth > 960) { var s = document.querySelector('.sidebar'); if (cur.offsetTop > s.clientHeight - 80) s.scrollTop = cur.offsetTop - 120; }
       })();
     </script>
+    <!-- Cloudflare Web Analytics: counts page views without cookies -->
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d34eed2ec4c1467e8ec1f155b5e9e213"}'></script>
   </body>
 </html>
