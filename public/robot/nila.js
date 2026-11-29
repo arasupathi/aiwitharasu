@@ -108,7 +108,7 @@
   var log = el('div', 'av-log'); log.setAttribute('aria-live', 'polite');
   var chips = el('div', 'av-chips');
   var form = el('form', 'av-form');
-  var input = el('input'); input.type = 'text'; input.placeholder = 'Say "quiz me", "play", "stay"…'; input.maxLength = 300; input.autocomplete = 'off';
+  var input = el('input'); input.type = 'text'; input.placeholder = 'Ask anything from the site, or "quiz me"…'; input.maxLength = 300; input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Message ' + NAME);
   var send = el('button', null, 'Send'); send.type = 'submit';
   form.appendChild(input); form.appendChild(send);
@@ -333,11 +333,33 @@
   }
   function cheer() { reply(pick(CHEERS), [{ label: 'Quiz me', run: quiz }, { label: 'Another one', run: cheer }]); }
   function news() { reply(['Catch up on the latest AI news, explained simply:', { hit: 'AI this week', href: '/news/', sub: 'With the lesson behind each story' }]); }
+  /* Nila shares Chitti's brain (brain.js): it answers from every passage on the site. */
+  var brainPromise;
+  function withBrain() {
+    if (window.aiwaBrain) return Promise.resolve(window.aiwaBrain);
+    if (!brainPromise) {
+      brainPromise = new Promise(function (ok, fail) {
+        var sc = document.createElement('script'); sc.src = '/robot/brain.js';
+        sc.onload = function () { if (window.aiwaBrain) ok(window.aiwaBrain); else fail(new Error('no brain')); };
+        sc.onerror = function () { fail(new Error('brain failed to load')); };
+        document.head.appendChild(sc);
+      });
+      brainPromise.catch(function () { brainPromise = null; });
+    }
+    return brainPromise;
+  }
+  function brainChips(r) {
+    var list = [];
+    if (r.more) list.push({ label: 'Tell me more', run: tellMore });
+    list.push({ label: 'Quiz me', run: quiz }, { label: 'Something to play with', run: play });
+    return list;
+  }
+  function tellMore() {
+    withBrain().then(function (b) { return b.more(); }).then(function (r) { reply(r.parts, brainChips(r)); }, cannotLoad);
+  }
+  function cannotLoad() { reply('I could not load my notes just now. Check your connection and ask me again.'); }
   function handOff(text) {
-    reply(['That sounds like a question for Chitti, he knows every lesson on the site.'], [
-      { label: 'Ask Chitti', run: function () { closeChat(); if (window.aiwaChitti && window.aiwaChitti.ask) window.aiwaChitti.ask(text); } },
-      { label: 'Quiz me instead', run: quiz },
-    ]);
+    withBrain().then(function (b) { return b.ask(text); }).then(function (r) { reply(r.parts, brainChips(r)); }, cannotLoad);
   }
   function handle(text) {
     var t = text.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -354,15 +376,16 @@
       return reply(both ? 'Off we go, both of us! 🛸🚶' : 'Wheee! I\'ll glide along the bottom now and then. 🛸');
     }
     if (/^(hi+|hello+|hey+|hai|vanakkam|namaste)\b/.test(t) && words <= 4) return reply(pick(['Hi there!', 'Hello!', 'Hey!']) + ' Ready to practise?');
-    if (/\b(chitti)\b/.test(t)) return reply('Chitti is my teammate. He finds lessons, explains highlighted text and suggests what to learn next. I do quizzes, playgrounds and the weekly challenge. Together we\'re your study crew! 🤝', [{ label: 'Open Chitti', run: function () { closeChat(); if (window.aiwaChitti) window.aiwaChitti.ask('hi'); } }, { label: 'Quiz me', run: quiz }]);
-    if (/\b(quiz|test me|question|practice|practise)\b/.test(t)) return quiz();
-    if (/\b(play|playground|game|fun|draw|digit|token|line)\b/.test(t)) return play();
-    if (/\b(challenge|python task|exercise|coding)\b/.test(t)) return reply(['Here\'s this week\'s coding challenge:', { hit: 'Weekly Python challenge', href: '/practice/challenge/', sub: 'Runs in your browser, with tests' }]);
-    if (/\b(streak|badge|badges|progress|score|certificate)\b/.test(t)) return streak();
-    if (/\b(challenge)\b/.test(t)) return challenge();
-    if (/\b(news|this week|latest)\b/.test(t)) return news();
-    if (/\b(motivat|cheer|tired|bored|sad|stuck|give up|hard)\b/.test(t)) return cheer();
-    if (/\b(who are you|your name|what can you do|help)\b/.test(t)) return reply('I\'m ' + NAME + ', ' + ROLE + '. I can quiz you, point you to playgrounds and the weekly challenge, and cheer you on. For lessons and explanations, ask Chitti.');
+    if (/\b(chitti)\b/.test(t) && words <= 6) return reply('Chitti is my teammate. He finds lessons, explains highlighted text and suggests what to learn next. I do quizzes, playgrounds and the weekly challenge. Together we\'re your study crew! 🤝', [{ label: 'Open Chitti', run: function () { closeChat(); if (window.aiwaChitti) window.aiwaChitti.ask('hi'); } }, { label: 'Quiz me', run: quiz }]);
+    if (/^(more|tell me more|go on|continue|what else|keep going|more please)$/.test(t)) return tellMore();
+    if (/\b(quiz|test me|question me|practice|practise)\b/.test(t) && words <= 5) return quiz();
+    if (/\b(play|playground|game|something fun)\b/.test(t) && words <= 5) return play();
+    if (/\b(weekly challenge|challenge|python task)\b/.test(t) && words <= 6) return reply(['Here\'s this week\'s coding challenge:', { hit: 'Weekly Python challenge', href: '/practice/challenge/', sub: 'Runs in your browser, with tests' }]);
+    if (/\b(streak|badge|badges|my progress|my score|certificate)\b/.test(t) && words <= 6) return streak();
+    if (/^(the )?challenge$/.test(t)) return challenge();
+    if (/\b(news|ai this week|latest news)\b/.test(t) && words <= 6) return news();
+    if (/\b(motivat|cheer me|tired|bored|sad|i am stuck|i'm stuck|give up)\b/.test(t) && words <= 8) return cheer();
+    if (/\b(who are you|your name|what can you do)\b/.test(t) || t === 'help') return reply('I\'m ' + NAME + ', ' + ROLE + '. Ask me anything that is covered on this site and I will answer from the lessons, courses, quizzes and glossary, with a link to the exact section. I can also quiz you, point you to playgrounds and the weekly challenge, and cheer you on. I only answer from what is written here, so if the site does not cover something I will say so.');
     if (/^(thanks|thank you|thx|ok|okay|cool|nice|great|super)\b/.test(t)) return reply(pick(['Anytime! ✨', 'You\'re welcome!', 'Keep going!']));
     if (/^(bye|goodbye|see you|later|good night)\b/.test(t)) { reply('Bye! Come back for a quick quiz tomorrow. 👋'); return setTimeout(closeChat, 1800); }
     handOff(text);

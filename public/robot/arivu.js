@@ -183,7 +183,7 @@
   var form = el('form', 'av-form');
   var input = el('input');
   input.type = 'text';
-  input.placeholder = 'Ask about any AI topic…';
+  input.placeholder = 'Ask anything from the site…';
   input.setAttribute('aria-label', 'Message ' + NAME);
   input.maxLength = 300;
   input.autocomplete = 'off';
@@ -444,7 +444,7 @@
   }
   function tellFact() { reply(['Did you know? ', pick(FACTS)], [{ label: 'Another fact', run: tellFact }, { label: 'Quiz me', run: startQuiz }, { label: 'Ask a question', run: askPrompt }]); }
   function tellJoke() { reply(pick(JOKES), [{ label: 'Ha! Another', run: tellJoke }, { label: 'Fun fact', run: tellFact }, { label: 'Back to learning', run: backToLearning }]); }
-  function askPrompt() { reply('Go ahead, type any AI topic: a term, an algorithm or a question.'); input.focus(); }
+  function askPrompt() { reply('Go ahead, ask me anything from the site: "what is RAG?", "VAE vs GAN", "how many stages are there?"'); input.focus(); }
   function whereToStart() {
     reply(['If you\'re new, go in this order:\n1. ', { a: 'Basics of AI', href: '/learn/01-basics-of-ai/' }, ': the key terms.\n2. ', { a: 'The maths, gently', href: '/learn/maths-start-here/' }, ': only what you need.\n3. ', { a: 'Linear Regression course', href: '/labs/linear-regression.html' }, ': your first real algorithm.\n4. ', { a: 'The full roadmap', href: '/roadmap/' }, ': everything after that.'],
       [{ label: 'Show all courses', run: listCourses }, { label: 'Quiz me', run: startQuiz }]);
@@ -596,7 +596,41 @@
     hits = hits.filter(function (h, i) { return h.s >= Math.max(3, top * 0.45) && hits.findIndex(function (x) { return x.u === h.u; }) === i; }).slice(0, 3);
     return { term: best >= 30 ? term : null, hits: hits };
   }
+  /* The shared brain (brain.js) answers from every passage on the site. It is loaded the first time
+     someone asks a question. If it cannot be loaded, Chitti falls back to the simpler search below. */
+  var brainPromise;
+  function withBrain() {
+    if (window.aiwaBrain) return Promise.resolve(window.aiwaBrain);
+    if (!brainPromise) {
+      brainPromise = new Promise(function (ok, fail) {
+        var sc = document.createElement('script'); sc.src = '/robot/brain.js';
+        sc.onload = function () { if (window.aiwaBrain) ok(window.aiwaBrain); else fail(new Error('no brain')); };
+        sc.onerror = function () { fail(new Error('brain failed to load')); };
+        document.head.appendChild(sc);
+      });
+      brainPromise.catch(function () { brainPromise = null; });
+    }
+    return brainPromise;
+  }
+  function brainChips(r) {
+    var list = [];
+    if (r.more) list.push({ label: 'Tell me more', run: tellMore });
+    list.push({ label: 'Quiz me', run: startQuiz }, { label: 'Ask something else', run: askPrompt });
+    return list;
+  }
+  function tellMore() {
+    root.classList.add('is-thinking');
+    withBrain().then(function (b) { return b.more(); }).then(function (r) { root.classList.remove('is-thinking'); reply(r.parts, brainChips(r)); },
+      function () { root.classList.remove('is-thinking'); offline(); });
+  }
   function answer(q) {
+    root.classList.add('is-thinking');
+    withBrain().then(function (b) { return b.ask(q); }).then(function (r) {
+      root.classList.remove('is-thinking');
+      reply(r.parts, brainChips(r));
+    }, function () { root.classList.remove('is-thinking'); answerBasic(q); });
+  }
+  function answerBasic(q) {
     root.classList.add('is-thinking');
     loadIndex().then(function (ix) {
       root.classList.remove('is-thinking');
@@ -651,18 +685,18 @@
     if (/how (are|r) (you|u)|how's it going|hows it going|what's up|whats up|wassup|how do you do/.test(t)) {
       return reply(pick(['All circuits happy, thanks for asking! How is your learning going?', 'Running at full battery! Are you enjoying the lessons?', 'Feeling sharp. Just finished re-reading all 400+ chapters. What about you?']), [{ label: 'Going well', run: function () { reply('Great! Keep going. Want a quick question to lock it in?', [{ label: 'Quiz me', run: startQuiz }, { label: 'Later', run: backToLearning }]); } }, { label: 'A bit stuck', run: stuck }]);
     }
-    if (/\b(bored|boring|tired|sleepy|exhausted|sleep)\b/.test(t)) {
+    if (/\b(bored|boring|tired|sleepy|exhausted)\b/.test(t) && words <= 6) {
       return reply(pick(['Totally fair. Brains need breaks too. Here\'s something light:', 'Let\'s wake up those neurons:']) + '\n\n' + pick(JOKES), [{ label: 'Another joke', run: tellJoke }, { label: 'Fun fact', run: tellFact }, { label: 'Quick quiz', run: startQuiz }]);
     }
-    if (/\b(stuck|confus|difficult|hard|don't understand|dont understand|lost|give up|cant understand|can't understand)\b/.test(t)) return stuck();
-    if (/\b(joke|funny|laugh|make me smile)\b/.test(t)) return tellJoke();
-    if (/\b(fact|trivia|did you know|something interesting)\b/.test(t)) return tellFact();
-    if (/\b(quiz|test me|question me|practice|practise|ask me)\b/.test(t)) return startQuiz();
+    if (/\b(stuck|confus|difficult|hard|don't understand|dont understand|lost|give up|cant understand|can't understand)\b/.test(t) && words <= 6 && !/^(what|how|why|is|are|does|do|which)\b/.test(t)) return stuck();
+    if (/\b(joke|funny|laugh|make me smile)\b/.test(t) && words <= 6) return tellJoke();
+    if (/\b(fun fact|a fact|trivia|did you know|something interesting)\b/.test(t) && words <= 6) return tellFact();
+    if (/\b(quiz me|quiz|test me|question me|ask me a question)\b/.test(t) && words <= 5) return startQuiz();
     if (/who (made|built|created|designed) (you|this)|who is arasu|about (this )?site|about arasu|who runs/.test(t)) {
       return reply(['This site is built by ', { b: 'Arasu' }, ', who is learning AI from scratch and publishing everything he learns here. More on the ', { a: 'About page', href: '/about/' }, '.'], mainChips());
     }
     if (/who are you|what are you|your name|are you (a )?(robot|bot|ai|human|real|chatgpt|gpt|claude)|what can you do|^help$|how do you work/.test(t)) {
-      return reply('I\'m ' + NAME + ', ' + ROLE + ': a small robot that lives in your browser and helps you find your way around Arasu\'s lessons. I\'m not a large language model: I can\'t chat about everything, but I can find any topic in this site\'s lessons and courses, quiz you, share facts and keep you company while you read.', mainChips());
+      return reply('I\'m ' + NAME + ', ' + ROLE + '. Ask me anything that is covered on this site and I will answer from the lessons, courses, quizzes and glossary, with a link to the exact section. I can follow up ("why?", "give an example", "more"), compare two ideas, quiz you and suggest what to read next. I only answer from what Arasu has written here, so if the site does not cover something I will say so and not guess. Nothing you type leaves your browser.', mainChips());
     }
     if (/^(thanks|thank you|thx|ty|tnx|super|nice|great|awesome|cool|ok|okay|good|wow|perfect|got it)\b/.test(t) && words <= 4) {
       return reply(pick(['Happy to help!', 'Anytime!', 'You\'re welcome!']) + ' ' + pick(['Keep going, you\'re doing great.', 'I\'ll be in the corner if you need me.', 'One step at a time.']), mainChips());
@@ -671,8 +705,9 @@
       reply(pick(['Bye! Come back soon. I\'ll keep your spot warm.', 'See you! Learn something small every day.', 'Good night! Your brain will tidy up today\'s learning while you sleep.']));
       return setTimeout(closeChat, 2200);
     }
+    if (/^(more|tell me more|go on|continue|and then|what else|keep going|more please)$/.test(t)) return tellMore();
     if (/\b(what next|whats next|what's next|learn next|next lesson|continue|my progress|where was i|where did i stop)\b/.test(t)) return suggestNext();
-    if (/\b(where (do|should|can) i start|beginner|new to ai|from scratch|from zero|how to start|learning path|what should i learn|roadmap)\b/.test(t)) return whereToStart();
+    if (/\b(where (do|should|can) i start|beginner|new to ai|from scratch|from zero|how to start|learning path|what should i learn|roadmap)\b/.test(t) && words <= 7) return whereToStart();
     if (/\b(courses|labs|animations?|interactive)\b/.test(t) && words <= 6) return listCourses();
     if (/\b(continue|where was i|last time|resume)\b/.test(t)) return resume();
     answer(text);
