@@ -947,6 +947,224 @@
     };
   };
 
+  /* shared: a box standing on the floor, added to a depth-sorted item list */
+  function boxItems(items, P, C, x, z, w, h, col, alpha) {
+    var tp = [[x - w, h, z - w], [x + w, h, z - w], [x + w, h, z + w], [x - w, h, z + w]], bt = tp.map(function (v) { return [v[0], 0, v[2]]; });
+    if (h > 0.02) for (var e = 0; e < 4; e++) (function (q) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(col, C.ink, 0.28), rgba(C.surf, 0.5), alpha); } }); })([bt[e], bt[(e + 1) % 4], tp[(e + 1) % 4], tp[e]]);
+    items.push({ z: P.depth(tp) - 0.02, fn: function () { P.poly(tp, col, rgba(C.surf, 0.6), alpha); } });
+  }
+  function surfaceItems(items, P, C, f, N, R, H, colf, alpha) {
+    for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+      var x0 = -R + 2 * R * a / N, x1 = -R + 2 * R * (a + 1) / N, z0 = -R + 2 * R * b / N, z1 = -R + 2 * R * (b + 1) / N;
+      var q = [[x0, f(x0, z0) * H, z0], [x1, f(x1, z0) * H, z0], [x1, f(x1, z1) * H, z1], [x0, f(x0, z1) * H, z1]];
+      (function (q, v) { items.push({ z: P.depth(q), fn: function () { P.poly(q, colf(v), rgba(C.surf, C.dark ? 0.2 : 0.55), alpha); } }); })(q, f((x0 + x1) / 2, (z0 + z1) / 2));
+    }
+  }
+
+  /* ---------- Maths 1: a function of two inputs is a surface ---------- */
+  S['function-surface-3d'] = function () {
+    var fs = [
+      { n: 'f(x, y) = x + y', f: function (x, y) { return x + y; }, note: 'a flat, tilted sheet: each input adds the same amount everywhere' },
+      { n: 'f(x, y) = x × y', f: function (x, y) { return x * y; }, note: 'a twisted sheet: the effect of x depends on y' },
+      { n: 'f(x, y) = x² + y²', f: function (x, y) { return x * x + y * y - 3; }, note: 'a bowl: lowest in the middle, rising in every direction' }
+    ], SEG = 4.5, px = 1.5, py = 1.0;
+    return {
+      aspect: 0.6, period: SEG * 3, still: 1.5, yaw: -0.65, pitch: 0.55,
+      draw: function (c, t, P) {
+        var C = P.col, k = Math.floor(t / SEG) % 3, u = ease(seg(t % SEG, SEG - 1.2, SEG)), A = fs[k].f, B = fs[(k + 1) % 3].f, items = [];
+        function f(x, y) { return lerp(A(x, y), B(x, y), u) * 0.28; }
+        surfaceItems(items, P, C, f, 18, 2.4, 1, function (v) { return mix(C.blu, C.acc, clamp(v / 1.6 + 0.5, 0, 1)); }, C.dark ? 0.6 : 0.5);
+        paint(items);
+        var top = [px, f(px, py), py], s = P.proj(top[0], top[1], top[2]);
+        P.line([px, -1.9, py], top, C.ink, 1.4, [4, 3]); P.ball(s[0], s[1], 6.5, C.ink);
+        P.label('x', P.proj(2.8, 0, 0), C.muted, true); P.label('y', P.proj(0, 0, 2.8), C.muted, true);
+        P.hud([fs[k].n + '      at x = 1.5, y = 1: f = ' + A(px, py).toFixed(2).replace(/\.00$/, '') + (k === 2 ? '  (drawn 3 lower to fit)' : ''), 'two inputs give one output, the height. ' + fs[k].note]);
+      }
+    };
+  };
+
+  /* ---------- Maths 4: angle, cosine and the shadow of one vector on another ---------- */
+  S['angle-projection-3d'] = function () {
+    var b = [3.2, 0, 0.5], bl = Math.hypot(b[0], b[1], b[2]), bh = [b[0] / bl, b[1] / bl, b[2] / bl], n = [-0.12, 0.86, 0.5], nl, La = 2.6;
+    var d = n[0] * bh[0] + n[1] * bh[1] + n[2] * bh[2]; n = [n[0] - d * bh[0], n[1] - d * bh[1], n[2] - d * bh[2]]; nl = Math.hypot(n[0], n[1], n[2]); n = [n[0] / nl, n[1] / nl, n[2] / nl];
+    return {
+      aspect: 0.58, period: 16, still: 3, yaw: -0.35, pitch: 0.32, spin: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, th = (82.5 + 67.5 * Math.sin((t / 16) * 6.2832 - 1.2)) * Math.PI / 180;
+        var a = [La * (Math.cos(th) * bh[0] + Math.sin(th) * n[0]), La * (Math.cos(th) * bh[1] + Math.sin(th) * n[1]), La * (Math.cos(th) * bh[2] + Math.sin(th) * n[2])];
+        var sh = La * Math.cos(th), p = [sh * bh[0], sh * bh[1], sh * bh[2]];
+        P.poly([[-3.4, -0.02, -2.2], [3.6, -0.02, -2.2], [3.6, -0.02, 2.2], [-3.4, -0.02, 2.2]], null, C.line);
+        P.line([-bh[0] * 3, -bh[1] * 3, -bh[2] * 3], [bh[0] * 3.6, bh[1] * 3.6, bh[2] * 3.6], C.line, 1, [3, 4]);
+        P.line(a, p, C.muted, 1.4, [5, 4]);
+        P.line([0, 0, 0], p, C.grn, 6);
+        P.arrow([0, 0, 0], b, C.blu, 3); P.arrow([0, 0, 0], a, C.acc, 3);
+        c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath();
+        for (var i = 0; i <= 16; i++) { var w = th * i / 16, q = P.proj(0.7 * (Math.cos(w) * bh[0] + Math.sin(w) * n[0]), 0.7 * (Math.cos(w) * bh[1] + Math.sin(w) * n[1]), 0.7 * (Math.cos(w) * bh[2] + Math.sin(w) * n[2])); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+        c.stroke();
+        var la = P.proj(a[0] * 1.08, a[1] * 1.08 + 0.15, a[2] * 1.08), lb = P.proj(b[0] * 1.07, b[1], b[2] * 1.07), lp = P.proj(p[0] / 2, -0.32, p[2] / 2);
+        P.label('a', [la[0], la[1]], C.acc, true); P.label('b', [lb[0] + 6, lb[1] + 4], C.blu, true); P.label('shadow of a on b', [lp[0], lp[1] + 6], C.grn, true);
+        var deg = th * 180 / Math.PI;
+        P.hud(['angle = ' + deg.toFixed(0) + '°    cos = ' + Math.cos(th).toFixed(2) + '    shadow length = |a| × cos = ' + sh.toFixed(2),
+          deg < 80 ? 'small angle: the vectors point the same way, cos is near 1, and the shadow is long' : deg < 100 ? 'near 90°: the vectors are unrelated, cos is near 0, and the shadow vanishes' : 'past 90°: they point opposite ways, cos is negative, and the shadow falls behind']);
+      }
+    };
+  };
+
+  /* ---------- Maths 8: two dice, 36 equally likely outcomes ---------- */
+  S['dice-joint-3d'] = function () {
+    var s = 0.72;
+    return {
+      aspect: 0.6, period: 2 + 11 * 1.3 + 1, still: 2 + 5 * 1.3 + 0.6, yaw: -0.6, pitch: 0.7, spin: 0.35,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], grow = ease(seg(t, 0.3, 1.5)), sum = t < 2 ? 0 : 2 + Math.min(10, Math.floor((t - 2) / 1.3)), cnt = 0;
+        for (var i = 1; i <= 6; i++) for (var j = 1; j <= 6; j++) {
+          var hit = i + j === sum; if (hit) cnt++;
+          boxItems(items, P, C, (i - 3.5) * s, (j - 3.5) * s, s * 0.42, (hit ? 1.25 : 0.42) * grow, hit ? C.acc : C.blu, hit || !sum ? 1 : 0.55);
+        }
+        paint(items);
+        for (i = 1; i <= 6; i++) {
+          var a = P.proj((i - 3.5) * s, 0, 3.4 * s), b = P.proj(-3.5 * s - 0.3, 0, (i - 3.5) * s);
+          P.label(String(i), [a[0], a[1] + 12], C.muted, true); P.label(String(i), [b[0] - 6, b[1] + 4], C.muted, true);
+        }
+        var l1 = P.proj(0, 0, 4.4 * s), l2 = P.proj(-4.6 * s, 0, 0);
+        P.label('first die', [l1[0], l1[1] + 14], C.muted); P.label('second die', [l2[0] - 22, l2[1]], C.muted);
+        P.hud(!sum ? ['Two dice: 6 × 6 = 36 outcomes, each equally likely (1/36)', 'every bar has the same height'] :
+          ['Sum = ' + sum + ': ' + cnt + ' of the 36 outcomes, so P = ' + cnt + '/36 = ' + (cnt / 36).toFixed(3), sum === 7 ? '7 is the most likely sum: it has the longest diagonal' : 'the outcomes with this sum lie along one diagonal']);
+      }
+    };
+  };
+
+  /* ---------- Maths 9: the two-variable normal distribution and correlation ---------- */
+  S['gaussian-3d'] = function () {
+    var r = rng(8), pts = [];
+    function g() { return (r() + r() + r() + r() + r() + r() - 3) * 1.41; }
+    for (var i = 0; i < 90; i++) pts.push([g(), g()]);
+    return {
+      aspect: 0.6, period: 15, still: 7.5, yaw: -0.7, pitch: 0.62,
+      draw: function (c, t, P) {
+        var C = P.col, rho = t < 3 ? 0 : t < 5 ? lerp(0, 0.85, ease(seg(t, 3, 5))) : t < 9 ? 0.85 : t < 11.5 ? lerp(0.85, -0.85, ease(seg(t, 9, 11.5))) : -0.85, k = Math.sqrt(1 - rho * rho), items = [];
+        function f(x, z) { return Math.exp(-(x * x - 2 * rho * x * z + z * z) / (2 * k * k * 1.15)); }
+        surfaceItems(items, P, C, f, 22, 2.8, 1.5, function (v) { return mix(C.blu, C.acc, clamp(v, 0, 1)); }, C.dark ? 0.55 : 0.45);
+        pts.forEach(function (p) {
+          var x = p[0] * 1.07, z = (rho * p[0] + k * p[1]) * 1.07; if (Math.abs(x) > 2.8 || Math.abs(z) > 2.8) return;
+          var s = P.proj(x, 0.01, z); items.push({ z: s[2] + 0.4, fn: function () { P.dot(s[0], s[1], 2.4 * s[3], C.ink); } });
+        });
+        paint(items);
+        P.label('x', P.proj(3.2, 0, 0), C.muted, true); P.label('y', P.proj(0, 0, 3.2), C.muted, true);
+        P.hud(['correlation ρ = ' + rho.toFixed(2) + '    height = how likely each pair (x, y) is; dots = 90 samples',
+          Math.abs(rho) < 0.1 ? 'no correlation: a round hill. Knowing x tells you nothing about y' : rho > 0 ? 'positive correlation: the hill stretches along a rising line. Large x tends to come with large y' : 'negative correlation: the ridge runs the other way. Large x tends to come with small y']);
+      }
+    };
+  };
+
+  /* ---------- Maths 10: two valleys, where you end depends on where you start ---------- */
+  S['two-valleys-3d'] = function () {
+    function f(x, z) { return 0.12 * Math.pow(x * x - 3, 2) + 0.25 * z * z + 0.2 * x; }
+    function sim(x, z) { var out = [[x, z]]; for (var i = 0; i < 70; i++) { x -= 0.07 * (0.48 * x * (x * x - 3) + 0.2); z -= 0.07 * 0.5 * z; out.push([x, z]); } return out; }
+    var paths = [sim(-0.22, 2.1), sim(0.22, 2.1)], cols = ['grn', 'acc'], STEP = 0.11, T0 = 1.5, H = 0.55;
+    return {
+      aspect: 0.6, period: T0 + 70 * STEP + 4, still: T0 + 70 * STEP + 1, yaw: 0.25, pitch: 0.62, spin: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], u = clamp((t - T0) / STEP, 0, 70), k = Math.floor(u), fr = u - k;
+        surfaceItems(items, P, C, function (x, z) { return Math.min(f(x, z), 3.4); }, 22, 2.5, H, function (v) { return mix(C.blu, C.pur, clamp(v / 3, 0, 1)); }, C.dark ? 0.5 : 0.4);
+        paint(items);
+        paths.forEach(function (path, pi) {
+          c.strokeStyle = C[cols[pi]]; c.lineWidth = 2.2; c.beginPath();
+          for (var j = 0; j <= k; j++) { var q = P.proj(path[j][0], f(path[j][0], path[j][1]) * H + 0.05, path[j][1]); if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+          var a = path[k], b = path[Math.min(k + 1, 70)], x = lerp(a[0], b[0], fr), z = lerp(a[1], b[1], fr), s = P.proj(x, f(x, z) * H + 0.05, z);
+          c.lineTo(s[0], s[1]); c.stroke(); P.ball(s[0], s[1], 7, C[cols[pi]]);
+        });
+        var gl = P.proj(-1.78, f(-1.78, 0) * H - 0.45, 0.3), ll = P.proj(1.68, f(1.68, 0) * H - 0.45, 0.3);
+        P.label('deepest valley (global minimum)', [gl[0], gl[1] + 14], C.grn, true); P.label('shallower valley (local minimum)', [ll[0], ll[1] + 14], C.acc, true);
+        P.hud(t < T0 ? ['A loss with two valleys. Two balls start almost side by side, either side of a ridge'] :
+          ['Both follow the gradient downhill, and end in different valleys', 'gradient descent only sees the local slope: it cannot know a deeper valley exists']);
+      }
+    };
+  };
+
+  /* ---------- Maths 12: sample means crowd together as the sample grows ---------- */
+  S['sampling-3d'] = function () {
+    var r = rng(21), ns = [4, 16, 64], rows = [], B = 30, R = 3.3;
+    function expo() { return -Math.log(1 - r() * 0.9999); }
+    ns.forEach(function (n) {
+      var h = [], i, sd = 0, m = 0, vals = [];
+      for (i = 0; i < B; i++) h.push(0);
+      for (i = 0; i < 600; i++) { var s = 0; for (var j = 0; j < n; j++) s += expo(); s /= n; vals.push(s); m += s; var b = Math.floor(((s - 1) * 2.3 + R) / (2 * R) * B); if (b >= 0 && b < B) h[b]++; }
+      m /= 600; vals.forEach(function (v) { sd += (v - m) * (v - m); }); sd = Math.sqrt(sd / 600);
+      var mx = Math.max.apply(null, h); rows.push({ n: n, h: h.map(function (v) { return v / mx; }), sd: sd });
+    });
+    return {
+      aspect: 0.6, period: 14, still: 10, yaw: -0.42, pitch: 0.3, spin: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], cols = [C.acc, C.pur, C.blu];
+        rows.forEach(function (row, ri) {
+          var z = (1 - ri) * 2.0, grow = ease(seg(t, 1 + ri * 2.6, 3 + ri * 2.6)), w = 2 * R / B;
+          P.line([-R, 0, z], [R, 0, z], C.line, 1);
+          row.h.forEach(function (v, b) {
+            if (!v || !grow) return;
+            var x0 = -R + b * w, q = [[x0, 0, z], [x0 + w * 0.92, 0, z], [x0 + w * 0.92, v * 2.3 * grow, z], [x0, v * 2.3 * grow, z]];
+            items.push({ z: P.depth(q), fn: function () { P.poly(q, cols[ri], rgba(C.surf, 0.6), 0.9); } });
+          });
+          var lp = P.proj(-R - 0.25, 0.25, z);
+          items.push({ z: -99, fn: function () { c.globalAlpha = grow ? 1 : 0.35; c.fillStyle = cols[ri]; c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('samples of ' + row.n, lp[0], lp[1]); c.fillStyle = C.muted; c.font = '500 11px system-ui, sans-serif'; if (grow >= 1) c.fillText('spread ' + row.sd.toFixed(2), lp[0], lp[1] + 14); c.globalAlpha = 1; } });
+        });
+        paint(items);
+        P.line([0, 0, 2.7], [0, 0, -2.7], C.ink, 1.3, [5, 4]);
+        var tm = P.proj(0, 0, 3.0); P.label('true mean', [tm[0], tm[1] + 14], C.ink, true);
+        P.hud(t < 9 ? ['Each bar chart: the means of 600 samples drawn from the same population', 'bigger samples give means that sit closer to the true mean'] :
+          ['Samples of 4, 16 and 64: each time the sample is 4 times larger, the spread halves', 'that is the standard error rule: spread = s ÷ √n']);
+      }
+    };
+  };
+
+  /* ---------- Maths 7: a partial derivative is the slope of a slice ---------- */
+  S['slice-3d'] = function () {
+    function f(x, z) { return 0.16 * x * x + 0.1 * z * z + 0.22 * Math.sin(1.3 * x) * Math.cos(0.8 * z) + 0.25; }
+    function fx(x, z) { return 0.32 * x + 0.22 * 1.3 * Math.cos(1.3 * x) * Math.cos(0.8 * z); }
+    var R = 2.5, H = 1.1;
+    return {
+      aspect: 0.6, period: 16, still: 6, yaw: -0.55, pitch: 0.5, spin: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], z0 = 1.6 * Math.sin(t / 16 * 6.2832), x0 = 1.1 + 0.9 * Math.sin(t / 16 * 6.2832 * 2 + 1), show = seg(t, 0.8, 1.8);
+        surfaceItems(items, P, C, f, 20, R, H, function (v) { return mix(C.blu, C.pur, clamp(v / 1.8, 0, 1)); }, C.dark ? 0.42 : 0.32);
+        paint(items);
+        c.globalAlpha = show;
+        P.poly([[-R, 0, z0], [R, 0, z0], [R, 1.9, z0], [-R, 1.9, z0]], C.acc, C.acc, 0.1);
+        c.strokeStyle = C.acc; c.lineWidth = 3; c.beginPath();
+        for (var i = 0; i <= 40; i++) { var x = -R + 2 * R * i / 40, q = P.proj(x, f(x, z0) * H + 0.02, z0); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+        c.stroke();
+        var m = fx(x0, z0), y0 = f(x0, z0) * H, d = 0.9;
+        P.line([x0 - d, y0 - m * H * d + 0.02, z0], [x0 + d, y0 + m * H * d + 0.02, z0], C.ink, 2.4);
+        var s = P.proj(x0, y0 + 0.02, z0); P.ball(s[0], s[1], 6.5, C.ink);
+        c.globalAlpha = 1;
+        P.label('x', P.proj(R + 0.4, 0, 0), C.muted, true); P.label('y', P.proj(0, 0, R + 0.4), C.muted, true);
+        P.hud(['Hold y fixed at ' + z0.toFixed(2) + ': the orange cut through the surface is an ordinary curve',
+          'its slope at the black point is the partial derivative ∂f/∂x = ' + m.toFixed(2) + '   (black line = tangent)']);
+      }
+    };
+  };
+
+  /* ---------- Maths 6: slope zero can be a bottom, a top or a saddle ---------- */
+  S['flat-points-3d'] = function () {
+    var fs = [
+      { n: 'A valley bottom (minimum)', f: function (x, y) { return 0.32 * (x * x + y * y); }, note: 'every direction leads up' },
+      { n: 'A hilltop (maximum)', f: function (x, y) { return 2.0 - 0.32 * (x * x + y * y); }, note: 'every direction leads down' },
+      { n: 'A saddle', f: function (x, y) { return 1.0 + 0.32 * (x * x - y * y); }, note: 'up one way, down the other: neither top nor bottom' }
+    ], SEG = 4.5;
+    return {
+      aspect: 0.6, period: SEG * 3, still: 1.5, yaw: -0.6, pitch: 0.5,
+      draw: function (c, t, P) {
+        var C = P.col, k = Math.floor(t / SEG) % 3, u = ease(seg(t % SEG, SEG - 1.2, SEG)), A = fs[k].f, B = fs[(k + 1) % 3].f, items = [];
+        function f(x, y) { return lerp(A(x, y), B(x, y), u); }
+        surfaceItems(items, P, C, f, 18, 2.2, 0.8, function (v) { return mix(C.blu, C.acc, clamp(v / 2, 0, 1)); }, C.dark ? 0.6 : 0.5);
+        var h = f(0, 0) * 0.8 + 0.015, pl = [[-0.9, h, -0.9], [0.9, h, -0.9], [0.9, h, 0.9], [-0.9, h, 0.9]];
+        items.push({ z: P.depth(pl) - 0.6, fn: function () { P.poly(pl, C.ink, C.ink, 0.16); var s = P.proj(0, h, 0); P.ball(s[0], s[1], 6, C.ink); } });
+        paint(items);
+        P.hud([fs[k].n + ': the slope is zero at the black point', 'grey square = the flat tangent plane.  ' + fs[k].note]);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
