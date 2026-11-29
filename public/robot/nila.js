@@ -1,6 +1,6 @@
 /* Nila, the second agent on aiwitharasu.com: Arasu's practice coach.
    Chitti (arivu.js) finds lessons and explains terms; Nila looks after practice:
-   quick quizzes, the playgrounds, the weekly challenge, streaks and badges.
+   quick quizzes, the playgrounds and the weekly challenge.
    She glides along the bottom-left of the page, stays put when asked, and says
    hello to Chitti when they meet. Runs entirely in the browser; nothing is sent anywhere. */
 (function () {
@@ -101,14 +101,14 @@
   head.innerHTML = FACE;
   var who = el('div');
   who.appendChild(el('div', 'av-name', NAME));
-  who.appendChild(el('div', 'av-role', ROLE + ' · quizzes, practice, streaks'));
+  who.appendChild(el('div', 'av-role', ROLE + ' · quizzes and practice'));
   head.appendChild(who);
   var closeBtn = el('button', 'av-x', '×'); closeBtn.type = 'button'; closeBtn.setAttribute('aria-label', 'Close chat');
   head.appendChild(closeBtn);
   var log = el('div', 'av-log'); log.setAttribute('aria-live', 'polite');
   var chips = el('div', 'av-chips');
   var form = el('form', 'av-form');
-  var input = el('input'); input.type = 'text'; input.placeholder = 'Say "quiz me", "my streak", "stay"…'; input.maxLength = 300; input.autocomplete = 'off';
+  var input = el('input'); input.type = 'text'; input.placeholder = 'Say "quiz me", "play", "stay"…'; input.maxLength = 300; input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Message ' + NAME);
   var send = el('button', null, 'Send'); send.type = 'submit';
   form.appendChild(input); form.appendChild(send);
@@ -288,7 +288,7 @@
     return [
       { label: 'Quiz me', run: quiz },
       { label: 'Something to play with', run: play },
-      { label: 'My streak and badges', run: streak },
+      { label: 'Weekly challenge', run: challenge },
       { label: 'Cheer me on', run: cheer },
     ];
   }
@@ -324,17 +324,12 @@
       { hit: 'This week\'s Python challenge', href: '/practice/challenge/', sub: 'Write code, run the tests in your browser' }]);
   }
   function streak() {
-    if (!window.aiwaBadges) {
-      return reply(['I can\'t see your progress from this page. Open ', { a: 'My progress', href: '/progress/' }, ' to see your streak and badges.']);
-    }
-    window.aiwaBadges.compute().then(function (r) {
-      var got = r.badges.filter(function (b) { return b.got; });
-      var nextB = r.badges.filter(function (b) { return !b.got; })[0];
-      var s = r.stats.streak;
-      reply(['Your streak: ', { b: s.current + ' day' + (s.current === 1 ? '' : 's') }, ' (best ' + s.best + '). Badges: ', { b: got.length + ' of ' + r.badges.length }, '.' +
-        (nextB ? '\n\nNext badge to aim for: ' + nextB.icon + ' ' + nextB.name + ' — ' + nextB.how.toLowerCase() + '.' : '\n\nYou have every badge! 🏆'),
-        '\n\n', { a: 'See all my progress', href: '/progress/' }]);
-    }, function () { reply(['Open ', { a: 'My progress', href: '/progress/' }, ' to see your streak.']); });
+    reply(['This site does not track scores or streaks: read any lesson you need, in any order. Want to test yourself instead?'],
+      [{ label: 'Quiz me', run: quiz }, { label: 'Something to play with', run: play }]);
+  }
+  function challenge() {
+    reply(['Try the weekly Python challenge: write a small function and run the tests right in your browser.',
+      { hit: 'This week\'s challenge', href: '/practice/challenge/', sub: 'Runs in your browser, nothing to install' }]);
   }
   function cheer() { reply(pick(CHEERS), [{ label: 'Quiz me', run: quiz }, { label: 'Another one', run: cheer }]); }
   function news() { reply(['Catch up on the latest AI news, explained simply:', { hit: 'AI this week', href: '/news/', sub: 'With the lesson behind each story' }]); }
@@ -359,14 +354,15 @@
       return reply(both ? 'Off we go, both of us! 🛸🚶' : 'Wheee! I\'ll glide along the bottom now and then. 🛸');
     }
     if (/^(hi+|hello+|hey+|hai|vanakkam|namaste)\b/.test(t) && words <= 4) return reply(pick(['Hi there!', 'Hello!', 'Hey!']) + ' Ready to practise?');
-    if (/\b(chitti)\b/.test(t)) return reply('Chitti is my teammate. He finds lessons, explains highlighted text and suggests what to learn next. I do quizzes, playgrounds, the weekly challenge and streaks. Together we\'re your study crew! 🤝', [{ label: 'Open Chitti', run: function () { closeChat(); if (window.aiwaChitti) window.aiwaChitti.ask('hi'); } }, { label: 'Quiz me', run: quiz }]);
+    if (/\b(chitti)\b/.test(t)) return reply('Chitti is my teammate. He finds lessons, explains highlighted text and suggests what to learn next. I do quizzes, playgrounds and the weekly challenge. Together we\'re your study crew! 🤝', [{ label: 'Open Chitti', run: function () { closeChat(); if (window.aiwaChitti) window.aiwaChitti.ask('hi'); } }, { label: 'Quiz me', run: quiz }]);
     if (/\b(quiz|test me|question|practice|practise)\b/.test(t)) return quiz();
     if (/\b(play|playground|game|fun|draw|digit|token|line)\b/.test(t)) return play();
     if (/\b(challenge|python task|exercise|coding)\b/.test(t)) return reply(['Here\'s this week\'s coding challenge:', { hit: 'Weekly Python challenge', href: '/practice/challenge/', sub: 'Runs in your browser, with tests' }]);
     if (/\b(streak|badge|badges|progress|score|certificate)\b/.test(t)) return streak();
+    if (/\b(challenge)\b/.test(t)) return challenge();
     if (/\b(news|this week|latest)\b/.test(t)) return news();
     if (/\b(motivat|cheer|tired|bored|sad|stuck|give up|hard)\b/.test(t)) return cheer();
-    if (/\b(who are you|your name|what can you do|help)\b/.test(t)) return reply('I\'m ' + NAME + ', ' + ROLE + '. I can quiz you, point you to playgrounds and the weekly challenge, show your streak and badges, and cheer you on. For lessons and explanations, ask Chitti.');
+    if (/\b(who are you|your name|what can you do|help)\b/.test(t)) return reply('I\'m ' + NAME + ', ' + ROLE + '. I can quiz you, point you to playgrounds and the weekly challenge, and cheer you on. For lessons and explanations, ask Chitti.');
     if (/^(thanks|thank you|thx|ok|okay|cool|nice|great|super)\b/.test(t)) return reply(pick(['Anytime! ✨', 'You\'re welcome!', 'Keep going!']));
     if (/^(bye|goodbye|see you|later|good night)\b/.test(t)) { reply('Bye! Come back for a quick quiz tomorrow. 👋'); return setTimeout(closeChat, 1800); }
     handOff(text);

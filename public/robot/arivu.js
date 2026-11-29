@@ -768,29 +768,21 @@
     endObserver.observe(target);
   }
 
-  /* ---------- progress-aware suggestions ---------- */
+  /* ---------- what to read next ---------- */
   function readJSON(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function suggestNext() {
     loadIndex().then(function (ix) {
-      var done = readJSON('aiwa:done', {}), quiz = readJSON('aiwa:quiz', {});
-      var lessons = ix.lessons.map(function (l) { return { id: l.u.replace(/^\/learn\/|\/$/g, ''), t: l.t, u: l.u, n: l.n }; });
-      var doneCount = lessons.filter(function (l) { return done[l.id]; }).length;
-      var here = lessons.filter(function (l) { return l.u === path; })[0];
-      var next = null;
-      if (here && !done[here.id]) next = here;
-      if (!next) {
-        var lastDone = -1;
-        lessons.forEach(function (l, i) { if (done[l.id]) lastDone = Math.max(lastDone, i); });
-        next = lessons.slice(lastDone + 1).filter(function (l) { return !done[l.id]; })[0] || lessons.filter(function (l) { return !done[l.id]; })[0];
-      }
-      var retry = Object.keys(quiz).filter(function (k) { return quiz[k].best < Math.ceil(quiz[k].total * 0.8); })
-        .map(function (k) { return lessons.filter(function (l) { return l.id === k; })[0]; }).filter(Boolean)[0];
+      var lessons = ix.lessons.map(function (l) { return { t: l.t, u: l.u, n: l.n }; });
+      var i = -1;
+      lessons.forEach(function (l, k) { if (l.u === path) i = k; });
       var parts = [];
-      if (!doneCount) parts.push('You haven\'t completed a lesson yet, so let\'s begin at the start:');
-      else parts.push('You\'ve completed ' + doneCount + ' of ' + lessons.length + ' lessons. ' + (next ? (next === here ? 'Finish this one first:' : 'Next up for you:') : 'You\'ve finished every lesson! 🎉'));
-      if (next) parts.push({ hit: 'Lesson ' + next.n + ': ' + next.t, href: next.u, sub: next === here ? 'You are here' : 'Continue' });
-      if (retry && retry !== next) parts.push('\nAlso worth a retry, your quiz score there was below the pass mark:', { hit: 'Lesson ' + retry.n + ': ' + retry.t, href: retry.u + '#quiz-title', sub: 'Retake the quiz' });
-      parts.push('\nSee all your badges and streak on ', { a: 'My progress', href: '/progress/' }, '.');
+      if (i >= 0 && i < lessons.length - 1) {
+        var nx = lessons[i + 1];
+        parts.push('The lesson after this one:', { hit: 'Lesson ' + nx.n + ': ' + nx.t, href: nx.u, sub: 'Next lesson' });
+      } else {
+        parts.push('New to AI? Start at the very beginning:', { hit: 'Lesson ' + lessons[0].n + ': ' + lessons[0].t, href: lessons[0].u, sub: 'Start here' });
+      }
+      parts.push('\nOr jump straight to any topic: tell me what you want to learn, or browse ', { a: 'all stages', href: '/learn/' }, '.');
       reply(parts, [{ label: 'Quiz me', run: startQuiz }, { label: 'Fun fact', run: tellFact }]);
     }, offline);
   }
