@@ -62,6 +62,8 @@ for n in (25, 100, 400, 1600):
 
 The formula, using a single sample, predicts the spread you would see across thousands of samples. It is rough for the smallest sample and close for the larger ones. And notice the pattern: **four times the data halves the error**. Precision grows with the square root of the sample size, so each extra digit of precision costs a hundred times more data.
 
+<figure class="anim3d" data-anim3d="sampling-3d" aria-label="Three bar charts standing one behind another. Each shows the means of 600 samples from the same population, for samples of size 4, 16 and 64. The chart for size 4 is wide, the one for 16 is half as wide, and the one for 64 half as wide again, all centred on the true mean."><figcaption>The standard error, seen. Drag to turn it. Each chart collects the means of 600 samples. Making the sample four times larger halves the spread of its mean.</figcaption></figure>
+
 ## Confidence intervals
 
 An estimate alone hides its uncertainty. A **confidence interval** reports a range instead:

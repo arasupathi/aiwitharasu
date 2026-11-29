@@ -56,6 +56,8 @@ $$
 
 **Why ML needs it:** PCA (Chapter 5) and linear regression both work by projecting data onto the best line.
 
+<figure class="anim3d" data-anim3d="angle-projection-3d" aria-label="Two arrows from the same point in 3D, a and b. A green bar along b shows the shadow of a on b. As a swings round, the angle grows from small to wide, the cosine falls from near 1 through 0 to negative, and the shadow shrinks, vanishes and then points backwards."><figcaption>Angle, cosine and shadow together. Drag to turn it. The green bar is the projection of a onto b. Watch the numbers: when the angle passes 90°, the cosine and the shadow both change sign.</figcaption></figure>
+
 ### 4.6 Cosine similarity
 
 Cosine similarity is cos θ used as a score for "how alike are these two things?".

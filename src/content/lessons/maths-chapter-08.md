@@ -33,6 +33,8 @@ $$
 
 Choosing 2 students from 5 for a team: 5! ÷ (2! × 3!) = 120 ÷ 12 = 10 ways.
 
+<figure class="anim3d" data-anim3d="dice-joint-3d" aria-label="A six by six grid of equal bars, one for each outcome of rolling two dice. For each possible sum from 2 to 12 in turn, the bars with that sum rise and change colour. They always lie along a diagonal, and the diagonal for 7 is the longest."><figcaption>Two dice, 36 equally likely outcomes. Drag to turn it. To find the probability of a sum, count the raised bars and divide by 36. The outcomes for one sum always form a diagonal.</figcaption></figure>
+
 ### 8.3 Conditional probability
 
 P(A | B) means "the probability of A, given that we know B happened". The bar | reads "given".

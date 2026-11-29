@@ -54,6 +54,8 @@ A function is **convex** if it is shaped like a bowl. The straight line between 
 
 **Why ML needs it:** linear regression and SVMs have convex losses, so they always find the best answer. Neural networks are not convex, which is why their training needs care.
 
+<figure class="anim3d" data-anim3d="two-valleys-3d" aria-label="A surface with two valleys separated by a low ridge. Two balls start close together on either side of the ridge and roll downhill. One ends in the deeper valley, the global minimum, and the other in the shallower valley, a local minimum."><figcaption>A loss that is not convex. Drag to turn it. Both balls follow the same rule, step downhill, yet they finish in different valleys. Where gradient descent ends depends on where it starts.</figcaption></figure>
+
 ### 10.5 Lagrange multipliers: the best answer under a rule
 
 Sometimes the answer must obey a condition (a **constraint**). Lagrange multipliers handle this.

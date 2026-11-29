@@ -40,6 +40,8 @@ Marks of 5, 6, 7 would have a smaller variance; marks of 0, 6, 12 a much larger 
 
 **Correlation** divides covariance by both standard deviations to get a number from −1 to 1. Here it is exactly 1, because the points lie on a perfect straight line. The **covariance matrix** holds every pair's covariance; PCA (Chapter 5) takes its eigenvectors.
 
+<figure class="anim3d" data-anim3d="gaussian-3d" aria-label="A bell-shaped hill over an x and y floor, with dots for samples. With zero correlation the hill is round. As the correlation rises to 0.85 the hill stretches into a ridge along a rising line, and as it falls to minus 0.85 the ridge swings to a falling line."><figcaption>Correlation as a shape. Drag to turn it. The height shows how likely each pair (x, y) is. Correlation squeezes the round hill into a ridge, and its sign decides which way the ridge runs.</figcaption></figure>
+
 ### 9.4 Common distributions
 
 | Distribution | What it models | Key formula or fact |

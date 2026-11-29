@@ -20,6 +20,8 @@ When a function has two inputs, f(x, y), take the slope for one input while hold
 
 **Picture it:** you stand on a hillside. ∂f/∂x is the slope if you step east; ∂f/∂y is the slope if you step north.
 
+<figure class="anim3d" data-anim3d="slice-3d" aria-label="A curved surface over x and y. An upright orange sheet cuts through it at a fixed y, leaving an orange curve on the surface. A black tangent line touches the curve at a moving point, and its slope is shown as the partial derivative with respect to x."><figcaption>A partial derivative is the slope of a slice. Drag to turn it. Freeze y and the surface becomes an ordinary curve, the kind chapter 6 handled. Its slope is ∂f/∂x.</figcaption></figure>
+
 ### 7.2 The gradient
 
 Put all the partial derivatives into one vector. That is the gradient, written ∇f ("nabla f" or "grad f").

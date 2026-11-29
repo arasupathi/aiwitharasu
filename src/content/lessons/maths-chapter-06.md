@@ -71,6 +71,10 @@ At the bottom of a valley or the top of a hill, the ground is flat: the derivati
 
 Finding the lowest error is the whole goal of training a model.
 
+Looking ahead to chapter 7: for a function of two inputs, "slope zero" has a third possibility besides a top and a bottom.
+
+<figure class="anim3d" data-anim3d="flat-points-3d" aria-label="A surface that changes between three shapes: a bowl, a dome and a saddle. In each one a flat grey square, the tangent plane, sits at the centre point, where the slope is zero."><figcaption>Three kinds of flat point. Drag to turn it. At a valley bottom, a hilltop and a saddle the slope is zero. Setting the derivative to zero finds all three, so you still have to check which one you have.</figcaption></figure>
+
 ### Try it
 
 1. Find the derivative of x⁴.

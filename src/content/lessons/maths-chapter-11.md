@@ -46,6 +46,8 @@ Predictions are 1.83, 3.33 and 4.83. Misses are 0.17, −0.33 and 0.17. MSE = (0
 
 The prediction vector is the **projection** (shadow) of **y** onto the space that X can reach. The miss vector is **orthogonal** to that space. That is exactly why the normal equation works.
 
+<figure class="anim3d" data-anim3d="regression-plane" aria-label="Points floating in 3D above a floor of two input features, with a flat plane fitted through them and short vertical lines from each point to the plane."><figcaption>Linear regression with two inputs. Drag to turn it. The model is a flat plane, and the short vertical lines are the errors. The best plane makes the sum of their squares as small as possible.</figcaption></figure>
+
 ### 11.4 Solving it with gradient descent (Chapters 7 and 10)
 
 For big data, inverting XᵀX is too slow, so we walk downhill instead. The gradient of L is:

@@ -26,6 +26,10 @@ A **function** is a machine: a number goes in, a number comes out. We write f(x)
 
 A machine learning model is just a function. Data goes in, a prediction comes out.
 
+A function can have more than one input. With two inputs, $f(x, y)$, the graph is no longer a line. It is a **surface**: pick a point $(x, y)$ on the floor, and the output is the height above it.
+
+<figure class="anim3d" data-anim3d="function-surface-3d" aria-label="A surface over a floor with x and y axes. It changes shape between three functions of two inputs: x plus y is a tilted flat sheet, x times y is a twisted sheet, and x squared plus y squared is a bowl. A marker shows the output at x equals 1.5 and y equals 1."><figcaption>A function can take two inputs. Drag to turn it. The floor holds the inputs x and y, and the height of the surface is the output. Machine learning uses functions with millions of inputs, but the idea is the same.</figcaption></figure>
+
 ### 1.3 Graphs and straight lines
 
 A graph has an x-axis (left–right) and a y-axis (up–down). A point is written (x, y). The point (2, 5) is 2 steps right and 5 steps up.

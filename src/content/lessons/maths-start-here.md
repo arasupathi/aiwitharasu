@@ -26,6 +26,8 @@ Chapter 1 is a short warm-up on school algebra. Chapter 11 joins all four topics
 
 You need only a pencil, paper and patience. A calculator helps for square roots.
 
+If a symbol in a formula ever stops you, look it up in [Maths symbols: how to read every sign used on this site](/learn/maths-symbols/). It lists each symbol with how to say it and what it means.
+
 ## The chapters
 
 - Chapter 1: Warm-up: the school algebra you need
