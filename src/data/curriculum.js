@@ -56,7 +56,7 @@ export const curriculum = [
       'See how it all combines in linear regression',
     ],
     sections: [
-      { title: 'Orientation', lessons: ['maths-roadmap', 'maths-start-here'] },
+      { title: 'Orientation', lessons: ['maths-roadmap', 'maths-start-here', 'maths-symbols'] },
       { title: 'Linear algebra', lessons: ['maths-chapter-01', 'maths-chapter-02', 'maths-chapter-03', 'maths-chapter-04', 'maths-chapter-05'] },
       { title: 'Calculus', lessons: ['maths-chapter-06', 'maths-chapter-07'] },
       { title: 'Probability', lessons: ['maths-chapter-08', 'maths-chapter-09'] },
