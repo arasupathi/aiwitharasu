@@ -475,6 +475,160 @@
     };
   };
 
+  /* shared: draw depth-sorted items */
+  function paint(items) { items.sort(function (a, b) { return b.z - a.z; }).forEach(function (it) { it.fn(); }); }
+  function cellQuad(x, y, z, sx, sz) { return [[x, y, z], [x + sx, y, z], [x + sx, y, z + sz], [x, y, z + sz]]; }
+
+  /* ---------- 6.11: LoRA, a frozen matrix plus two thin trainable ones ---------- */
+  S['lora-3d'] = function () {
+    var r = rng(5), n = 8, k = 2, W = [], B = [], A = [], i, j;
+    for (i = 0; i < n; i++) { W.push([]); for (j = 0; j < n; j++) W[i].push(r()); }
+    for (i = 0; i < n; i++) { B.push([]); for (j = 0; j < k; j++) B[i].push(r() * 2 - 1); }
+    for (i = 0; i < k; i++) { A.push([]); for (j = 0; j < n; j++) A[i].push(r() * 2 - 1); }
+    function ba(i, j) { return (B[i][0] * A[0][j] + B[i][1] * A[1][j]) / 1.4; }
+    var s = 0.3;
+    return {
+      aspect: 0.6, period: 12, still: 10, yaw: -0.2, pitch: 0.7, spin: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], sh = seg(t, 2, 3), train = seg(t, 3, 5.5), prod = ease(seg(t, 5.8, 7)), land = ease(seg(t, 7.4, 9));
+        function grid(x0, z0, rows, cols, y, colf, alpha) {
+          for (var a = 0; a < rows; a++) for (var b = 0; b < cols; b++) (function (a, b) {
+            var q = cellQuad(x0 + b * s, y, z0 + a * s, s * 0.92, s * 0.92);
+            items.push({ z: P.depth(q) - y * 0.01, fn: function () { P.poly(q, colf(a, b), rgba(C.surf, 0.5), alpha); } });
+          })(a, b);
+        }
+        var wx = -3.3, wz = -0.9, bx = -0.45, ax = 0.6, az = wz - 1.0;
+        grid(wx, wz, n, n, 0, function (a, b) { return mix(C.line, C.muted, W[a][b]); }, 1);
+        if (sh > 0) {
+          var pulse = 0.5 + 0.5 * Math.sin(t * 5) * (train > 0 && train < 1 ? 1 : 0);
+          grid(bx, wz, n, k, 0, function (a, b) { return mix(C.blu, C.acc, clamp((B[a][b] * (0.6 + 0.4 * pulse) + 1) / 2, 0, 1)); }, sh);
+          grid(ax, az, k, n, 0, function (a, b) { return mix(C.blu, C.acc, clamp((A[a][b] * (0.6 + 0.4 * pulse) + 1) / 2, 0, 1)); }, sh);
+        }
+        if (prod > 0) {
+          var px = lerp(ax, wx, land), py = lerp(0.0, 0.7, Math.sin(Math.min(1, prod) * 1.5708)) * (1 - land * 0.55);
+          grid(px, wz, n, n, py, function (a, b) { return mix(C.blu, C.acc, clamp((ba(a, b) + 1) / 2, 0, 1)); }, 0.85 * prod);
+        }
+        paint(items);
+        var lw = P.proj(wx + n * s / 2, 0, wz + n * s + 0.45); P.label('W: frozen, never changes', [lw[0], lw[1]], C.muted, true);
+        if (sh > 0) {
+          c.globalAlpha = sh;
+          var lb = P.proj(bx + k * s / 2, 0, wz + n * s + 0.45); P.label('B (trained)', [lb[0], lb[1]], C.ink, true);
+          var la = P.proj(ax + n * s / 2, 0, az - 0.3); P.label('A (trained)', [la[0], la[1]], C.ink, true);
+          c.globalAlpha = 1;
+        }
+        if (prod > 0 && land < 0.5) { var lp = P.proj(ax + n * s / 2, 0.9, wz + n * s / 2); c.globalAlpha = prod; P.label('B × A', [lp[0], lp[1] - 20], C.ink, true); c.globalAlpha = 1; }
+        P.hud(t < 2 ? ['The pre-trained weight matrix W (64 numbers here, millions in a real model)', 'full fine-tuning would change every one of them'] :
+          t < 5.8 ? ['LoRA trains two thin matrices instead: B (8 × 2) and A (2 × 8)', 'that is 32 numbers, and W stays frozen'] :
+          t < 7.4 ? ['Multiply them: B × A has the same shape as W'] : ['Add it on top: new weights = W + B × A', 'the adapter can be merged in, swapped or removed']);
+      }
+    };
+  };
+
+  /* ---------- 6.12: quantisation turns a smooth surface into a staircase ---------- */
+  S['quantise-3d'] = function () {
+    var N = 18, R = 2.5, H = 1.5;
+    function f(x, z) { return 0.5 + 0.28 * Math.sin(x * 1.1) * Math.cos(z * 0.9) + 0.2 * Math.sin((x + z) * 0.6); }
+    function q(h, n) { return Math.round(h * (n - 1)) / (n - 1); }
+    return {
+      aspect: 0.6, period: 12, still: 6, yaw: -0.7, pitch: 0.6,
+      draw: function (c, t, P) {
+        var C = P.col, u1 = ease(seg(t, 2.6, 3.8)), u2 = ease(seg(t, 6.6, 7.8)), items = [];
+        for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+          var x0 = -R + 2 * R * a / N, x1 = -R + 2 * R * (a + 1) / N, z0 = -R + 2 * R * b / N, z1 = -R + 2 * R * (b + 1) / N;
+          var hc = clamp(f((x0 + x1) / 2, (z0 + z1) / 2), 0, 1), target = lerp(q(hc, 16), q(hc, 4), u2);
+          var quad = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(function (v) { return [v[0], lerp(clamp(f(v[0], v[1]), 0, 1), target, u1) * H, v[1]]; });
+          (function (quad, v) { items.push({ z: P.depth(quad), fn: function () { P.poly(quad, mix(C.blu, C.acc, v), rgba(C.surf, C.dark ? 0.25 : 0.6), C.dark ? 0.75 : 0.7); } }); })(quad, lerp(hc, target, u1));
+        }
+        paint(items);
+        P.hud(t < 2.6 ? ['The original weights: any height is allowed (32-bit numbers)'] :
+          t < 6.6 ? ['4 bits: only 16 allowed heights. Each weight snaps to the nearest one', 'a small error everywhere, and the shape is still clear'] :
+          ['2 bits: only 4 allowed heights', 'the surface is now a rough staircase: too much detail is lost']);
+      }
+    };
+  };
+
+  /* ---------- 6.13: a cluster index searches only the nearest clusters ---------- */
+  S['ivf-3d'] = function () {
+    var r = rng(23), cols = ['blu', 'grn', 'acc', 'pur', 'blu', 'grn'];
+    var cen = [[-2.0, 1.1, -1.4], [-0.4, 0.7, 0.9], [2.0, 1.2, -1.0], [1.7, -1.0, 1.5], [-1.9, -1.1, 1.4], [0.3, -1.3, -1.7]], pts = [];
+    cen.forEach(function (cc, ci) { for (var i = 0; i < 22; i++) pts.push({ ci: ci, p: [cc[0] + (r() - 0.5) * 1.5, cc[1] + (r() - 0.5) * 1.3, cc[2] + (r() - 0.5) * 1.5] }); });
+    var qp = [-1.1, 1.0, -0.2];
+    var order = cen.map(function (cc, i) { return { i: i, d: Math.hypot(cc[0] - qp[0], cc[1] - qp[1], cc[2] - qp[2]) }; }).sort(function (a, b) { return a.d - b.d; });
+    var open = [order[0].i, order[1].i];
+    var near = pts.filter(function (p) { return open.indexOf(p.ci) >= 0; }).map(function (p) { return { p: p, d: Math.hypot(p.p[0] - qp[0], p.p[1] - qp[1], p.p[2] - qp[2]) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 4).map(function (o) { return o.p; });
+    return {
+      aspect: 0.6, period: 13, still: 10, yaw: 0.35, pitch: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, showQ = seg(t, 2.4, 3), toC = seg(t, 3.2, 4.2), pick = seg(t, 5, 6), res = seg(t, 7.2, 8), items = [];
+        pts.forEach(function (o) {
+          var s = P.proj(o.p[0], o.p[1], o.p[2]), isOpen = open.indexOf(o.ci) >= 0, hit = near.indexOf(o) >= 0;
+          items.push({ z: s[2], fn: function () {
+            c.globalAlpha = isOpen ? 1 : lerp(1, 0.16, pick);
+            P.ball(s[0], s[1], (hit && res > 0 ? 6.5 : 4.2) * s[3], C[cols[o.ci]]);
+            if (hit && res > 0) { c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(s[0], s[1], 8.5 * s[3], 0, 6.2832); c.stroke(); }
+            c.globalAlpha = 1;
+          } });
+        });
+        cen.forEach(function (cc, ci) {
+          var s = P.proj(cc[0], cc[1], cc[2]), isOpen = open.indexOf(ci) >= 0;
+          items.push({ z: s[2] - 0.05, fn: function () {
+            c.globalAlpha = isOpen ? 1 : lerp(1, 0.3, pick);
+            c.fillStyle = C.surf; c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.rect(s[0] - 6, s[1] - 6, 12, 12); c.fill(); c.stroke();
+            c.globalAlpha = 1;
+          } });
+        });
+        if (toC > 0) cen.forEach(function (cc, ci) {
+          var isOpen = open.indexOf(ci) >= 0;
+          c.globalAlpha = toC * (isOpen ? 1 : lerp(0.7, 0.12, pick));
+          P.line(qp, [lerp(qp[0], cc[0], toC), lerp(qp[1], cc[1], toC), lerp(qp[2], cc[2], toC)], C.ink, isOpen && pick > 0 ? 2.2 : 1.1, isOpen && pick > 0 ? null : [4, 4]);
+          c.globalAlpha = 1;
+        });
+        paint(items);
+        if (showQ > 0) { var sq = P.proj(qp[0], qp[1], qp[2]); c.globalAlpha = showQ; P.ball(sq[0], sq[1], 8, C.ink); P.label('query', [sq[0], sq[1] - 13], C.ink, true); c.globalAlpha = 1; }
+        P.hud(t < 2.4 ? ['Build: 132 stored vectors grouped into 6 clusters', 'the white squares are the cluster centres'] :
+          t < 5 ? ['Search, step 1: compare the query with the 6 centres only'] :
+          t < 7.2 ? ['Step 2: open the 2 nearest clusters (nprobe = 2)', 'the faded points are never looked at'] :
+          ['Step 3: search inside those clusters: 44 of 132 points checked', 'the ringed points are the nearest neighbours found']);
+      }
+    };
+  };
+
+  /* ---------- 6.17: an image is cut into patches, and patches become tokens ---------- */
+  S['patches-3d'] = function () {
+    var G = 4, tiles = [], pic = [['blu', 'blu', 'acc', 'blu'], ['blu', 'blu', 'blu', 'blu'], ['grn', 'pur', 'pur', 'grn'], ['grn', 'grn', 'grn', 'grn']];
+    for (var a = 0; a < G; a++) for (var b = 0; b < G; b++) tiles.push({ col: pic[a][b], row: a, colm: b, i: a * G + b });
+    var S0 = 0.62, S1 = 0.3, n = G * G, words = ['What', 'is', 'this', '?'];
+    return {
+      aspect: 0.6, period: 13, still: 10.5, yaw: -0.3, pitch: 0.22, spin: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], total = n + words.length, step = 0.36, x0 = -(total - 1) * step / 2;
+        tiles.forEach(function (tl) {
+          var u = ease(seg(t, 2.6 + tl.i * 0.22, 3.8 + tl.i * 0.22));
+          var gap = 1 + 0.18 * ease(seg(t, 1.2, 2.2));
+          var sx = (tl.colm - (G - 1) / 2) * S0 * gap, sy = 1.1 + ((G - 1) / 2 - tl.row) * S0 * gap;
+          var tx = x0 + tl.i * step, ty = -1.6, tz = 0.9;
+          var x = lerp(sx, tx, u), y = lerp(sy, ty, u) + Math.sin(u * 3.1416) * 0.5, z = lerp(-0.6, tz, u), s = lerp(S0, S1, u) / 2;
+          var quad = [[x - s, y - s, z], [x + s, y - s, z], [x + s, y + s, z], [x - s, y + s, z]];
+          items.push({ z: P.depth(quad), fn: function () { P.poly(quad, mix(C[tl.col], C.surf, (tl.row + tl.colm) % 2 ? 0.12 : 0), C.ink, 1); } });
+        });
+        var showT = seg(t, 7.4, 8.4);
+        if (showT > 0) words.forEach(function (w, i) {
+          var x = x0 + (n + i) * step, y = -1.6, z = 0.9, s = S1 / 2, quad = [[x - s, y - s, z], [x + s, y - s, z], [x + s, y + s, z], [x - s, y + s, z]];
+          items.push({ z: P.depth(quad), fn: function () {
+            c.globalAlpha = showT; P.poly(quad, C.surf, C.ink, 1);
+            var p = P.proj(x, y - 0.42 - (i % 2) * 0.26, z); P.label(w, [p[0], p[1]], C.text); c.globalAlpha = 1;
+          } });
+        });
+        paint(items);
+        if (t > 4) { var pl = P.proj(x0 + (n - 1) * step / 2, -1.15, 0.9); c.globalAlpha = seg(t, 4, 5); P.label('image tokens', [pl[0], pl[1]], C.muted, true); c.globalAlpha = 1; }
+        if (showT > 0) { var tl2 = P.proj(x0 + (n + 1.5) * step, -1.15, 0.9); c.globalAlpha = showT; P.label('text tokens', [tl2[0], tl2[1]], C.muted, true); c.globalAlpha = 1; }
+        P.hud(t < 1.2 ? ['An image: a grid of pixels'] : t < 2.6 ? ['Cut it into patches (here 4 × 4 = 16 patches)'] :
+          t < 7.4 ? ['Each patch is flattened and projected into one token', 'the patches line up as a sequence, row by row'] :
+          ['The question\'s text tokens join the same sequence', 'the model reads image and text together with attention']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
