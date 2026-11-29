@@ -81,7 +81,7 @@
     var big = document.createElement('p'); big.className = 'quiz-score';
     big.textContent = 'You scored ' + correct + ' out of ' + data.length + (pass ? ' 🎉' : '');
     var sub = document.createElement('p'); sub.className = 'muted';
-    sub.textContent = pass ? 'Well done! This lesson is now marked as complete.' : 'Score ' + Math.ceil(data.length * 0.8) + ' or more to complete the lesson. Re-read the parts you missed and try again.';
+    sub.textContent = pass ? 'Well done! You have understood the key ideas of this lesson.' : 'Re-read the parts you missed and try again.';
     var again = document.createElement('button'); again.type = 'button'; again.className = 'pg-btn'; again.textContent = 'Try the quiz again';
     again.addEventListener('click', function () { build(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     result.appendChild(big); result.appendChild(sub); result.appendChild(again);

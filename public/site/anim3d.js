@@ -195,6 +195,286 @@
     };
   };
 
+
+  /* ---------- Maths 2: vectors as arrows, and adding them ---------- */
+  S['vectors-3d'] = function () {
+    var a = [2.4, 0.8, 0.6], b = [0.4, 1.6, 1.8];
+    return {
+      aspect: 0.6, period: 10, still: 8, yaw: -0.6, pitch: 0.38,
+      draw: function (c, t, P) {
+        var C = P.col; P.axes(3.2);
+        // floor grid
+        for (var i = -1; i <= 3; i++) { P.line([i, 0, -1], [i, 0, 3], C.line, 0.8); P.line([-1, 0, i], [3, 0, i], C.line, 0.8); }
+        var u = ease(seg(t, 2.5, 4.5)), shown = seg(t, 5, 6);
+        P.arrow([0, 0, 0], a, C.blu, 3); P.label('a = (2.4, 0.8, 0.6)', P.proj(a[0] + 0.2, a[1] + 0.35, a[2]), C.blu, true);
+        var off = [a[0] * u, a[1] * u, a[2] * u];
+        P.arrow(off, [off[0] + b[0], off[1] + b[1], off[2] + b[2]], C.acc, 3);
+        var bl = P.proj(off[0] + b[0] / 2 - 0.5, off[1] + b[1] / 2 + 0.3, off[2] + b[2] / 2); P.label(u > 0.95 ? 'b, moved to the tip of a' : 'b = (0.4, 1.6, 1.8)', bl, C.acc, true);
+        if (shown > 0) {
+          c.globalAlpha = shown; P.arrow([0, 0, 0], [a[0] + b[0], a[1] + b[1], a[2] + b[2]], C.grn, 3.5);
+          P.label('a + b = (2.8, 2.4, 2.4)', P.proj(a[0] + b[0] + 0.1, a[1] + b[1] + 0.35, a[2] + b[2]), C.grn, true); c.globalAlpha = 1;
+        }
+        P.hud(t < 2.5 ? ['Two vectors: arrows from the origin in 3D', 'each has 3 components, one per axis'] : t < 5 ? ['To add them, walk along a, then along b'] : ['The sum is the arrow from the start to the end', 'component by component: (2.4+0.4, 0.8+1.6, 0.6+1.8)']);
+      }
+    };
+  };
+
+  /* ---------- Maths 3: a matrix transforms space ---------- */
+  S['matrix-cube'] = function () {
+    var Ms = [
+      { name: 'stretch: [[2,0,0],[0,1,0],[0,0,0.5]]', m: [[2, 0, 0], [0, 1, 0], [0, 0, 0.5]], why: 'x doubled, z halved' },
+      { name: 'shear: [[1,0.8,0],[0,1,0],[0,0,1]]', m: [[1, 0.8, 0], [0, 1, 0], [0, 0, 1]], why: 'x slides over by 0.8 × height' },
+      { name: 'rotate 60° about the vertical axis', m: [[0.5, 0, 0.866], [0, 1, 0], [-0.866, 0, 0.5]], why: 'lengths and angles stay the same' }
+    ];
+    var corners = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+    var faces = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]];
+    var v = [1, 1, 0.5], ST = 4;
+    function apply(m, p) { return [m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2], m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2], m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2]]; }
+    return {
+      aspect: 0.6, period: ST * 3, still: 2.5, yaw: -0.7, pitch: 0.42,
+      draw: function (c, t, P) {
+        var C = P.col, k = Math.floor(t / ST) % 3, u = ease(seg(t % ST, 0.6, 2.2)), M = Ms[k].m;
+        var I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], A = I.map(function (r, i) { return r.map(function (x, j) { return lerp(x, M[i][j], u); }); });
+        P.axes(2.6);
+        var sc = 1.6, pts = corners.map(function (p) { var q = apply(A, p); return [q[0] * sc, q[1] * sc, q[2] * sc]; });
+        var orig = corners.map(function (p) { return [p[0] * sc, p[1] * sc, p[2] * sc]; });
+        faces.forEach(function (f) { P.poly(f.map(function (i) { return orig[i]; }), null, C.line); });
+        faces.map(function (f) { return { f: f, z: P.depth(f.map(function (i) { return pts[i]; })) }; }).sort(function (a, b) { return b.z - a.z; })
+          .forEach(function (o) { P.poly(o.f.map(function (i) { return pts[i]; }), C.blu, C.blu, C.dark ? 0.25 : 0.18); });
+        var tv = apply(A, v); P.arrow([0, 0, 0], [tv[0] * sc, tv[1] * sc, tv[2] * sc], C.acc, 3);
+        P.hud(['Matrix: ' + Ms[k].name, 'the unit cube (grey) becomes the blue shape: ' + Ms[k].why]);
+      }
+    };
+  };
+
+  /* ---------- Maths 5: PCA finds the long direction, then flattens ---------- */
+  S['pca-3d'] = function () {
+    var r = rng(21), pts = [];
+    function g() { var u = r() || 1e-6, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); }
+    // axes of the cloud (orthonormal), and spreads along them
+    function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+    function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+    var e3 = norm([0.023, 0.743, -0.669]);                  // the thin direction: chosen so the plane faces the starting camera
+    var t0 = [1, 0.15, -0.1], dp = t0[0] * e3[0] + t0[1] * e3[1] + t0[2] * e3[2];
+    var e1 = norm([t0[0] - dp * e3[0], t0[1] - dp * e3[1], t0[2] - dp * e3[2]]), e2 = cross(e3, e1);
+    var sd = [1.5, 0.6, 0.18];
+    for (var i = 0; i < 90; i++) { var a = g() * sd[0], b = g() * sd[1], d = g() * sd[2]; pts.push({ a: a, b: b, d: d }); }
+    return {
+      aspect: 0.6, period: 12, still: 9, yaw: 0.2, pitch: 0.5, spin: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, showAx = seg(t, 2, 3), flat = ease(seg(t, 5, 7.5)), plane = seg(t, 4.2, 5);
+        if (plane > 0) {
+          var q = [[-3.5, -1.4], [3.5, -1.4], [3.5, 1.4], [-3.5, 1.4]].map(function (p) { return [e1[0] * p[0] + e2[0] * p[1], e1[1] * p[0] + e2[1] * p[1], e1[2] * p[0] + e2[2] * p[1]]; });
+          P.poly(q, C.grn, C.grn, (C.dark ? 0.16 : 0.12) * plane);
+        }
+        var items = pts.map(function (p) {
+          var d = p.d * (1 - flat), x = e1[0] * p.a + e2[0] * p.b + e3[0] * d, y = e1[1] * p.a + e2[1] * p.b + e3[1] * d, z = e1[2] * p.a + e2[2] * p.b + e3[2] * d;
+          var s = P.proj(x, y, z); return { s: s, z: s[2] };
+        }).sort(function (a, b) { return b.z - a.z; });
+        items.forEach(function (it) { P.dot(it.s[0], it.s[1], 3.2 * it.s[3], C.blu); });
+        if (showAx > 0) {
+          c.globalAlpha = showAx;
+          [[e1, sd[0] * 2, C.acc, 'PC1 (most spread)'], [e2, sd[1] * 2, C.grn, 'PC2'], [e3, Math.max(0.5, sd[2] * 3), C.pur, 'PC3 (tiny)']].forEach(function (ax) {
+            var tip = [ax[0][0] * ax[1], ax[0][1] * ax[1], ax[0][2] * ax[1]];
+            P.arrow([0, 0, 0], tip, ax[2], 3); P.label(ax[3], P.proj(tip[0] * 1.15, tip[1] * 1.15 + 0.15, tip[2] * 1.15), ax[2], true);
+          });
+          c.globalAlpha = 1;
+        }
+        P.hud(t < 2 ? ['90 points with 3 features each: a long, thin, tilted cloud'] : t < 5 ? ['PCA finds the directions of greatest spread', 'they are the eigenvectors of the covariance matrix'] : ['Drop PC3 (almost no spread): every point moves onto the green plane', '3 numbers per point become 2, with little information lost']);
+      }
+    };
+  };
+
+  /* ---------- Maths 7: the gradient points uphill ---------- */
+  S['gradient-arrows'] = function () {
+    function f(x, y) { return 0.14 * x * x + 0.3 * y * y; }
+    function gr(x, y) { return [0.28 * x, 0.6 * y]; }
+    var N = 16, R = 3, H = 0.35;
+    return {
+      aspect: 0.62, period: 10, still: 7, yaw: -0.6, pitch: 0.7,
+      draw: function (c, t, P) {
+        var C = P.col, quads = [];
+        for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+          var x0 = -R + 2 * R * a / N, x1 = -R + 2 * R * (a + 1) / N, y0 = -R + 2 * R * b / N, y1 = -R + 2 * R * (b + 1) / N;
+          var q = [[x0, f(x0, y0) * H, y0], [x1, f(x1, y0) * H, y0], [x1, f(x1, y1) * H, y1], [x0, f(x0, y1) * H, y1]];
+          quads.push({ q: q, z: P.depth(q), h: f((x0 + x1) / 2, (y0 + y1) / 2) });
+        }
+        quads.sort(function (p, q) { return q.z - p.z; }).forEach(function (o) { P.poly(o.q, mix(C.blu, C.acc, clamp(o.h / 3.5, 0, 1)), rgba(C.surf, 0.35), C.dark ? 0.5 : 0.38); });
+        var show = seg(t, 1, 2);
+        if (show > 0) {
+          c.globalAlpha = show;
+          for (var i = -2; i <= 2; i += 1) for (var j = -2; j <= 2; j += 1) {
+            if (!i && !j) continue;
+            var g = gr(i, j), L = 0.9, n = Math.hypot(g[0], g[1]), dx = g[0] / n * L * Math.min(1, n * 1.6), dy = g[1] / n * L * Math.min(1, n * 1.6);
+            P.arrow([i, f(i, j) * H + 0.03, j], [i + dx, f(i + dx, j + dy) * H + 0.03, j + dy], C.ink, 1.6);
+          }
+          c.globalAlpha = 1;
+        }
+        var w = seg(t, 4, 5.5);
+        if (w > 0) {
+          var px = 2, py = -1.6, g2 = gr(px, py), n2 = Math.hypot(g2[0], g2[1]), d = 1.3;
+          var base = [px, f(px, py) * H + 0.05, py];
+          P.ball(P.proj.apply(null, base)[0], P.proj.apply(null, base)[1], 7, C.ink);
+          c.globalAlpha = w;
+          P.arrow(base, [px + g2[0] / n2 * d, f(px + g2[0] / n2 * d, py + g2[1] / n2 * d) * H + 0.05, py + g2[1] / n2 * d], C.acc, 4);
+          P.arrow(base, [px - g2[0] / n2 * d, f(px - g2[0] / n2 * d, py - g2[1] / n2 * d) * H + 0.05, py - g2[1] / n2 * d], C.grn, 4);
+          c.globalAlpha = 1;
+        }
+        P.hud(t < 4 ? ['f(x, y): a surface. Black arrows = the gradient ∇f at each point', 'each one points the steepest way UP; longer = steeper'] : ['At the black ball: orange = +∇f (steepest climb)', 'green = −∇f (steepest descent): the direction training steps in']);
+      }
+    };
+  };
+
+  /* ---------- 4.3: linear regression with two features is a plane ---------- */
+  S['regression-plane'] = function () {
+    var r = rng(9), pts = [];
+    for (var i = 0; i < 26; i++) { var x = r() * 4 - 2, z = r() * 4 - 2; pts.push([x, 0.55 * x - 0.35 * z + 0.4 + (r() - 0.5) * 0.7, z]); }
+    // least squares for y = a x + b z + c
+    var Sx = 0, Sz = 0, Sy = 0, Sxx = 0, Szz = 0, Sxz = 0, Sxy = 0, Szy = 0, n = pts.length;
+    pts.forEach(function (p) { Sx += p[0]; Sz += p[2]; Sy += p[1]; Sxx += p[0] * p[0]; Szz += p[2] * p[2]; Sxz += p[0] * p[2]; Sxy += p[0] * p[1]; Szy += p[2] * p[1]; });
+    // solve 3x3 normal equations by Cramer's rule
+    var A = [[Sxx, Sxz, Sx], [Sxz, Szz, Sz], [Sx, Sz, n]], B = [Sxy, Szy, Sy];
+    function det(m) { return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); }
+    var D = det(A), sol = [0, 1, 2].map(function (k) { var M = A.map(function (row, i) { var rr = row.slice(); rr[k] = B[i]; return rr; }); return det(M) / D; });
+    return {
+      aspect: 0.6, period: 11, still: 8.5, yaw: -0.45, pitch: 0.62,
+      draw: function (c, t, P) {
+        var C = P.col, u = ease(seg(t, 1.2, 6)), a = lerp(0, sol[0], u), b = lerp(0, sol[1], u), cc = lerp(-0.6, sol[2], u);
+        function y(x, z) { return a * x + b * z + cc; }
+        P.axes(2.8, ['size', 'price', 'age']);
+        var corners = [[-2.2, -2.2], [2.2, -2.2], [2.2, 2.2], [-2.2, 2.2]].map(function (q) { return [q[0], y(q[0], q[1]), q[1]]; });
+        var items = [{ z: P.depth(corners), fn: function () { P.poly(corners, C.acc, C.acc, C.dark ? 0.22 : 0.16); for (var g = -2; g <= 2; g++) { P.line([g, y(g, -2.2), -2.2], [g, y(g, 2.2), 2.2], rgba(C.acc, 0.35), 0.8); P.line([-2.2, y(-2.2, g), g], [2.2, y(2.2, g), g], rgba(C.acc, 0.35), 0.8); } } }];
+        var mse = 0;
+        pts.forEach(function (p) {
+          var yp = y(p[0], p[2]); mse += (p[1] - yp) * (p[1] - yp);
+          var s = P.proj(p[0], p[1], p[2]);
+          items.push({ z: s[2] - 0.01, fn: function () { P.line(p, [p[0], yp, p[2]], C.acc, 1.4); P.ball(s[0], s[1], 5.5 * s[3], C.blu); } });
+        });
+        items.sort(function (q, w) { return w.z - q.z; }).forEach(function (it) { it.fn(); });
+        P.hud(['Two features (size, age) → price: the "line" becomes a flat plane', 'tilting into place. Mean squared error = ' + (mse / n).toFixed(3) + (u >= 1 ? '  (smallest possible)' : '')]);
+      }
+    };
+  };
+
+  /* ---------- 4.4: logistic regression's probability surface ---------- */
+  S['sigmoid-surface'] = function () {
+    var r = rng(4), pts = [];
+    for (var i = 0; i < 30; i++) { var x = r() * 5 - 2.5, z = r() * 5 - 2.5, s = 1.4 * x + 1.0 * z + (r() - 0.5) * 1.6; pts.push([x, s > 0 ? 1 : 0, z]); }
+    function p(x, z) { return 1 / (1 + Math.exp(-(1.6 * x + 1.1 * z))); }
+    var N = 20, R = 2.6, H = 2.2;
+    return {
+      aspect: 0.6, period: 10, still: 7, yaw: -0.9, pitch: 0.35,
+      draw: function (c, t, P) {
+        var C = P.col, grow = ease(seg(t, 0.8, 3.5)), items = [];
+        for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
+          var x0 = -R + 2 * R * a / N, x1 = -R + 2 * R * (a + 1) / N, z0 = -R + 2 * R * b / N, z1 = -R + 2 * R * (b + 1) / N;
+          var q = [[x0, p(x0, z0) * H * grow, z0], [x1, p(x1, z0) * H * grow, z0], [x1, p(x1, z1) * H * grow, z1], [x0, p(x0, z1) * H * grow, z1]];
+          (function (q, v) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(C.acc, C.grn, v), rgba(C.surf, 0.3), C.dark ? 0.5 : 0.4); } }); })(q, p((x0 + x1) / 2, (z0 + z1) / 2));
+        }
+        pts.forEach(function (d) {
+          var s = P.proj(d[0], d[1] * H, d[2]);
+          items.push({ z: s[2] - 0.02, fn: function () { P.ball(s[0], s[1], 5.5 * s[3], d[1] ? C.grn : C.acc); } });
+        });
+        items.sort(function (q, w) { return w.z - q.z; }).forEach(function (it) { it.fn(); });
+        var show = seg(t, 4.2, 5);
+        if (show > 0) { c.globalAlpha = show; var zA = -R, zB = R; P.line([-(1.1 * zA) / 1.6, 0.5 * H * grow, zA], [-(1.1 * zB) / 1.6, 0.5 * H * grow, zB], C.ink, 2.5, [6, 4]); c.globalAlpha = 1; }
+        P.axes(2.9, ['feature 1', 'P(yes)', 'feature 2']);
+        P.hud(t < 4.2 ? ['Height = the probability of "yes" for each pair of feature values', 'green points (yes) sit at height 1, orange (no) at 0'] : ['The dashed line is where the surface crosses 0.5:', 'seen from above, that is the straight decision boundary']);
+      }
+    };
+  };
+
+  /* ---------- 4.4: lifting to 3D makes rings separable ---------- */
+  S['kernel-lift'] = function () {
+    var r = rng(12), pts = [];
+    for (var i = 0; i < 36; i++) { var a = r() * 6.2832, d = r() * 0.9; pts.push([Math.cos(a) * d, Math.sin(a) * d, 1]); }
+    for (i = 0; i < 46; i++) { var a2 = r() * 6.2832, d2 = 1.7 + r() * 0.8; pts.push([Math.cos(a2) * d2, Math.sin(a2) * d2, 0]); }
+    return {
+      aspect: 0.6, period: 11, still: 8, yaw: -0.5, pitch: 0.32,
+      draw: function (c, t, P) {
+        var C = P.col, u = ease(seg(t, 2.2, 5)), plane = seg(t, 5.6, 6.6), K = 0.3;
+        P.poly([[-2.8, 0, -2.8], [2.8, 0, -2.8], [2.8, 0, 2.8], [-2.8, 0, 2.8]], null, C.line);
+        if (plane > 0) P.poly([[-2.8, 1.75 * K, -2.8], [2.8, 1.75 * K, -2.8], [2.8, 1.75 * K, 2.8], [-2.8, 1.75 * K, 2.8]], C.ink, C.ink, 0.12 * plane);
+        pts.map(function (p) { var h = (p[0] * p[0] + p[1] * p[1]) * K * u; var s = P.proj(p[0], h, p[1]); return { s: s, p: p }; })
+          .sort(function (a, b) { return b.s[2] - a.s[2]; })
+          .forEach(function (o) { P.ball(o.s[0], o.s[1], 5 * o.s[3], o.p[2] ? C.grn : C.acc); });
+        P.hud(t < 2.2 ? ['Green inside, orange in a ring around it:', 'no straight line on this flat floor can separate them'] : t < 5.6 ? ['Add a new feature: height = x² + y² (distance from the centre)'] : ['Now a flat plane separates them perfectly.', 'Seen from above, that plane is a circle: a curved boundary']);
+      }
+    };
+  };
+
+  /* ---------- 5.8: a CNN as shrinking, deepening blocks ---------- */
+  S['cnn-volume'] = function () {
+    var L = [
+      { n: 'input image\n32×32×3', w: 0.2, h: 2.2, d: 2.2, col: 'blu' },
+      { n: 'conv, 16 filters\n32×32×16', w: 0.6, h: 2.2, d: 2.2, col: 'acc' },
+      { n: 'max pool\n16×16×16', w: 0.6, h: 1.2, d: 1.2, col: 'pur' },
+      { n: 'conv, 32 filters\n16×16×32', w: 1.0, h: 1.2, d: 1.2, col: 'acc' },
+      { n: 'max pool\n8×8×32', w: 1.0, h: 0.7, d: 0.7, col: 'pur' },
+      { n: 'dense\n128', w: 0.25, h: 0.25, d: 1.9, col: 'grn' },
+      { n: 'output\n10 digits', w: 0.25, h: 0.25, d: 0.9, col: 'grn' }
+    ];
+    var x = -4.2; L.forEach(function (l) { l.x = x; x += l.w + 0.75; });
+    var total = x - 0.75 + 4.2; L.forEach(function (l) { l.x -= (total - 8.4) / 2; });
+    function box(l) {
+      var x0 = l.x, x1 = l.x + l.w, y0 = -l.h / 2, y1 = l.h / 2, z0 = -l.d / 2, z1 = l.d / 2;
+      var v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+      return [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].map(function (f) { return f.map(function (i) { return v[i]; }); });
+    }
+    return {
+      aspect: 0.56, period: 10, still: 9, yaw: -0.32, pitch: 0.16, spin: 0.4,
+      draw: function (c, t, P) {
+        var C = P.col, k = Math.min(L.length - 1, Math.floor(seg(t, 0.5, 8) * L.length)), faces = [];
+        L.forEach(function (l, i) { box(l).forEach(function (f) { faces.push({ f: f, z: P.depth(f), col: C[l.col], on: i <= k }); }); });
+        faces.sort(function (a, b) { return b.z - a.z; }).forEach(function (o) { P.poly(o.f, o.col, o.col, o.on ? (C.dark ? 0.42 : 0.32) : 0.07); });
+        // the sliding filter on the input
+        var l0 = L[0], u = (t * 0.6) % 1, fy = lerp(0.75, -0.75, Math.floor(u * 4) / 3), fz = lerp(-0.75, 0.75, (u * 4) % 1);
+        if (k <= 1) P.poly([[l0.x - 0.02, fy - 0.35, fz - 0.35], [l0.x - 0.02, fy + 0.35, fz - 0.35], [l0.x - 0.02, fy + 0.35, fz + 0.35], [l0.x - 0.02, fy - 0.35, fz + 0.35]], C.ink, C.ink, 0.5);
+        L.forEach(function (l, i) {
+          var p = P.proj(l.x + l.w / 2, -1.35 - (i % 2) * 0.4, 0), lines = l.n.split('\n');
+          c.globalAlpha = i <= k ? 1 : 0.45; P.label(lines[0], p, C.ink, true); P.label(lines[1], [p[0], p[1] + 14], C.muted); c.globalAlpha = 1;
+        });
+        P.hud(['Each block is a stack of feature maps: width × height × number of filters', 'going right, maps get smaller but there are more of them']);
+      }
+    };
+  };
+
+  /* ---------- 6.7 RAG: searching an index of vectors ---------- */
+  S['vector-search-3d'] = function () {
+    var topics = [
+      { col: 'blu', at: [-1.8, 0.9, -1.2], name: 'returns', docs: ['refund policy', 'return window: 30 days', 'damaged item returns', 'exchange rules'] },
+      { col: 'grn', at: [1.8, 1.0, -0.9], name: 'delivery', docs: ['shipping times', 'delivery charges', 'track my order', 'international shipping'] },
+      { col: 'acc', at: [1.2, -1.2, 1.6], name: 'payments', docs: ['UPI and cards', 'EMI options', 'failed payment help'] },
+      { col: 'pur', at: [-1.5, -1.1, 1.5], name: 'account', docs: ['reset password', 'change email', 'delete account'] }
+    ];
+    var r = rng(17), docs = [];
+    topics.forEach(function (tp) { tp.docs.forEach(function (d) { docs.push({ w: d, col: tp.col, p: [tp.at[0] * 1.25 + (r() - 0.5) * 2.0, tp.at[1] * 1.25 + (r() - 0.5) * 1.5, tp.at[2] * 1.25 + (r() - 0.5) * 2.0] }); }); });
+    var refund = docs[0], win = docs[1];
+    var q = { w: 'Q: "Can I get my money back?"', p: [refund.p[0] * 0.75 + win.p[0] * 0.25 + 0.15, refund.p[1] * 0.75 + win.p[1] * 0.25 + 0.25, refund.p[2] * 0.75 + win.p[2] * 0.25] };
+    var near = docs.map(function (d) { return { d: d, k: Math.hypot(d.p[0] - q.p[0], d.p[1] - q.p[1], d.p[2] - q.p[2]) }; }).sort(function (a, b) { return a.k - b.k; }).slice(0, 3);
+    return {
+      aspect: 0.6, period: 12, still: 9, yaw: 0.4, pitch: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, showQ = seg(t, 2.5, 3.2), showN = seg(t, 4, 5), items = [];
+        docs.forEach(function (d) {
+          var s = P.proj(d.p[0], d.p[1], d.p[2]), hit = showN > 0 && near.some(function (n) { return n.d === d; });
+          items.push({ z: s[2], fn: function () {
+            c.globalAlpha = showN > 0 && !hit ? 0.45 : 1;
+            P.ball(s[0], s[1], (hit ? 7 : 5.5) * s[3], C[d.col]);
+            c.fillStyle = hit ? C.ink : C.text; c.font = (hit ? '600 ' : '400 ') + '12px system-ui, sans-serif'; c.textAlign = 'left'; c.fillText(d.w, s[0] + 8, s[1] + 4);
+            c.globalAlpha = 1;
+          } });
+        });
+        items.sort(function (a, b) { return b.z - a.z; });
+        var sq = P.proj(q.p[0], q.p[1], q.p[2]);
+        if (showN > 0) near.forEach(function (n) { c.globalAlpha = showN; P.line(q.p, n.d.p, C.ink, 1.4, [4, 4]); c.globalAlpha = 1; });
+        items.forEach(function (it) { it.fn(); });
+        if (showQ > 0) { c.globalAlpha = showQ; P.ball(sq[0], sq[1], 8, C.ink); c.fillStyle = C.ink; c.font = '700 13px system-ui, sans-serif'; c.textAlign = 'left'; c.fillText(q.w, sq[0] + 10, sq[1] - 8); c.globalAlpha = 1; }
+        P.hud(t < 2.5 ? ['Every chunk of your documents is stored as an embedding vector', 'chunks about the same topic sit close together'] : t < 4 ? ['The question is turned into a vector the same way…'] : ['…and the 3 nearest chunks are retrieved and given to the model:', near.map(function (n) { return n.d.w; }).join(' · ')]);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
@@ -230,6 +510,33 @@
         g.addColorStop(0, mix(hex(col) ? col : '#888888', '#FFFFFF', 0.55)); g.addColorStop(1, col);
         c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
       },
+      line: function (a, b, col, w, dash) {
+        var p = P.proj(a[0], a[1], a[2]), q = P.proj(b[0], b[1], b[2]);
+        c.strokeStyle = col; c.lineWidth = w || 1.5; if (dash) c.setLineDash(dash);
+        c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
+      },
+      arrow: function (a, b, col, w) {
+        var p = P.proj(a[0], a[1], a[2]), q = P.proj(b[0], b[1], b[2]);
+        var ang = Math.atan2(q[1] - p[1], q[0] - p[0]), L = Math.hypot(q[0] - p[0], q[1] - p[1]), h = Math.min(12, L * 0.4);
+        c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 2.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0] - Math.cos(ang) * h * 0.6, q[1] - Math.sin(ang) * h * 0.6); c.stroke();
+        c.beginPath(); c.moveTo(q[0], q[1]);
+        c.lineTo(q[0] - h * Math.cos(ang - 0.42), q[1] - h * Math.sin(ang - 0.42));
+        c.lineTo(q[0] - h * Math.cos(ang + 0.42), q[1] - h * Math.sin(ang + 0.42)); c.closePath(); c.fill();
+      },
+      poly: function (pts3, fill, stroke, alpha) {
+        var ps = pts3.map(function (v) { return P.proj(v[0], v[1], v[2]); });
+        c.beginPath(); c.moveTo(ps[0][0], ps[0][1]); for (var i = 1; i < ps.length; i++) c.lineTo(ps[i][0], ps[i][1]); c.closePath();
+        if (fill) { c.globalAlpha = alpha == null ? 1 : alpha; c.fillStyle = fill; c.fill(); c.globalAlpha = 1; }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+      },
+      depth: function (pts3) { var z = 0; pts3.forEach(function (v) { z += P.proj(v[0], v[1], v[2])[2]; }); return z / pts3.length; },
+      axes: function (n, labels) {
+        var C = P.col, L = labels || ['x', 'y', 'z'];
+        [[[n, 0, 0], L[0]], [[0, n, 0], L[1]], [[0, 0, n], L[2]]].forEach(function (a) {
+          P.line([0, 0, 0], a[0], C.muted, 1.2); var t = P.proj(a[0][0] * 1.08, a[0][1] * 1.08, a[0][2] * 1.08); P.label(a[1], [t[0], t[1] + 4], C.muted);
+        });
+      },
       label: function (s, p, col, bold) {
         c.fillStyle = col; c.font = (bold ? '700 ' : '500 ') + '12px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(s, p[0], p[1]);
       },
@@ -251,7 +558,7 @@
       if (!on) { last = null; return; }
       var dt = last == null ? 0 : Math.min(0.1, (ts - last) / 1000); last = ts;
       acc += dt;
-      if (!touched && !dragging) yaw += dt * 0.12;
+      if (!touched && !dragging) yaw += dt * 0.12 * (sc.spin == null ? 1 : sc.spin);
       render();
       if (!reduce) requestAnimationFrame(frame);
     }
