@@ -23,7 +23,7 @@ Copying sounds pointless. The **bottleneck** is what makes it useful. With 64 in
 
 ## Train one
 
-The digits dataset: 64 pixels per image. We squeeze each image to 2 numbers, and then to 8. This block trains two small networks, so it takes several seconds.
+The digits dataset: 64 pixels per image. We squeeze each image to 2 numbers, and then to 8. This block trains two small networks. In the browser that takes about a minute, so press Run and wait for the output.
 
 ```python
 import numpy as np
