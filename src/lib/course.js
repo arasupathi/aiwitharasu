@@ -8,7 +8,7 @@ import { stages as roadmap } from '../data/roadmap.js';
 import { labs } from '../data/labs.js';
 import { quizzes } from '../data/quizzes/index.js';
 
-export const stageColours = ['#FF7A6B', '#FFC94D', '#4DA8FF', '#3DD6A0', '#A98BFF', '#FF8FC7'];
+export const stageColours = ['#FF7A6B', '#FFC94D', '#4DA8FF', '#3DD6A0', '#A98BFF', '#FF8FC7', '#FF9F45', '#38D4E0', '#8FD14F'];
 
 export const minutesOf = (l) => Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200));
 
