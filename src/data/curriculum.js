@@ -74,7 +74,11 @@ export const curriculum = [
       'Forecast time series and detect anomalies',
     ],
     sections: [
-      { title: 'Start here', lessons: ['ml-algorithms-map'] },
+      { title: 'Start here', lessons: ['ml-algorithms-map', 'ml-02-what-a-model-is'] },
+      { title: 'Predicting numbers and categories', lessons: ['ml-03-linear-regression', 'ml-04-classification'] },
+      { title: 'More model families', lessons: ['ml-05-decision-trees-and-forests', 'ml-06-k-nearest-neighbours', 'ml-07-clustering-k-means'] },
+      { title: 'Judging and improving models', lessons: ['ml-08-validation-and-cross-validation', 'ml-09-measuring-a-model', 'ml-10-features-and-feature-engineering'] },
+      { title: 'Put it together', lessons: ['ml-11-first-end-to-end-project'] },
     ],
     courses: ['lra', 'lgr', 'tea', 'knb', 'svm', 'uns', 'tsa'],
     practice: [
@@ -92,6 +96,9 @@ export const curriculum = [
     ],
     sections: [
       { title: 'Start here', lessons: ['deep-learning-map'] },
+      { title: 'How a network works', lessons: ['dl-02-the-artificial-neuron', 'dl-03-layers-and-the-forward-pass', 'dl-04-activation-functions'] },
+      { title: 'How a network learns', lessons: ['dl-05-loss-and-gradient-descent', 'dl-06-backpropagation', 'dl-07-training-in-practice'] },
+      { title: 'Architectures', lessons: ['dl-08-convolutional-networks', 'dl-09-sequences-rnns-to-transformers'] },
     ],
     courses: ['nn', 'seq'],
     practice: [{ label: 'Draw a digit for a neural network', href: '/practice/draw-a-digit/' }],
