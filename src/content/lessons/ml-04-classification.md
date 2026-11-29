@@ -29,7 +29,11 @@ Where exactly does the model switch from one class to the other? At the points w
 
 <figure class="anim" data-anim="decision-boundary" aria-label="Orange squares (students who failed) in the lower left and green circles (who passed) in the upper right. A black line starts at a poor angle and, as training steps count up, rotates and moves until it separates the two groups, while the accuracy rises."><figcaption>A real logistic regression training on this data. Each training step moves the boundary so that fewer points fall on the wrong side.</figcaption></figure>
 
+<figure class="anim3d" data-anim3d="sigmoid-surface" aria-label="A smooth S-shaped surface over two features rises from orange (probability near 0) to green (probability near 1). Green points sit on top at height 1 and orange points on the floor at 0. A dashed line marks where the surface crosses 0.5."><figcaption>The same model in 3D: the height is the probability. Drag to turn it. Its 0.5 contour, seen from above, is the straight decision boundary.</figcaption></figure>
+
 Because the boundary is straight, logistic regression is a **linear classifier**. If the classes are separated by a curve, you either add curved features or use a model that can bend, such as a decision tree (next lesson) or a neural network (Stage 5).
+
+<figure class="anim3d" data-anim3d="kernel-lift" aria-label="Green points in a disc surrounded by a ring of orange points on a flat floor. The points rise to a height equal to their squared distance from the centre, forming a bowl, and then a flat plane appears that separates the low green points from the high orange ones."><figcaption>Adding a curved feature (distance from the centre, squared) lifts the points into 3D, where a flat plane separates them. Drag to turn it. This trick is the idea behind kernel methods such as support vector machines.</figcaption></figure>
 
 ## How it learns: log loss
 

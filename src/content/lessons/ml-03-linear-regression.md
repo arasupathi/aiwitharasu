@@ -26,6 +26,8 @@ Real predictions use several inputs. A flat's price depends on size, age, floor 
 
 With two features the "line" becomes a flat sheet (a plane); with more, a flat surface in more dimensions that we cannot draw but the maths handles the same way.
 
+<figure class="anim3d" data-anim3d="regression-plane" aria-label="Blue points in 3D with size and age along the floor and price as height. An orange plane starts flat, then tilts into place through the middle of the points, with short orange lines showing each point&#39;s residual, while the error shrinks."><figcaption>Two features: the model is a plane, fitted by least squares. Drag to turn it and see the residuals from every side.</figcaption></figure>
+
 ```python
 import numpy as np
 from sklearn.linear_model import LinearRegression

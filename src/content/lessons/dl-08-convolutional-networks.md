@@ -79,6 +79,8 @@ A CNN repeats **convolution → ReLU → pooling** several times. Each layer's f
 
 At the end, the final feature maps are flattened and passed to one or two dense layers with a softmax, which outputs a probability for each class. The whole network, filters included, is trained with backpropagation, exactly as in lesson 5.6.
 
+<figure class="anim3d" data-anim3d="cnn-volume" aria-label="A row of 3D blocks from left to right: a thin, tall input image; a thicker block of 16 feature maps; a smaller pooled block; a thicker block of 32 maps; a smaller pooled block; then a thin dense layer and a small output layer. The blocks light up one after another."><figcaption>A small CNN for digit images, drawn to shape. Drag to turn it. Each convolution adds more feature maps; each pooling step makes them smaller.</figcaption></figure>
+
 ## Far fewer parameters
 
 ```python

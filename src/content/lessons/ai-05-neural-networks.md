@@ -32,6 +32,8 @@ When data goes in, a signal flows forward through the layers, each layer transfo
 
 <figure class="anim" data-anim="network" aria-label="A network of four layers: three input nodes, two hidden layers of five nodes and two output nodes. Pulses travel along the connections layer by layer, nodes light up, and the outputs show cat 0.92 and dog 0.08."><figcaption>A forward pass: the signal flows layer by layer from the inputs to the outputs, here giving a probability for each class.</figcaption></figure>
 
+<figure class="anim3d" data-anim3d="network-3d" aria-label="A 3D network: four input neurons, two hidden layers of nine neurons and two outputs. Pulses travel left to right and the neurons light up layer by layer."><figcaption>The same idea in 3D: every neuron connects to every neuron in the next layer. Drag to turn it.</figcaption></figure>
+
 A network is "deep" when it has many hidden layers, which is where **deep learning** gets its name. Today's large models have dozens to over a hundred layers and billions of weights.
 
 ## How the network learns: backpropagation

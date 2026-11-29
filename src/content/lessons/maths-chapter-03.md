@@ -28,6 +28,8 @@ $$
 
 The matrix turned the arrow (1, 2) into the arrow (4, 7). A matrix is a machine that **transforms** vectors: it can stretch, rotate or flip them.
 
+<figure class="anim3d" data-anim3d="matrix-cube" aria-label="A grey unit cube in 3D. A blue copy of it is stretched, then sheared, then rotated as three different matrices are applied, and an orange arrow inside it moves with it."><figcaption>A 3 × 3 matrix applied to every point of a cube: a stretch, a shear and a rotation. Drag to turn the view.</figcaption></figure>
+
 **Size rule:** the number of columns in the matrix must equal the number of components in the vector.
 
 ### 3.3 Matrix times matrix

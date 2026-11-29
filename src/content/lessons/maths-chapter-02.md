@@ -25,6 +25,8 @@ $$
 
 As arrows: walk along the first arrow, then the second. Subtraction works the same way: (5, 7) − (2, 3) = (3, 4).
 
+<figure class="anim3d" data-anim3d="vectors-3d" aria-label="Three axes in 3D. A blue arrow a and an orange arrow b start at the origin. Arrow b slides so that it starts at the tip of a, then a green arrow from the origin to the end of b appears, labelled a + b."><figcaption>Vectors with 3 components are arrows in 3D. Drag to turn the space. Adding means walking along one arrow, then the other.</figcaption></figure>
+
 ### 2.3 Multiplying by a number (scaling)
 
 Multiply every component by the number. The number is called a **scalar**, because it scales the arrow.

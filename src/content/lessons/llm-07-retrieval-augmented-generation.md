@@ -69,6 +69,8 @@ for c in chunks[:3]:
 
 Production systems usually embed each chunk with an embedding model (lesson 6.3) and store the vectors in a vector index. Many also combine that with a classic **keyword** search, because exact words such as product codes or names matter. This is called **hybrid search**.
 
+<figure class="anim3d" data-anim3d="vector-search-3d" aria-label="Labelled points in 3D for chunks of a shop&#39;s help documents, grouped into returns, delivery, payments and account. A question point, Can I get my money back, appears near the returns group, and dashed lines connect it to the three nearest chunks."><figcaption>Vector search, the "R" in RAG. Drag to turn the space. The question becomes a vector, and the chunks closest to it are retrieved.</figcaption></figure>
+
 Here we build the keyword part from scratch with **TF-IDF**, which needs no model at all:
 
 - **TF** (term frequency): how often a word appears in this chunk.

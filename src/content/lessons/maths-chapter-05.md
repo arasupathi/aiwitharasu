@@ -60,6 +60,8 @@ Imagine heights and weights of 100 students plotted as dots. The cloud is long a
 
 Project every dot onto that one line (Chapter 4's shadow) and two numbers per student become one, with little information lost. This is how ML squeezes data with hundreds of features down to a few.
 
+<figure class="anim3d" data-anim3d="pca-3d" aria-label="A long, thin, tilted cloud of blue points in 3D. Three arrows appear: a long orange one along the cloud (PC1), a shorter green one (PC2) and a tiny purple one (PC3). Then a green plane appears and all the points flatten onto it."><figcaption>PCA in 3D: find the directions of greatest spread, then drop the one with almost none. Drag to turn the cloud and see how flat it really is.</figcaption></figure>
+
 ### Try it
 
 1. Is (1, 0) an eigenvector of \[\[4, 0\], \[0, 7\]\]? If yes, what is λ?

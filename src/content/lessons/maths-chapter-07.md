@@ -35,6 +35,8 @@ In the example, ∇f at (1, 2) is (8, 7).
 1. The gradient points in the direction of **steepest climb**.
 2. So **minus** the gradient points steepest **downhill**. To reduce error, step that way (Chapter 10).
 
+<figure class="anim3d" data-anim3d="gradient-arrows" aria-label="A bowl-shaped surface. Small black arrows on it all point uphill, longer where it is steeper. Then at one point an orange arrow points uphill and a green arrow points straight downhill."><figcaption>The gradient at every point of a surface. Drag to turn it. Orange is the gradient (uphill); green is minus the gradient, the direction gradient descent steps.</figcaption></figure>
+
 ### 7.3 Vector and matrix calculus (the shorthand)
 
 When the inputs form a vector **w** = (w₁, w₂, …, wₙ), we still take one partial derivative per component. A few results come up again and again:
