@@ -31,7 +31,7 @@ const pageTitle = title ? `${title} | ${siteName}` : `${siteName}: learn AI from
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 
-const stageColours = ['#FF7A6B', '#FFC94D', '#4DA8FF', '#3DD6A0', '#A98BFF', '#FF8FC7'];
+const stageColours = ['#FF7A6B', '#FFC94D', '#4DA8FF', '#3DD6A0', '#A98BFF', '#FF8FC7', '#FF9F45', '#38D4E0', '#8FD14F'];
 const activeStage = stage ?? (path.match(/^\/learn\/stage-(\d)\//)?.[1] ? Number(path.match(/^\/learn\/stage-(\d)\//)[1]) : null);
 const is = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
 
@@ -50,7 +50,7 @@ const ic = (k: keyof typeof icons) => `<svg viewBox="0 0 24 24" aria-hidden="tru
 
 const defaultCrumbs: Crumb[] = (() => {
   if (path === '/') return [{ label: 'Home' }];
-  const map: Record<string, string> = { learn: 'Learn', labs: 'Interactive courses', practice: 'Practice', news: 'AI this week', glossary: 'Glossary', about: 'About', roadmap: 'Roadmap' };
+  const map: Record<string, string> = { learn: 'Learn', labs: 'Interactive courses', practice: 'Practice', news: 'AI this week', glossary: 'Glossary', paths: 'Learning paths', about: 'About', roadmap: 'Roadmap' };
   const first = path.split('/').filter(Boolean)[0];
   return [{ label: map[first] ?? (title || 'Page') }];
 })();
@@ -134,6 +134,7 @@ const trail = crumbs ?? defaultCrumbs;
         <span class="side-label">Start</span>
         <a href="/" aria-current={is('/') ? 'page' : undefined}><Fragment set:html={ic('home')} />Home</a>
         <a href="/roadmap/" aria-current={is('/roadmap/') ? 'page' : undefined}><Fragment set:html={ic('map')} />Course roadmap</a>
+        <a href="/paths/" aria-current={is('/paths/') ? 'page' : undefined}><Fragment set:html={ic('target')} />Learning paths</a>
 
 
         <span class="side-label">The course</span>
