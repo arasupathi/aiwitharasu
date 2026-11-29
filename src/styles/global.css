@@ -440,3 +440,10 @@ html.is-dark .i-sun { display: block; } html.is-dark .i-moon { display: none; }
   .lr-meta { grid-column: 2; }
   .foot-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- 3D figures (anim3d.js) ---- */
+.prose figure.anim3d { margin: 28px 0; padding: 12px 12px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; position: relative; }
+.prose figure.anim3d figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.5; padding-right: 88px; }
+.anim3d-canvas { display: block; width: 100%; border-radius: 8px; background: var(--ground); cursor: grab; touch-action: pan-y; }
+.anim3d-canvas:active { cursor: grabbing; }
+.anim3d-hint { position: absolute; right: 22px; top: 20px; font: 500 12px var(--body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; pointer-events: none; }
