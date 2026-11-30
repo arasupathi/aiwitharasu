@@ -143,6 +143,8 @@ print(stock[1, 2], stock[:, 0], stock[0])
 
 **What happened:** `axis=0` means "collapse the rows", giving one total per column; `axis=1` means "collapse the columns", giving one total per row. Indexing uses `[row, column]`. `stock[:, 0]` means "every row, column 0", using the slicing you learned for lists in [Chapter 9](/learn/python-09-lists-and-tuples/).
 
+<figure class="anim3d" data-anim3d="ndarray-3d" aria-label="A two by three grid of tiles holding the numbers 2, 5, 1 in the first row and 7, 3, 8 in the second. Arrows mark axis 0 running down the rows and axis 1 running across the columns. The rows are added to give a new row 9, 8, 9. Then the columns are added to give a new column 8, 18. Then one tile, and then one column, is raised to show indexing."><figcaption>The `stock` array from the code above. Drag to turn it. The axis you name in `sum(axis=...)` is the one that disappears.</figcaption></figure>
+
 That is enough NumPy to understand pandas. Let us move on to real tables.
 
 ## pandas: tables in Python

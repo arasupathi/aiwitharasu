@@ -81,6 +81,8 @@ for b in (1, 4, 16, 64):
 
 Larger batches raise throughput a great deal, and each request's batch takes longer to compute. The right batch size is the largest one that still meets the latency target. Serving software does this automatically, under the name **dynamic batching**.
 
+<figure class="anim3d" data-anim3d="serving-3d" aria-label="Two lanes of balls moving left to right, each ball a request, towards a platform marked model. In the first lane the model takes one request at a time and a long queue builds up. In the second lane the model takes up to eight waiting requests together, and the queue stays short."><figcaption>The same traffic served two ways, using the model timing from the code above. Drag to turn it. One at a time, the model can finish 45 requests a second while 100 arrive, so the queue grows without limit. In batches it keeps up.</figcaption></figure>
+
 ## Caching: do not compute the same answer twice
 
 If the same input arrives repeatedly, store the result and return it immediately the next time. In real traffic a few inputs are very common and most are rare, so even a small cache can answer a large share of requests.

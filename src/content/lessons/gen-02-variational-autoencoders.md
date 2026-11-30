@@ -32,6 +32,8 @@ To generate, we need two properties:
                     to mean 0, spread 1                  output should match input
 ```
 
+<figure class="anim3d" data-anim3d="latent-3d" aria-label="A flat latent space with three groups of coloured points, each under a small hill. At first the groups are far apart with empty flat ground between them and a cross marks a random point in the empty part. Then the groups move to the centre and the hills merge into one landscape. Finally a ball travels in a straight line from one group to another."><figcaption>The latent space of a plain autoencoder, then of a VAE. Drag to turn it. Height shows where the decoder has been trained. The VAE closes the gaps, so a point picked at random lands somewhere the decoder understands.</figcaption></figure>
+
 ## The loss has two parts
 
 $$\text{loss} = \underbrace{\text{reconstruction error}}_{\text{rebuild the input}} + \underbrace{D_{\text{KL}}\big(\mathcal{N}(\mu, \sigma^2)\,\|\,\mathcal{N}(0, 1)\big)}_{\text{stay near the standard normal}}$$

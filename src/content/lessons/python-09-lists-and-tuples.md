@@ -539,6 +539,8 @@ print(a)
 
 **What happened:** `a` and `b` are two names for one list. Changing it through `b` changes what you see through `a`. This is called **aliasing**. With numbers and strings you never noticed this, because they cannot be changed in place; any "change" makes a new value. With mutable lists, it matters.
 
+<figure class="anim3d" data-anim3d="names-3d" aria-label="On the left, small plates labelled a, b and c are names. On the right, rows of blocks are list objects. The name a points to a list holding 1, 2, 3. The name b then points to the same list. A block holding 4 is added and both names still point at that one list. Then a second list appears as a copy with the name c, and a block holding 99 is added to the copy only."><figcaption>Names and lists. Drag to turn it. A name is a label that points at an object. `b = a` adds a label; only `.copy()` makes a second list.</figcaption></figure>
+
 You can check whether two names point to the very same object with `is`:
 
 ```python

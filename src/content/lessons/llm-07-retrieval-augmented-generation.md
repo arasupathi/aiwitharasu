@@ -74,7 +74,7 @@ Production systems usually embed each chunk with an embedding model (lesson 6.3)
 Here we build the keyword part from scratch with **TF-IDF**, which needs no model at all:
 
 - **TF** (term frequency): how often a word appears in this chunk.
-- **IDF** (inverse document frequency): $\log\frac{N}{\text{number of chunks containing the word}}$. Words that appear everywhere ("the", "is") get a weight near zero; rare, specific words get a high weight.
+- **IDF** (inverse document frequency): $\log\frac{N}{n_w}$, where $N$ is the number of chunks and $n_w$ is the number of chunks containing the word. Words that appear everywhere ("the", "is") get a weight near zero; rare, specific words get a high weight.
 
 Each chunk becomes a vector of TF × IDF weights, and we compare vectors with cosine similarity, exactly as with embeddings.
 

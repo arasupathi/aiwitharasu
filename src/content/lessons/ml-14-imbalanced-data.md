@@ -91,6 +91,8 @@ for threshold in (0.5, 0.3, 0.2, 0.1, 0.05):
 
 Each row is a different operating point of the **same** model. Choose it from the costs in your problem: what does a missed positive cost, and what does a false alarm cost? If a missed fraud costs a hundred times more than a needless check, a low threshold is the right choice.
 
+<figure class="anim3d" data-anim3d="threshold-3d" aria-label="Two rows of bars along a score axis. The back row is a large hill of 900 negatives at low scores. The front row is a small hill of 100 positives at higher scores, overlapping the first. A vertical wall marks the threshold and slides from right to left. As it moves, more of the small hill falls on the &quot;yes&quot; side and so does part of the large hill. Recall rises and precision falls."><figcaption>One model, many thresholds. Drag to turn it. Everything to the right of the wall is predicted "yes". So that the small hill is visible, this figure uses 1 positive in 10 and draws the positives' bars four times taller.</figcaption></figure>
+
 ## Fix 3: resampling
 
 You can also change the training data:

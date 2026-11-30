@@ -105,6 +105,8 @@ The first token can only look at itself, the second at the first two, and so on.
 
 One attention calculation captures one kind of relationship. A transformer runs several in parallel, called **heads**, each with its own $W_q$, $W_k$, $W_v$. One head might track which noun a pronoun refers to, another might track the previous word, another the subject of the sentence. The heads' outputs are joined side by side and mixed by one more learned matrix. This is **multi-head attention**.
 
+<figure class="anim3d" data-anim3d="attention-3d" aria-label="The seven words of the sentence &quot;The cat sat because it was tired&quot; in two rows, one row per attention head. One word at a time is marked as the word that is looking. Bars over each word show how much attention it receives, and arcs join the looking word to the others. In the first row the word &quot;it&quot; sends most of its attention to &quot;cat&quot;. In the second row each word attends mostly to the word before it."><figcaption>Two heads reading the same sentence. Drag to turn it. A taller bar and a thicker arc mean more attention. The weights here are chosen by hand to show the idea; a trained model learns its own.</figcaption></figure>
+
 ```python
 def attention_head(X, d_k, seed):
     r = np.random.default_rng(seed)

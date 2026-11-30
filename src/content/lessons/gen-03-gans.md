@@ -28,6 +28,8 @@ They are trained in turns:
 
 A common picture is a forger and a detective. The forger improves because the detective catches the flaws, and the detective improves because the forgeries get better. If all goes well, the fakes end up indistinguishable from real data and the discriminator can only guess.
 
+<figure class="anim3d" data-anim3d="gan-3d" aria-label="A surface over a flat area, with blue balls for real data in two groups and orange balls for generated fakes. The surface is high where the discriminator scores a point as real and low where it scores it as fake. The orange balls move across the area until they sit among the blue ones, and the surface flattens to one level."><figcaption>The contest as a landscape. Drag to turn it. The height is the discriminator's score, and the generator moves its fakes uphill on that surface. When the fakes match the real data the surface is flat at 0.5, which means the discriminator is guessing.</figcaption></figure>
+
 There is no "reconstruction error" here. The generator is never told what the right output is, only whether its output passes. That is why GAN images are sharp: an average of several plausible images would look blurry, and the discriminator would spot that at once.
 
 ## A tiny GAN in NumPy

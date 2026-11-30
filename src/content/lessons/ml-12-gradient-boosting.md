@@ -28,6 +28,8 @@ The fraction is the **learning rate**. Small steps mean each tree corrects only 
              + 0.1 × tree 3 ...
 ```
 
+<figure class="anim3d" data-anim3d="boosting-3d" aria-label="A grid of columns under a cloud of dots. The dots mark the true values, which form a wavy surface. All columns start at the same height, the average. Step by step the columns rise or fall in blocks, each step moving them closer to the dots, while the printed error falls."><figcaption>Boosting, one small tree at a time. Drag to turn it. Each tree here makes a single cut, so it can only raise one side and lower the other. Sixteen such steps, each added at half strength, already follow the curved surface.</figcaption></figure>
+
 ## Build it from scratch
 
 The data is a curve with noise. One small tree cannot follow it. Watch what a hundred of them do together.

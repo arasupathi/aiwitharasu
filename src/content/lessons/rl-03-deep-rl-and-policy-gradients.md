@@ -119,6 +119,8 @@ At the very start the agent moves left or right with equal probability. Within t
 
 The two squares on the left have the lowest probabilities. A policy that already works rarely goes there, so it gets little practice in those squares. Again, RL learns about what it experiences.
 
+<figure class="anim3d" data-anim3d="policy-3d" aria-label="A corridor of seven squares. The left end is marked minus one and the right end plus one. Over each of the five inner squares stand two bars: the chance of stepping left and the chance of stepping right. They start equal. A ball walks the corridor again and again, and the bars for stepping right grow until they are much taller than the others."><figcaption>REINFORCE on the corridor. Drag to turn it. Each bar pair is the policy in one square. The squares near the reward learn first, because episodes that pass through them end well most often.</figcaption></figure>
+
 ## Actor-critic: use both
 
 Pure policy gradients are noisy, because a whole episode's return is a rough signal for each single action. **Actor-critic** methods combine the two families:

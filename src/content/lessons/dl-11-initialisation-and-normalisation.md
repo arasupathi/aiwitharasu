@@ -45,6 +45,8 @@ for label, std in [("too small (0.03)", 0.03), ("too large (0.15)", 0.15), ("He:
 
 With weights that are slightly too small, the signal has all but vanished by layer 30. Slightly too large, and it has exploded. With the third choice it stays in the same range through all thirty layers.
 
+<figure class="anim3d" data-anim3d="signal-3d" aria-label="Three rows of thirty bars, one bar per layer, with height on a log scale showing the spread of the activations. In the first row the bars shrink steadily to almost nothing. In the middle row they stay level near a dashed line marking a spread of one. In the third row they grow steadily to millions."><figcaption>The numbers from the code above, for all thirty layers. Drag to turn it. The height is on a log scale, so a steady slope means the signal is multiplied by the same factor at every layer.</figcaption></figure>
+
 ## Fix 1: initialise by the layer's size
 
 The right spread for the starting weights depends on how many inputs a neuron has, written $n_{\text{in}}$. A neuron adds up $n_{\text{in}}$ terms, so the more inputs, the smaller each weight must be to keep the sum's size steady.
