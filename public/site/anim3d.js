@@ -1165,6 +1165,369 @@
     };
   };
 
+  /* ---------- 7.3: a GAN, fakes drifting onto the real data while the critic's surface flattens ---------- */
+  S['gan-3d'] = function () {
+    var A = [-1.5, -0.9], B = [1.4, 1.1], S0 = [0.9, -2.0], r = rng(21), real = [], fake = [], i;
+    function g() { return (r() + r() + r() + r() - 2) * 0.87; }
+    for (i = 0; i < 40; i++) { var m = i % 2 ? A : B; real.push([m[0] + g() * 0.9, m[1] + g() * 0.9]); }
+    for (i = 0; i < 40; i++) { var m2 = i % 2 ? A : B; fake.push({ s: [S0[0] + g() * 0.6, S0[1] + g() * 0.6], e: [m2[0] + g() * 0.9, m2[1] + g() * 0.9], d: r() * 0.2 }); }
+    function bump(x, z, cx, cz, s) { return Math.exp(-((x - cx) * (x - cx) + (z - cz) * (z - cz)) / (2 * s * s)); }
+    var H = 1.3;
+    return {
+      aspect: 0.6, period: 15, still: 6.5, yaw: -0.5, pitch: 0.66,
+      draw: function (c, t, P) {
+        var C = P.col, u = ease(seg(t, 2.5, 10.5)), items = [];
+        var fa = [lerp(S0[0], A[0], u), lerp(S0[1], A[1], u)], fb = [lerp(S0[0], B[0], u), lerp(S0[1], B[1], u)], fs = lerp(0.32, 0.47, u), k = 0.2209 / (fs * fs);
+        // the discriminator's best possible score at each place: real density / (real + fake density)
+        function D(x, z) { var pr = bump(x, z, A[0], A[1], 0.47) + bump(x, z, B[0], B[1], 0.47), pf = (bump(x, z, fa[0], fa[1], fs) + bump(x, z, fb[0], fb[1], fs)) * k; return (pr + 0.02) / (pr + pf + 0.04); }
+        surfaceItems(items, P, C, D, 20, 3, H, function (v) { return mix(C.acc, C.blu, clamp(v, 0, 1)); }, C.dark ? 0.5 : 0.4);
+        real.forEach(function (p) { var s = P.proj(p[0], D(p[0], p[1]) * H + 0.06, p[1]); items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], 4.2 * s[3], C.blu); } }); });
+        fake.forEach(function (f) {
+          var w = ease(clamp(u * 1.2 - f.d, 0, 1)), x = lerp(f.s[0], f.e[0], w), z = lerp(f.s[1], f.e[1], w), s = P.proj(x, D(x, z) * H + 0.06, z);
+          items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], 4.2 * s[3], C.acc); } });
+        });
+        paint(items);
+        P.hud(t < 2.5 ? ['Blue: real data.  Orange: the generator\'s first fakes', 'surface height = the discriminator\'s score. High means "this looks real"'] :
+          u < 0.98 ? ['The generator follows the discriminator\'s slope uphill', 'so the fakes drift towards the places scored as real'] :
+          ['The fakes now sit on the real data, and the surface is flat at 0.5', 'the discriminator can no longer tell them apart: it can only guess']);
+      }
+    };
+  };
+
+  /* ---------- 7.2: a VAE's latent space, gaps closing so that every point decodes to something ---------- */
+  S['latent-3d'] = function () {
+    var r = rng(5), cls = [{ a: 1.57, col: 'blu', n: 'digit 0' }, { a: 3.67, col: 'grn', n: 'digit 1' }, { a: 5.76, col: 'pur', n: 'digit 7' }], pts = [], H = 1.25;
+    function g() { return (r() + r() + r() + r() - 2) * 1.73; }
+    cls.forEach(function (k, ci) { for (var i = 0; i < 16; i++) pts.push({ ci: ci, o: [g(), g()] }); });
+    var probe = [0.15, -0.35];
+    return {
+      aspect: 0.6, period: 16, still: 12, yaw: 0.35, pitch: 0.66,
+      draw: function (c, t, P) {
+        var C = P.col, u = ease(seg(t, 3.5, 7.5)), R = lerp(2.25, 0.95, u), sg = lerp(0.24, 0.62, u), items = [];
+        var cen = cls.map(function (k) { return [Math.cos(k.a) * R, Math.sin(k.a) * R]; });
+        function f(x, z) { var v = 0; cen.forEach(function (m) { v += Math.exp(-((x - m[0]) * (x - m[0]) + (z - m[1]) * (z - m[1])) / (2 * sg * sg)); }); return Math.min(1, v) * lerp(1, 0.8, u); }
+        surfaceItems(items, P, C, f, 22, 3, H, function (v) { return mix(C.line, C.acc, clamp(v * 1.15, 0, 1)); }, C.dark ? 0.55 : 0.5);
+        pts.forEach(function (p) {
+          var x = cen[p.ci][0] + p.o[0] * sg * 0.75, z = cen[p.ci][1] + p.o[1] * sg * 0.75, s = P.proj(x, f(x, z) * H + 0.05, z);
+          items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], 3.8 * s[3], C[cls[p.ci].col]); } });
+        });
+        paint(items);
+        cls.forEach(function (k, ci) { var p = P.proj(cen[ci][0], f(cen[ci][0], cen[ci][1]) * H + 0.45, cen[ci][1]); P.label(k.n, [p[0], p[1]], C[k.col], true); });
+        if (t < 9) {
+          var hp = f(probe[0], probe[1]), s0 = P.proj(probe[0], hp * H + 0.08, probe[1]);
+          c.strokeStyle = C.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s0[0] - 6, s0[1] - 6); c.lineTo(s0[0] + 6, s0[1] + 6); c.moveTo(s0[0] + 6, s0[1] - 6); c.lineTo(s0[0] - 6, s0[1] + 6); c.stroke();
+          P.label(hp < 0.25 ? 'a random point: nothing here' : 'the same point: now it decodes', [s0[0], s0[1] + 24], C.ink, true);
+        } else {
+          var w = ease(seg(t, 9.5, 14)), x = lerp(cen[0][0], cen[1][0], w), z = lerp(cen[0][1], cen[1][1], w), s1 = P.proj(x, f(x, z) * H + 0.1, z);
+          P.line([cen[0][0], f(cen[0][0], cen[0][1]) * H + 0.1, cen[0][1]], [cen[1][0], f(cen[1][0], cen[1][1]) * H + 0.1, cen[1][1]], C.ink, 1.2, [4, 4]);
+          P.ball(s1[0], s1[1], 7, C.ink);
+          P.label(w < 0.2 ? 'decodes to a 0' : w > 0.8 ? 'decodes to a 1' : 'decodes to a blend', [s1[0], s1[1] - 14], C.ink, true);
+        }
+        P.hud(t < 3.5 ? ['A plain autoencoder: the codes sit in separate islands', 'between the islands the decoder has seen nothing, so a random point is useless'] :
+          t < 9 ? ['The VAE: each code becomes a small cloud, and all are pulled to the centre', 'the gaps close. Now any point near the centre decodes to something sensible'] :
+          ['A smooth space: walk from one code to another', 'every point on the way decodes to an in-between image']);
+      }
+    };
+  };
+
+  /* ---------- 6.4: attention, one word looking at the others, two heads ---------- */
+  S['attention-3d'] = function () {
+    var tok = ['The', 'cat', 'sat', 'because', 'it', 'was', 'tired'], n = tok.length, Q = [4, 6, 2];
+    // illustrative weights (each row sums to 1): head 1 looks for what the word refers to, head 2 looks at the previous word
+    var H1 = { 4: [0.03, 0.62, 0.05, 0.04, 0.12, 0.04, 0.10], 6: [0.02, 0.45, 0.03, 0.03, 0.30, 0.05, 0.12], 2: [0.05, 0.60, 0.20, 0.03, 0.04, 0.03, 0.05] };
+    function h2(q) { var w = []; for (var j = 0; j < n; j++) w.push(j === q - 1 ? 0.7 : j === q ? 0.15 : 0.03); return w; }
+    var heads = [{ z: -0.95, col: 'acc', w: function (q) { return H1[q]; } }, { z: 0.95, col: 'blu', w: h2 }], SL = 3.4;
+    function xs(j) { return (j - (n - 1) / 2) * 1.12; }
+    var Y0 = -0.75;
+    return {
+      aspect: 0.58, period: SL * 3 + 0.01, still: 1.6, yaw: -0.3, pitch: 0.5, sway: 0.2,
+      draw: function (c, t, P) {
+        var C = P.col, k = Math.min(2, Math.floor(t / SL)), q = Q[k], q0 = Q[(k + 2) % 3], f = t < SL ? 1 : ease(seg(t - k * SL, 0, 0.7)), items = [], arcs = [];
+        heads.forEach(function (hd) {
+          var wa = hd.w(q0), wb = hd.w(q);
+          for (var j = 0; j < n; j++) {
+            var w = lerp(wa[j], wb[j], f);
+            (function (x, z, h, col, al) { var w2 = 0.22, tp = [[x - w2, Y0 + h, z - w2], [x + w2, Y0 + h, z - w2], [x + w2, Y0 + h, z + w2], [x - w2, Y0 + h, z + w2]], bt = tp.map(function (v) { return [v[0], Y0, v[2]]; });
+              for (var e = 0; e < 4; e++) (function (q) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(col, C.ink, 0.28), rgba(C.surf, 0.5), al); } }); })([bt[e], bt[(e + 1) % 4], tp[(e + 1) % 4], tp[e]]);
+              items.push({ z: P.depth(tp) - 0.02, fn: function () { P.poly(tp, col, rgba(C.surf, 0.6), al); } });
+            })(xs(j), hd.z, 0.03 + w * 2.1, C[hd.col], 0.3 + 0.7 * clamp(w * 2.2, 0, 1));
+            arcs.push({ hd: hd, j: j, w: w });
+          }
+        });
+        paint(items);
+        arcs.forEach(function (a) {
+          if (a.w < 0.04 || a.j === q) return;
+          var x0 = xs(q), x1 = xs(a.j), hgt = 0.7 + 0.22 * Math.abs(x1 - x0);
+          c.strokeStyle = C[a.hd.col]; c.globalAlpha = 0.25 + 0.75 * clamp(a.w * 1.6, 0, 1) * f; c.lineWidth = 0.6 + a.w * 7; c.beginPath();
+          for (var s = 0; s <= 16; s++) { var v = s / 16, p = P.proj(lerp(x0, x1, v), Y0 + 0.05 + 4 * hgt * v * (1 - v) + (0.03 + a.w * 2.1) * v, a.hd.z); if (s === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }
+          c.stroke(); c.globalAlpha = 1;
+        });
+        heads.forEach(function (hd, hi) {
+          for (var j = 0; j < n; j++) {
+            var p = P.proj(xs(j), Y0, hd.z + 0.55); c.font = (j === q ? '700 ' : '500 ') + (P.W < 420 ? '9.5px' : '12px') + ' system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = j === q ? C.ink : C.text; c.fillText(tok[j], p[0], p[1] + 4);
+          }
+          var m = P.proj(xs(q), Y0 + 0.05, hd.z); P.ball(m[0], m[1], 5.5 * m[3], C.ink);
+          var l = P.proj(xs(0) - 0.95, Y0 + 0.1, hd.z); P.label(hi === 0 ? 'head 1' : 'head 2', [Math.max(24, l[0]), l[1]], C[hd.col], true);
+        });
+        P.hud(['The word "' + tok[q] + '" is looking.  Bar height = how much attention it pays to each word',
+          'head 1 (orange) finds what the word refers to;  head 2 (blue) looks at the word before it']);
+      }
+    };
+  };
+
+  /* ---------- 4.12: gradient boosting, a surface built from small steps ---------- */
+  S['boosting-3d'] = function () {
+    var G = 14, R = 2.6, cell = 2 * R / G, T = [], F = [], snaps = [], errs = [], i, j, LR = 0.5, H = 0.62;
+    function ctr(i) { return -R + (i + 0.5) * cell; }
+    var sum = 0;
+    for (i = 0; i < G; i++) { T.push([]); for (j = 0; j < G; j++) { var v = 0.9 * Math.sin(1.3 * ctr(i)) + 0.6 * Math.cos(1.1 * ctr(j)) + 1.7; T[i].push(v); sum += v; } }
+    for (i = 0; i < G; i++) { F.push([]); for (j = 0; j < G; j++) F[i].push(sum / (G * G)); }
+    function snap() { var e = 0; snaps.push(F.map(function (x) { return x.slice(); })); for (var a = 0; a < G; a++) for (var b = 0; b < G; b++) e += (T[a][b] - F[a][b]) * (T[a][b] - F[a][b]); errs.push(Math.sqrt(e / (G * G))); }
+    snap();
+    for (var k = 0; k < 16; k++) {
+      // one depth-1 tree: the single cut (on x or on z) that best explains what is still wrong
+      var best = null;
+      for (var ax = 0; ax < 2; ax++) for (var th = 1; th < G; th++) {
+        var sl = 0, sr = 0, nl = 0, nr = 0;
+        for (i = 0; i < G; i++) for (j = 0; j < G; j++) { var res = T[i][j] - F[i][j]; if ((ax ? j : i) < th) { sl += res; nl++; } else { sr += res; nr++; } }
+        var gain = sl * sl / nl + sr * sr / nr;
+        if (!best || gain > best.gain) best = { gain: gain, ax: ax, th: th, l: sl / nl, r: sr / nr };
+      }
+      for (i = 0; i < G; i++) for (j = 0; j < G; j++) F[i][j] += LR * ((best.ax ? j : i) < best.th ? best.l : best.r);
+      snap();
+    }
+    var SW = 0.75, T0 = 1.8;
+    return {
+      aspect: 0.6, period: T0 + snaps.length * SW + 3.5, still: T0 + snaps.length * SW + 1, yaw: -0.62, pitch: 0.62,
+      draw: function (c, t, P) {
+        var C = P.col, f = clamp((t - T0) / SW, 0, snaps.length - 1), k0 = Math.floor(f), k1 = Math.min(k0 + 1, snaps.length - 1), fr = ease(f - k0), items = [];
+        for (var i = 0; i < G; i++) for (var j = 0; j < G; j++) {
+          var h = lerp(snaps[k0][i][j], snaps[k1][i][j], fr);
+          boxItems(items, P, C, ctr(i), ctr(j), cell * 0.47, h * H, mix(C.blu, C.acc, clamp((h - 0.4) / 2.6, 0, 1)), 0.92);
+        }
+        paint(items);
+        for (i = 0; i < G; i++) for (j = 0; j < G; j++) { var s = P.proj(ctr(i), T[i][j] * H + 0.03, ctr(j)); P.dot(s[0], s[1], 1.9 * s[3], C.ink); }
+        var kk = fr > 0.5 ? k1 : k0;
+        P.hud(t < T0 ? ['Start: predict the average everywhere.  Error ' + errs[0].toFixed(2), 'the dots are the true values the model is trying to reach'] :
+          ['After ' + kk + ' small tree' + (kk === 1 ? '' : 's') + ':  error ' + errs[kk].toFixed(2), 'each tree makes one cut and adds a step where the model was too low or too high']);
+      }
+    };
+  };
+
+  /* ---------- 4.14: imbalanced data, sliding the decision threshold ---------- */
+  S['threshold-3d'] = function () {
+    function erf(x) { var s = x < 0 ? -1 : 1; x = Math.abs(x); var u = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * u - 1.453152027) * u) + 1.421413741) * u - 0.284496736) * u + 0.254829592) * u * Math.exp(-x * x)); }
+    function cdf(x, m, s) { return 0.5 * (1 + erf((x - m) / (s * 1.41421356))); }
+    var NN = 900, NP = 100, MN = -0.9, SN = 0.75, MP = 0.9, SP = 0.8, B = 26, X0 = -3.25, BW = 0.25, neg = [], pos = [], i, top = 0;
+    for (i = 0; i < B; i++) { var a = X0 + i * BW; neg.push(NN * (cdf(a + BW, MN, SN) - cdf(a, MN, SN))); pos.push(NP * (cdf(a + BW, MP, SP) - cdf(a, MP, SP))); top = Math.max(top, neg[i]); }
+    return {
+      aspect: 0.58, period: 15, still: 9, yaw: -0.3, pitch: 0.42, sway: 0.18,
+      draw: function (c, t, P) {
+        var C = P.col, thr = t < 3 ? 1.5 : lerp(1.5, -0.25, ease(seg(t, 3, 11))), items = [], K = 2.0 / top;
+        for (var i = 0; i < B; i++) {
+          var x = X0 + (i + 0.5) * BW, yes = x > thr;
+          if (neg[i] > 0.4) boxItems(items, P, C, x, 0.5, BW * 0.46, neg[i] * K, yes ? C.text : C.blu, 0.95);
+          if (pos[i] > 0.4) boxItems(items, P, C, x, -0.5, BW * 0.46, pos[i] * K * 4, yes ? C.acc : mix(C.acc, C.surf, 0.6), 0.95);
+        }
+        var wall = [[thr, 0, -1.5], [thr, 2.2, -1.5], [thr, 2.2, 1.5], [thr, 0, 1.5]];
+        items.push({ z: P.depth(wall), fn: function () { P.poly(wall, C.ink, C.ink, 0.13); } });
+        paint(items);
+        var tp = NP * (1 - cdf(thr, MP, SP)), fp = NN * (1 - cdf(thr, MN, SN)), rec = tp / NP, pre = tp / (tp + fp), acc = (tp + NN - fp) / (NN + NP);
+        var w = P.proj(thr, 2.38, 0); P.label('threshold', [w[0], w[1]], C.ink, true);
+        var y = P.proj(thr + 0.95, 2.0, 0); P.label('predict "yes" →', [y[0], y[1]], C.muted);
+        var ln = P.proj(-2.3, neg[4] * K + 1.2, 0.5); P.label('900 negatives', [ln[0], ln[1]], C.blu, true);
+        var lp = P.proj(2.6, 1.0, -0.5); P.label('100 positives', [lp[0], lp[1]], C.acc, true);
+        P.hud(['recall ' + Math.round(rec * 100) + '%   precision ' + Math.round(pre * 100) + '%   accuracy ' + Math.round(acc * 100) + '%',
+          t < 3 ? 'high threshold: few false alarms, but most positives are missed (pale bars)' :
+          'lower threshold: more positives caught, more false alarms (grey)']);
+      }
+    };
+  };
+
+  /* ---------- 5.11: a signal passing through 30 layers with three choices of starting weights ---------- */
+  S['signal-3d'] = function () {
+    // spread of the activations after each of 30 ReLU layers, from the lesson's own code (256 neurons per layer)
+    var D = [
+      [0.281, 0.0959, 0.0343, 0.0115, 0.0041, 0.00158, 0.000508, 0.000164, 6.01e-05, 2.04e-05, 6.84e-06, 2.3e-06, 8.26e-07, 2.88e-07, 8.81e-08, 3.04e-08, 1.08e-08, 3.7e-09, 1.27e-09, 4.53e-10, 1.46e-10, 5.01e-11, 1.58e-11, 5.49e-12, 1.91e-12, 7.17e-13, 2.85e-13, 9.38e-14, 2.96e-14, 1.02e-14],
+      [0.821, 0.805, 0.812, 0.813, 0.837, 0.792, 0.76, 0.715, 0.718, 0.677, 0.736, 0.8, 0.869, 1.01, 1, 0.969, 0.956, 0.975, 0.924, 0.915, 1.03, 1.07, 0.963, 0.921, 0.931, 0.856, 0.782, 0.807, 0.847, 0.904],
+      [1.4, 2.44, 4.01, 7, 11.7, 19.7, 33.3, 54.3, 89.2, 146, 257, 453, 780, 1290, 2090, 3420, 5510, 8600, 13300, 24800, 43500, 66300, 105000, 156000, 276000, 451000, 732000, 1230000, 2120000, 3710000]
+    ];
+    var rows = [{ z: -1.15, col: 'blu', n: 'weights too small', e: '0.00000000000001' }, { z: 0, col: 'grn', n: 'He initialisation', e: '0.9' }, { z: 1.15, col: 'acc', n: 'weights too large', e: '3.7 million' }], L = 30, ST = 0.26, T0 = 1.5;
+    function hh(v) { return clamp((Math.log(v) / Math.LN10 + 15) / 22, 0.004, 1) * 2.3; }
+    function xs(l) { return -3.3 + l * (4.6 / (L - 1)); }
+    return {
+      aspect: 0.58, period: T0 + L * ST + 4, still: T0 + L * ST + 1, yaw: -0.42, pitch: 0.5, sway: 0.18,
+      draw: function (c, t, P) {
+        var C = P.col, front = clamp((t - T0) / ST, 0, L), items = [], one = hh(1);
+        rows.forEach(function (rw, ri) {
+          for (var l = 0; l < L; l++) { var g = clamp(front - l, 0, 1); if (g <= 0) break; boxItems(items, P, C, xs(l), rw.z, 0.075, hh(D[ri][l]) * ease(g), C[rw.col], 0.95); }
+        });
+        paint(items);
+        rows.forEach(function (rw, ri) {
+          P.line([xs(0) - 0.15, one, rw.z], [xs(L - 1) + 0.15, one, rw.z], C.muted, 1, [3, 4]);
+          var done = front >= L, e = P.proj(xs(L - 1) + 0.5, done ? Math.max(0.1, hh(D[ri][L - 1]) - 0.1) : 0.1, rw.z); c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = C[rw.col]; var lab = (P.W < 420 ? rw.n.replace('weights ', '').replace(' initialisation', '') : rw.n) + (done ? ': ' + (P.W < 420 && ri === 0 ? '1e-14' : rw.e) : ''); if (P.W < 420) c.font = '700 10px system-ui, sans-serif'; c.fillText(lab, Math.min(e[0], P.W - 6 - c.measureText(lab).width), e[1] + 4);
+        });
+        var d = P.proj(xs(0) - 0.2, one + 0.12, -1.15); P.label('spread = 1', [Math.max(32, d[0] - 26), d[1] + 4], C.muted);
+        var ly = Math.min(L, Math.max(1, Math.ceil(front)));
+        P.hud(t < T0 ? ['The same data goes into three 30-layer networks', 'bar height = spread of the activations after each layer (log scale)'] :
+          front < L ? ['Layer ' + ly + ' of 30', 'a little too small and the signal fades; a little too large and it explodes'] :
+          ['After 30 layers: the spread of the signal', 'only the weights scaled to the layer size keep it near 1']);
+      }
+    };
+  };
+
+  /* ---------- 8.3: a policy learned by REINFORCE on the seven-square corridor ---------- */
+  S['policy-3d'] = function () {
+    var r = rng(11), th = [0, 0, 0, 0, 0, 0, 0], snaps = [], paths = [], base = 0, EP = 200, EVERY = 5;
+    function pr(s) { return 1 / (1 + Math.exp(-th[s])); }
+    function episode() {
+      var s = 3, tr = [], path = [3];
+      for (var k = 0; k < 40 && s > 0 && s < 6; k++) { var a = r() < pr(s) ? 1 : 0, ns = s + (a ? 1 : -1), rew = ns === 6 ? 1 : ns === 0 ? -1 : -0.02; tr.push([s, a, rew]); s = ns; path.push(s); }
+      return { tr: tr, path: path };
+    }
+    for (var e = 0; e <= EP; e++) {
+      var ep = episode();
+      if (e % EVERY === 0) { snaps.push(th.map(function (v, s) { return 1 / (1 + Math.exp(-v)); })); paths.push(ep.path); }
+      var G = 0, ret = [];
+      for (var k = ep.tr.length - 1; k >= 0; k--) { G += ep.tr[k][2]; ret[k] = G; }
+      ep.tr.forEach(function (x, k2) { th[x[0]] += 0.25 * (ret[k2] - base) * (x[1] - pr(x[0])); });
+      base += 0.1 * (ret[0] - base);
+    }
+    var SW = 0.38, T0 = 1.8;
+    function xs(s) { return (s - 3) * 1.0; }
+    return {
+      aspect: 0.56, period: T0 + snaps.length * SW + 3.5, still: T0 + snaps.length * SW + 1, yaw: -0.25, pitch: 0.55, sway: 0.18,
+      draw: function (c, t, P) {
+        var C = P.col, f = clamp((t - T0) / SW, 0, snaps.length - 1), k0 = Math.floor(f), k1 = Math.min(k0 + 1, snaps.length - 1), fr = f - k0, items = [];
+        for (var s = 0; s < 7; s++) {
+          var tile = [[xs(s) - 0.46, 0, -0.85], [xs(s) + 0.46, 0, -0.85], [xs(s) + 0.46, 0, 0.85], [xs(s) - 0.46, 0, 0.85]];
+          (function (q, col) { items.push({ z: P.depth(q) + 0.5, fn: function () { P.poly(q, col, C.line, 0.9); } }); })(tile, s === 0 ? mix(C.acc, C.surf, 0.55) : s === 6 ? mix(C.grn, C.surf, 0.55) : C.surf);
+          if (s > 0 && s < 6) {
+            var p = lerp(snaps[k0][s], snaps[k1][s], fr);
+            boxItems(items, P, C, xs(s) - 0.2, 0.38, 0.17, 0.02 + (1 - p) * 1.7, C.pur, 0.95);
+            boxItems(items, P, C, xs(s) + 0.2, 0.38, 0.17, 0.02 + p * 1.7, C.grn, 0.95);
+          }
+        }
+        paint(items);
+        var path = paths[k0], u = clamp(fr * (path.length - 1), 0, path.length - 1), a = Math.floor(u), b = Math.min(a + 1, path.length - 1), ax = lerp(xs(path[a]), xs(path[b]), u - a), ag = P.proj(ax, 0.22, -0.4);
+        if (t >= T0) P.ball(ag[0], ag[1], 8 * ag[3], C.ink);
+        var l0 = P.proj(xs(0), 0.05, -0.2), l6 = P.proj(xs(6), 0.05, -0.2); P.label('−1', [l0[0], l0[1] + 4], C.ink, true); P.label('+1', [l6[0], l6[1] + 4], C.ink, true);
+        var st = P.proj(xs(3), 0, -1.2); P.label('start', [st[0], st[1] + 4], C.muted, true);
+        var epn = k0 * EVERY, mid = lerp(snaps[k0][3], snaps[k1][3], fr);
+        P.hud(t < T0 ? ['A corridor. In each square the policy holds two chances: step left (purple) or right (green)', 'at first both are 50%'] :
+          ['Episode ' + epn + ':  chance of stepping right from the start square = ' + Math.round(mid * 100) + '%',
+            f < snaps.length - 1 ? 'after each episode, actions that were followed by a high return become more likely' : 'the policy now heads right from every square']);
+      }
+    };
+  };
+
+  /* ---------- 9.2: serving, one request at a time against batches ---------- */
+  S['serving-3d'] = function () {
+    var N = 60, GAP = 10, lanes = [{ z: 1.0, cap: 1, col: 'acc', n: 'one at a time' }, { z: -1.0, cap: 8, col: 'grn', n: 'batches of up to 8' }];
+    lanes.forEach(function (ln) {
+      // model time: 20 ms plus 2 ms per item in the batch (the lesson's numbers)
+      var a = [], s = [], f = [], bi = [], free = 0, i = 0, j;
+      for (j = 0; j < N; j++) a.push(j * GAP);
+      while (i < N) { var st = Math.max(free, a[i]), k = 0; while (i + k < N && k < ln.cap && a[i + k] <= st) k++; var en = st + 20 + 2 * k; for (j = 0; j < k; j++) { s[i + j] = st; f[i + j] = en; bi[i + j] = j; } free = en; i += k; }
+      ln.a = a; ln.s = s; ln.f = f; ln.bi = bi;
+    });
+    var Y0 = -0.9, MS = 50, T0 = 1.5, END = (N * GAP + 60) / MS;
+    return {
+      aspect: 0.56, period: T0 + END + 3, still: T0 + 7, yaw: -0.2, pitch: 0.5, sway: 0.15,
+      draw: function (c, t, P) {
+        var C = P.col, tau = Math.max(0, t - T0) * MS, items = [], stats = [];
+        lanes.forEach(function (ln) {
+          (function (z) { var q = [[0.5, Y0, z - 0.55], [1.6, Y0, z - 0.55], [1.6, Y0, z + 0.55], [0.5, Y0, z + 0.55]]; items.push({ z: P.depth(q) + 0.6, fn: function () { P.poly(q, mix(C.line, C.ink, 0.12), C.muted, 1); } }); })(ln.z);
+          var done = 0, wait = 0;
+          for (var i = 0; i < N; i++) {
+            var x, y = 0.22, al = 1;
+            if (tau < ln.a[i] - 14) continue;
+            if (tau >= ln.f[i] + 14) { done++; continue; }
+            if (tau >= ln.f[i]) { done++; x = lerp(1.8, 3.5, (tau - ln.f[i]) / 14); al = 1 - (tau - ln.f[i]) / 14; }
+            else if (tau >= ln.s[i]) { x = 0.82 + 0.46 * Math.floor(ln.bi[i] / 4); y = 0.22 + 0.36 * (ln.bi[i] % 4); }
+            else {
+              var slot = 0; for (var j = 0; j < i; j++) if (ln.s[j] > tau) slot++;
+              var qx = Math.max(-3.4, 0.05 - 0.36 * slot);
+              if (tau < ln.a[i]) x = lerp(-3.7, qx, (tau - (ln.a[i] - 14)) / 14); else { x = qx; wait++; }
+            }
+            (function (x, y, al) { var s = P.proj(x, Y0 + y, ln.z); items.push({ z: s[2] - 0.2, fn: function () { c.globalAlpha = clamp(al, 0, 1); P.ball(s[0], s[1], 7 * s[3], C[ln.col]); c.globalAlpha = 1; } }); })(x, y, al);
+          }
+          stats.push(done + ' done, ' + wait + ' waiting');
+        });
+        paint(items);
+        lanes.forEach(function (ln) { var m = P.proj(1.05, Y0, ln.z - 0.72); P.label('model', [m[0], m[1] + 4], C.muted); });
+        P.hud(['100 requests arrive each second (shown in slow motion).  Time: ' + Math.round(Math.min(tau, N * GAP + 60)) + ' ms',
+          'orange, one at a time: ' + stats[0] + '.   green, in batches: ' + stats[1]]);
+      }
+    };
+  };
+
+  /* ---------- 2.28: a NumPy array, its two axes and indexing ---------- */
+  S['ndarray-3d'] = function () {
+    var A = [[2, 5, 1], [7, 3, 8]], s0 = [9, 8, 9], s1 = [8, 18], D = 1.12;
+    function cx(j) { return (j - 1) * D - 0.4; } function cz(i) { return (0.5 - i) * D + 0.3; }
+    function num(c, P, C, s, x, y, z, col) { var p = P.proj(x, y, z); c.font = '700 15px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col || C.ink; c.fillText(s, p[0], p[1] + 5); }
+    return {
+      aspect: 0.58, period: 17, still: 5.5, yaw: -0.35, pitch: 0.78, sway: 0.18,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], labs = [], ph = t < 3 ? 0 : t < 7 ? 1 : t < 11 ? 2 : t < 14 ? 3 : 4;
+        var u0 = ease(seg(t, 3.3, 5)), u1 = ease(seg(t, 7.3, 9));
+        for (var i = 0; i < 2; i++) for (var j = 0; j < 3; j++) {
+          var hot = (ph === 3 && i === 1 && j === 2) || (ph === 4 && j === 0), h = hot ? 0.75 : 0.14;
+          boxItems(items, P, C, cx(j), cz(i), 0.5, h, hot ? C.acc : mix(C.blu, C.surf, 0.55), 1);
+          labs.push([String(A[i][j]), cx(j), h + 0.02, cz(i)]);
+          if (ph === 1 && u0 < 1) boxItems(items, P, C, cx(j), lerp(cz(i), cz(1) - D * 1.25, u0), 0.42, 0.14, C.grn, 0.45);
+          if (ph === 2 && u1 < 1) boxItems(items, P, C, lerp(cx(j), cx(2) + D * 1.25, u1), cz(i), 0.42, 0.14, C.pur, 0.45);
+        }
+        if (ph === 1 && u0 >= 1) for (j = 0; j < 3; j++) { boxItems(items, P, C, cx(j), cz(1) - D * 1.25, 0.5, 0.14, C.grn, 1); labs.push([String(s0[j]), cx(j), 0.16, cz(1) - D * 1.25]); }
+        if (ph === 2 && u1 >= 1) for (i = 0; i < 2; i++) { boxItems(items, P, C, cx(2) + D * 1.25, cz(i), 0.5, 0.14, C.pur, 1); labs.push([String(s1[i]), cx(2) + D * 1.25, 0.16, cz(i)]); }
+        paint(items);
+        labs.forEach(function (l) { num(c, P, C, l[0], l[1], l[2], l[3]); });
+        var ax0 = cx(0) - 0.95, az1 = cz(0) + 0.95;
+        P.arrow([ax0, 0, cz(0) + 0.4], [ax0, 0, cz(1) - 0.45], ph === 1 ? C.grn : C.muted, ph === 1 ? 3 : 2);
+        P.arrow([cx(0) - 0.4, 0, az1], [cx(2) + 0.45, 0, az1], ph === 2 ? C.pur : C.muted, ph === 2 ? 3 : 2);
+        var a0 = P.proj(ax0 - 0.5, 0, cz(0.5)), a1 = P.proj(cx(1), 0, az1 + 0.3);
+        P.label('axis 0', [a0[0], a0[1]], ph === 1 ? C.grn : C.muted, true); P.label('axis 1', [a1[0], a1[1]], ph === 2 ? C.pur : C.muted, true);
+        P.hud(ph === 0 ? ['stock.shape is (2, 3): 2 rows and 3 columns', 'axis 0 runs down the rows, axis 1 runs across the columns'] :
+          ph === 1 ? ['stock.sum(axis=0)  gives  [9 8 9]', 'axis 0 is collapsed: the rows are added together, leaving one total per column'] :
+          ph === 2 ? ['stock.sum(axis=1)  gives  [ 8 18]', 'axis 1 is collapsed: the columns are added together, leaving one total per row'] :
+          ph === 3 ? ['stock[1, 2]  gives  8', 'row 1, column 2. Counting starts at 0'] :
+          ['stock[:, 0]  gives  [2 7]', 'every row, column 0']);
+      }
+    };
+  };
+
+  /* ---------- 2.9: two names for one list, and what a copy changes ---------- */
+  S['names-3d'] = function () {
+    var NX = -2.7, LX = -0.3, DX = 0.66;
+    function plate(items, P, C, z, col) { boxItems(items, P, C, NX, z, 0.3, 0.14, col, 1); }
+    function txt(c, P, s, x, y, z, col, font) { var p = P.proj(x, y, z); c.font = font || '700 14px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col; c.fillText(s, p[0], p[1] + 5); }
+    return {
+      aspect: 0.56, period: 18, still: 8, yaw: -0.22, pitch: 0.62, sway: 0.15,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], labs = [], ph = t < 3 ? 0 : t < 6 ? 1 : t < 9.5 ? 2 : t < 12.5 ? 3 : 4;
+        var L1 = [1, 2, 3], L2 = [1, 2, 3, 4], z1 = -0.55, z2 = 1.35;
+        if (ph >= 2) L1.push(4); if (ph >= 4) L2.push(99);
+        var pop1 = ph === 2 ? ease(seg(t, 6.3, 7.1)) : 1, pop2 = ph === 4 ? ease(seg(t, 12.8, 13.6)) : 1, in2 = ph === 3 ? ease(seg(t, 9.8, 10.8)) : 1;
+        L1.forEach(function (v, k) { var g = k === 3 ? pop1 : 1; boxItems(items, P, C, LX + k * DX, z1, 0.28, 0.55 * g, k === 3 ? C.acc : C.blu, 1); if (g > 0.6) labs.push([String(v), LX + k * DX, 0.57, z1]); });
+        if (ph >= 3) L2.forEach(function (v, k) { var g = k === 4 ? pop2 : in2; boxItems(items, P, C, LX + k * DX, z2, 0.28, 0.55 * g, k === 4 ? C.acc : C.grn, 1); if (g > 0.6) labs.push([String(v), LX + k * DX, 0.57, z2]); });
+        plate(items, P, C, -1.0, C.pur); if (ph >= 1) plate(items, P, C, 0.0, C.pur); if (ph >= 3) plate(items, P, C, 1.35, C.pur);
+        paint(items);
+        labs.forEach(function (l) { txt(c, P, l[0], l[1], l[2], l[3], '#FFFFFF'); });
+        txt(c, P, 'a', NX, 0.16, -1.0, '#FFFFFF');
+        P.arrow([NX + 0.4, 0.15, -1.0], [LX - 0.4, 0.3, z1 - 0.1], C.ink, 2.2);
+        if (ph >= 1) { txt(c, P, 'b', NX, 0.16, 0.0, '#FFFFFF'); c.globalAlpha = ph === 1 ? ease(seg(t, 3.2, 4)) : 1; P.arrow([NX + 0.4, 0.15, 0.0], [LX - 0.4, 0.3, z1 + 0.1], C.ink, 2.2); c.globalAlpha = 1; }
+        if (ph >= 3) { txt(c, P, 'c', NX, 0.16, 1.35, '#FFFFFF'); c.globalAlpha = in2; P.arrow([NX + 0.4, 0.15, 1.35], [LX - 0.4, 0.3, z2], C.ink, 2.2); c.globalAlpha = 1; }
+        var n = P.proj(NX, 0, -1.75), o = P.proj(LX + DX * 1.5, 0, -1.45); P.label('names', [n[0], n[1]], C.muted, true); P.label('list objects in memory', [o[0], o[1]], C.muted, true);
+        P.hud(ph === 0 ? ['a = [1, 2, 3]', 'Python makes one list object and attaches the name a to it'] :
+          ph === 1 ? ['b = a', 'no new list is made: b is a second name for the same list'] :
+          ph === 2 ? ['b.append(4)', 'the one list changes, so print(a) shows [1, 2, 3, 4] too'] :
+          ph === 3 ? ['c = a.copy()', 'now a second, separate list exists, with the same contents'] :
+          ['c.append(99)', 'only the copy changes: a and b are still [1, 2, 3, 4]']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
@@ -1181,7 +1544,7 @@
     var yaw = sc.yaw || 0, pitch = sc.pitch || 0.4, dragging = false, touched = false, lastX = 0, lastY = 0;
     function size() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = cv.clientWidth || 600; Hh = Math.round(W * sc.aspect);
+      W = cv.clientWidth || 600; Hh = Math.round(W * sc.aspect * (W < 420 ? 1.35 : 1));   // phones: a taller canvas, so the wrapped caption lines sit above the scene
       cv.style.height = Hh + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
     }
     size();
@@ -1191,8 +1554,8 @@
         var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
         var x1 = x * cy - z * sy, z1 = x * sy + z * cy;
         var y2 = y * cp + z1 * sp, z2 = z1 * cp - y * sp;   // tilt the camera so it looks down on the scene
-        var d = 11, sc2 = Math.min(W, Hh * 1.45) / 8.4, k = d / (d + z2);
-        return [W / 2 + x1 * sc2 * k, Hh * 0.54 - y2 * sc2 * k, z2, k];
+        var d = 11, sc2 = Math.min(W * (W < 420 ? 0.92 : 1), Hh * 1.45) / 8.4, k = d / (d + z2);
+        return [W / 2 + x1 * sc2 * k, Hh * (W < 420 ? 0.6 : 0.54) - y2 * sc2 * k, z2, k];
       },
       dot: function (x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); },
       ball: function (x, y, r, col) {
@@ -1228,20 +1591,25 @@
         });
       },
       label: function (s, p, col, bold) {
-        c.fillStyle = col; c.font = (bold ? '700 ' : '500 ') + '12px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(s, p[0], p[1]);
+        c.fillStyle = col; c.font = (bold ? '700 ' : '500 ') + (W < 420 ? '10px' : '12px') + ' system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(s, p[0], p[1]);
       },
       hud: function (lines) {
         c.textAlign = 'left';
+        var y = 20;
         lines.forEach(function (s, i) {
           c.fillStyle = i === 0 ? P.col.ink : P.col.muted; c.font = (i === 0 ? '600 13px' : '400 12px') + ' system-ui, sans-serif';
-          var fs = i === 0 ? 13 : 12; while (fs > 9 && c.measureText(s).width > W - 20) { fs -= 0.5; c.font = (i === 0 ? '600 ' : '400 ') + fs + 'px system-ui, sans-serif'; }
-          c.fillText(s, 12, 20 + i * 17);
+          var words = String(s).split(' '), row = '';
+          words.forEach(function (w) {
+            var next = row ? row + ' ' + w : w;
+            if (row && c.measureText(next).width > W - 20) { c.fillText(row, 12, y); y += 15; row = w; } else row = next;
+          });
+          if (row) { c.fillText(row, 12, y); y += 17; }
         });
       }
     };
     var acc = 0, on = false, last = null;
     function render() {
-      P.col = colours();
+      P.col = colours(); P.W = W;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
       sc.draw(c, reduce ? sc.still : acc % sc.period, P);
     }
@@ -1249,7 +1617,7 @@
       if (!on) { last = null; return; }
       var dt = last == null ? 0 : Math.min(0.1, (ts - last) / 1000); last = ts;
       acc += dt;
-      if (!touched && !dragging) yaw += dt * 0.12 * (sc.spin == null ? 1 : sc.spin);
+      if (!touched && !dragging) { if (sc.sway) yaw = (sc.yaw || 0) + sc.sway * Math.sin(acc * 0.45); else yaw += dt * 0.12 * (sc.spin == null ? 1 : sc.spin); }   // sway: rock gently instead of turning all the way round
       render();
       if (!reduce) requestAnimationFrame(frame);
     }
