@@ -231,6 +231,8 @@ Look closely at the **MISS** line. The handbook says "Passwords", the question s
 - **Long context instead of RAG:** modern models accept very long prompts. If your whole document set fits comfortably, you can sometimes skip retrieval and include everything. It is simpler, but costs more per question and still benefits from clear structure.
 - **Fine-tuning** changes a model's style or teaches a narrow task. It is a poor way to add facts that change, because the facts get baked in and cannot be cited or updated easily.
 
+To go deeper, the group **RAG in depth** (lessons 6.19 to 6.23) covers why RAG needs a vector database, how the indexes work inside, filters and hybrid search, the products people use, and advanced RAG.
+
 ## Key takeaways
 
 - **RAG** = search your documents, put the best passages in the prompt, and ask the model to answer only from them.

@@ -114,6 +114,8 @@ You can get these from a dedicated vector database (for example Qdrant, Milvus, 
 - Store the **text and source** with each vector, so results can be shown and cited.
 - Keep a small set of test questions with known right answers and track **recall@k** whenever you change the index settings.
 
+To go deeper, the group **RAG in depth** (lessons 6.19 to 6.23) covers why RAG needs a vector database, how the indexes work inside, filters and hybrid search, the products people use, and advanced RAG.
+
 ## Key takeaways
 
 - A vector database finds the stored embeddings **nearest** to a query vector.
