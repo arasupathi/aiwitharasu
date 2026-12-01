@@ -127,6 +127,7 @@ export const curriculum = [
       { title: 'Bigger systems', lessons: ['llm-13-vector-databases', 'llm-14-multi-agent-systems', 'llm-15-model-context-protocol'] },
       { title: 'Safety and beyond text', lessons: ['llm-16-guardrails-and-safety', 'llm-17-multimodal-models'] },
       { title: 'Put it together', lessons: ['llm-18-project-document-assistant'] },
+      { title: 'RAG in depth', lessons: ['rag-01-why-rag-needs-a-vector-database', 'rag-02-inside-the-index-hnsw-and-compression', 'rag-03-filters-hybrid-search-and-reranking', 'rag-04-vector-databases-compared', 'rag-05-advanced-rag-and-evaluation'] },
     ],
     courses: [],
     practice: [
