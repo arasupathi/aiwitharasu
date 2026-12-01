@@ -1528,6 +1528,97 @@
     };
   };
 
+  /* ---------- 6.20: a search through the layers of an HNSW index ---------- */
+  S['hnsw-3d'] = function () {
+    var r = rng(254), N = 64, pts = [], i, j, LY = [0, 1.2, 2.4], R = 2.2;
+    for (i = 0; i < N; i++) pts.push([(r() * 2 - 1) * R, (r() * 2 - 1) * R]);
+    // layer membership: everything is in layer 0, the first 18 are also in layer 1, the first 5 also in layer 2
+    var count = [N, 18, 5], near = [5, 4, 3], links = [[], [], []], Q = [1.4, -1.2];
+    function d2(a, b) { return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]); }
+    for (var L = 0; L < 3; L++) for (i = 0; i < count[L]; i++) {
+      var o = []; for (j = 0; j < count[L]; j++) if (j !== i) o.push(j);
+      o.sort(function (a, b) { return d2(pts[i], pts[a]) - d2(pts[i], pts[b]); }); links[L][i] = o.slice(0, near[L]);
+    }
+    for (L = 0; L < 3; L++) for (i = 0; i < count[L]; i++) links[L][i].forEach(function (k) { if (links[L][k].indexOf(i) < 0) links[L][k].push(i); });
+    // the real greedy walk: start at the top-layer vector farthest from the query, always step to the linked vector nearest the query
+    var cur = 0, best = -1; for (i = 0; i < count[2]; i++) if (d2(pts[i], Q) > best) { best = d2(pts[i], Q); cur = i; }
+    var path = [{ n: cur, L: 2 }];
+    for (L = 2; L >= 0; L--) {
+      if (L < 2) path.push({ n: cur, L: L });
+      for (;;) { var nx = cur; links[L][cur].forEach(function (k) { if (d2(pts[k], Q) < d2(pts[nx], Q)) nx = k; }); if (nx === cur) break; cur = nx; path.push({ n: cur, L: L }); }
+    }
+    var hops = path.length - 1, ST = 0.85, T0 = 2;
+    function pos(p) { return [pts[p.n][0], LY[p.L], pts[p.n][1]]; }
+    return {
+      aspect: 0.66, period: T0 + hops * ST + 4, still: T0 + hops * ST + 1, yaw: -0.5, pitch: 0.42, sway: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, f = clamp((t - T0) / ST, 0, hops), k = Math.min(hops - 1, Math.floor(f)), fr = ease(f - k), cols = [C.blu, C.grn, C.acc], Y0 = -1.15;
+        function pr(v) { return P.proj(v[0], v[1] + Y0, v[2]); }
+        for (var L = 0; L < 3; L++) {
+          var q = [[-R - 0.3, LY[L] + Y0, -R - 0.3], [R + 0.3, LY[L] + Y0, -R - 0.3], [R + 0.3, LY[L] + Y0, R + 0.3], [-R - 0.3, LY[L] + Y0, R + 0.3]];
+          P.poly(q, cols[L], cols[L], C.dark ? 0.1 : 0.07);
+          c.strokeStyle = rgba(cols[L], L === 0 ? 0.3 : 0.55); c.lineWidth = 1;
+          for (var i = 0; i < count[L]; i++) links[L][i].forEach(function (j) { if (j > i) { var a = pr([pts[i][0], LY[L], pts[i][1]]), b = pr([pts[j][0], LY[L], pts[j][1]]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } });
+          for (i = 0; i < count[L]; i++) { var s = pr([pts[i][0], LY[L], pts[i][1]]); P.dot(s[0], s[1], (L === 0 ? 2.6 : 3.4) * s[3], cols[L]); }
+          var lb = pr([-R - 0.3, LY[L], R + 0.3]); c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'right'; c.fillStyle = cols[L];
+          c.fillText(L === 2 ? 'top layer: ' + count[2] + ' vectors' : L === 1 ? 'middle: ' + count[1] : 'bottom: all ' + N, lb[0] - 6, lb[1] + 4);
+        }
+        var q0 = pr([Q[0], 0, Q[1]]), q2 = pr([Q[0], LY[2], Q[1]]);
+        c.strokeStyle = C.pur; c.setLineDash([3, 4]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(q0[0], q0[1]); c.lineTo(q2[0], q2[1]); c.stroke(); c.setLineDash([]);
+        for (L = 0; L < 3; L++) { var qs = pr([Q[0], LY[L], Q[1]]); c.strokeStyle = C.pur; c.lineWidth = 2.4; c.beginPath(); c.moveTo(qs[0] - 5, qs[1] - 5); c.lineTo(qs[0] + 5, qs[1] + 5); c.moveTo(qs[0] + 5, qs[1] - 5); c.lineTo(qs[0] - 5, qs[1] + 5); c.stroke(); }
+        P.label('query', [q2[0], q2[1] - 12], C.pur, true);
+        if (t >= T0 - 1) {
+          c.strokeStyle = C.ink; c.lineWidth = 2.6; c.beginPath();
+          for (i = 0; i <= k; i++) { var a = pr(pos(path[i])); if (i === 0) c.moveTo(a[0], a[1]); else c.lineTo(a[0], a[1]); }
+          var A = pos(path[k]), B = pos(path[k + 1]), M = [lerp(A[0], B[0], fr), lerp(A[1], B[1], fr), lerp(A[2], B[2], fr)], m = pr(M);
+          if (t >= T0) c.lineTo(m[0], m[1]); c.stroke();
+          P.ball(m[0], m[1], 7 * m[3], C.ink);
+        }
+        var cl = path[Math.min(hops, Math.round(f))].L, done = f >= hops;
+        P.hud(t < T0 ? ['Three layers over the same vectors. The higher the layer, the fewer vectors and the longer the links', 'the search enters at the top'] :
+          done ? ['Arrived: ' + hops + ' steps, not ' + N + ' comparisons with every vector', 'the last hops were short ones among the query\'s near neighbours'] :
+          [cl === 2 ? 'Top layer: a few long hops towards the query' : cl === 1 ? 'Middle layer: drop down and keep going from the same vector' : 'Bottom layer: short hops among near neighbours',
+            'at every step, move to the linked vector that is closest to the query']);
+      }
+    };
+  };
+
+  /* ---------- 6.21: why filtering after the search returns too few results ---------- */
+  S['filter-3d'] = function () {
+    var r = rng(3), N = 280, pts = [], i, Q = [0.3, 1.2, 0.2];
+    function g() { return (r() + r() + r() - 1.5) * 1.5; }
+    for (i = 0; i < N; i++) pts.push({ p: [g() * 1.45, 1.2 + g() * 0.75, g() * 1.45], mine: r() < 0.12 });
+    function dist(a) { return Math.sqrt((a[0] - Q[0]) * (a[0] - Q[0]) + (a[1] - Q[1]) * (a[1] - Q[1]) + (a[2] - Q[2]) * (a[2] - Q[2])); }
+    var order = pts.map(function (p, i) { return i; }).sort(function (a, b) { return dist(pts[a].p) - dist(pts[b].p); });
+    var top10 = order.slice(0, 10), rad = dist(pts[order[9]].p), kept = top10.filter(function (i) { return pts[i].mine; }).length;
+    var mine10 = order.filter(function (i) { return pts[i].mine; }).slice(0, 10), inTop = {}, inMine = {};
+    top10.forEach(function (i) { inTop[i] = 1; }); mine10.forEach(function (i) { inMine[i] = 1; });
+    return {
+      aspect: 0.62, period: 17, still: 12.5, yaw: 0.4, pitch: 0.3,
+      draw: function (c, t, P) {
+        var C = P.col, ph = t < 2.5 ? 0 : t < 6.5 ? 1 : t < 10 ? 2 : 3, items = [], Y0 = -1.2;
+        var grow = ease(seg(t, 2.6, 4.6)), fade = ph === 2 ? ease(seg(t, 6.6, 8)) : ph === 3 ? 1 : 0, glow = ph === 3 ? ease(seg(t, 10.3, 11.6)) : 0;
+        pts.forEach(function (o, i) {
+          var s = P.proj(o.p[0], o.p[1] + Y0, o.p[2]), hit = ph >= 1 && ph < 3 && inTop[i] && grow > dist(o.p) / rad - 0.02;
+          var col = o.mine ? C.acc : C.muted, al = o.mine ? 1 : 0.5, rr = o.mine ? 3.6 : 2.8;
+          if (ph === 3) { if (!o.mine) al = 0.14; else if (inMine[i]) rr = 3.6 + 3 * glow; }
+          else if (hit) { rr = 5.5; if (!o.mine) al = 1 - 0.9 * fade; }
+          items.push({ z: s[2], fn: function () { c.globalAlpha = al; P.ball(s[0], s[1], rr * s[3], col); c.globalAlpha = 1; if ((hit && (o.mine || fade < 0.5)) || (ph === 3 && inMine[i] && glow > 0.3)) { c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(s[0], s[1], (rr + 2.5) * s[3], 0, 6.283); c.stroke(); } } });
+        });
+        paint(items);
+        var q = P.proj(Q[0], Q[1] + Y0, Q[2]); P.ball(q[0], q[1], 7 * q[3], C.pur); P.label('query', [q[0], q[1] - 14], C.pur, true);
+        if (ph === 1 || ph === 2) {
+          var e = P.proj(Q[0] + rad * grow, Q[1] + Y0, Q[2]), px = Math.abs(e[0] - q[0]) * 1.02;
+          c.strokeStyle = C.pur; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.globalAlpha = 1 - 0.7 * fade; c.beginPath(); c.arc(q[0], q[1], Math.max(1, px), 0, 6.283); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+        }
+        P.hud(ph === 0 ? ['Grey: other customers\' vectors.  Orange: this customer\'s (about 1 in 8 here)', 'the query asks for the 10 nearest that belong to this customer'] :
+          ph === 1 ? ['Search first: take the 10 nearest vectors, whoever owns them', kept + ' of the 10 belong to this customer'] :
+          ph === 2 ? ['Then filter: the other ' + (10 - kept) + ' are thrown away', 'the user asked for 10 results and gets ' + kept] :
+          ['Filter first: search only among this customer\'s vectors', 'all 10 results are usable']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
