@@ -181,7 +181,7 @@ ones = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
 
 def bit_search(q, keep=10):
     differing = ones[as_bits ^ np.packbits(q > 0)].sum(axis=1)       # number of bits that differ
-    return np.argsort(differing)[:keep]
+    return np.argsort(differing, kind="stable")[:keep]             # stable: ties keep their original order
 
 def bit_search_rescored(q, fetch):
     cand = bit_search(q, fetch)
