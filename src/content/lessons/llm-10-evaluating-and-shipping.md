@@ -6,7 +6,7 @@ stage: 6
 date: 2026-11-28
 ---
 
-You can now build features with prompts, retrieval, tools and agents. This last lesson of the stage is about the part that separates a demo from something people can rely on: **knowing whether it works**, keeping it **safe**, and keeping it **affordable**.
+You can now build features with prompts, retrieval, tools and agents. This lesson is about the part that separates a demo from something people can rely on: **knowing whether it works**, keeping it **safe**, and keeping it **affordable**.
 
 The Python on this page runs in your browser.
 
