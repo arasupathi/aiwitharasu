@@ -123,7 +123,7 @@ export const curriculum = [
       'Get structured data from a model, manage its context and memory, and judge an evaluation score',
     ],
     sections: [
-      { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-05-generating-text'] },
+      { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-24-parameters', 'llm-05-generating-text'] },
       { title: 'Building with LLMs', lessons: ['llm-06-prompting', 'llm-08-tool-use'] },
       { title: 'Agents and shipping', lessons: ['llm-09-ai-agents', 'llm-10-evaluating-and-shipping'] },
       { title: 'Customising and running models', lessons: ['llm-11-fine-tuning-and-lora', 'llm-12-running-models-locally'] },

@@ -130,7 +130,7 @@ export const terms = [
   { term: 'Overfitting', meaning: 'When a model learns the noise in its training data, so it scores well in training but badly on new data.', link: '/labs/linear-regression.html' },
   { term: 'p-value', meaning: 'The probability of seeing a result at least as extreme as the one observed, if there were no real effect.', link: '/learn/maths-chapter-12/' },
   { term: 'pandas', meaning: 'The main Python library for working with tables of data (DataFrames): loading, cleaning, grouping and summarising.', link: '/learn/python-28-data-analysis-with-numpy-pandas-and-matplotlib/' },
-  { term: 'Parameters', meaning: 'The numbers inside a model that training adjusts.' },
+  { term: 'Parameters', meaning: 'The numbers inside a model that training adjusts. A language model has billions, held in its embedding table and in the attention and feedforward matrices of each block.', link: '/learn/llm-24-parameters/' },
   { term: 'Parent-child retrieval', meaning: 'Searching over small chunks, then giving the model the larger section each matching chunk came from.', link: '/learn/rag-05-advanced-rag-and-evaluation/' },
   { term: 'Partial dependence', meaning: 'A way to show how a model\'s average prediction changes as one feature changes.', link: '/learn/ml-16-explaining-models/' },
   { term: 'PCA', meaning: 'Principal component analysis: finding the few directions that capture most of the variation in the data, to reduce the number of columns.', link: '/labs/unsupervised-learning.html' },
@@ -162,6 +162,7 @@ export const terms = [
   { term: 'Residual connection', meaning: 'A shortcut that adds a layer\'s input to its output. It gives gradients a direct path and makes very deep networks trainable.', link: '/learn/dl-11-initialisation-and-normalisation/' },
   { term: 'Reward', meaning: 'The number an environment gives a reinforcement learning agent to say how well it is doing.', link: '/learn/rl-01-what-reinforcement-learning-is/' },
   { term: 'Reward hacking', meaning: 'An agent finding a way to score highly that was not what the designer intended.', link: '/learn/rl-04-rl-in-the-real-world/' },
+  { term: 'Sampling parameters', meaning: 'Settings on each request that shape the output, such as temperature and top-p. They do not change the model.', link: '/learn/llm-24-parameters/' },
   { term: 'Sampling rate', meaning: 'How many measurements of a sound are taken per second.', link: '/learn/dl-17-speech-and-audio/' },
   { term: 'SDK', meaning: 'Software development kit: a library that handles the details of a system so that you write only your own logic.', link: '/learn/mcp-08-building-a-server-with-the-sdk/' },
   { term: 'Segmentation', meaning: 'Assigning a label to every pixel of an image.', link: '/learn/dl-16-object-detection-and-segmentation/' },
@@ -194,5 +195,6 @@ export const terms = [
   { term: 'Vector database', meaning: 'A store for embedding vectors that can quickly find the ones closest to a query vector.', link: '/learn/llm-13-vector-databases/' },
   { term: 'Virtual environment', meaning: 'A separate folder of installed packages for one project, so projects do not clash with each other.', link: '/learn/python-15-modules-packages-pip-and-virtual-environments/' },
   { term: 'Weight', meaning: 'A number inside a model that says how strongly one input affects the output. Training adjusts the weights.', link: '/labs/neural-networks.html' },
+  { term: 'Weight tying', meaning: 'Using the same matrix for the token embeddings and the output layer, so it is counted once.', link: '/learn/llm-24-parameters/' },
   { term: 'Word error rate', meaning: 'The share of words a speech recogniser got wrong, counting substitutions, deletions and insertions.', link: '/learn/dl-17-speech-and-audio/' },
 ];
