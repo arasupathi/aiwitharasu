@@ -73,7 +73,7 @@
     'Small and steady beats big and rare. Ten minutes today counts!',
     'Every expert was once confused by exactly what you\'re learning now.',
     'You don\'t need to understand everything. Understand the next thing.',
-    'Mistakes in a quiz are free lessons. Take one!',
+    'Mistakes in a quiz are useful lessons. Take one!',
     'Your brain is literally rewiring itself while you practise. Nice.',
   ];
   var MEET = [
