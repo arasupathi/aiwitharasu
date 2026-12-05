@@ -196,4 +196,11 @@ export default {
     { q: 'Why check that a suggested new dependency really exists?', o: ['To save disk space', 'An invented package name can be registered by an attacker with malicious code', 'It is slower otherwise', 'Assistants never invent names'], a: 1, e: 'Verify that each new dependency is real, maintained and the one you meant.' },
     { q: 'What is a good way to use an assistant while learning?', o: ['Paste the exercise in and the answer out', 'Ask for explanations, hints and reviews, then redo the work without it', 'Never read the code', 'Avoid tests'], a: 1, e: 'If you cannot explain it or redo it, you have not learned it yet.' },
   ],
+  'llm-24-parameters': [
+    { q: 'What is a parameter in a language model?', o: ['A word in the prompt', 'One adjustable number inside the model, set by training', 'A setting such as temperature', 'A document in the training data'], a: 1, e: 'The full list of these numbers is the model.' },
+    { q: 'In a transformer, where are most parameters once the model is large?', o: ['In the prompt', 'In the attention and feedforward matrices of the blocks', 'In the tokenizer', 'In the context window'], a: 1, e: 'The embedding table becomes a small fraction as width and depth grow.' },
+    { q: 'You double the width of a transformer and keep the depth. Roughly what happens to the parameters in the blocks?', o: ['They stay the same', 'They double', 'They become four times as many', 'They halve'], a: 2, e: 'The matrices are width by width, so the count grows with the square of the width.' },
+    { q: 'What do the parameters store?', o: ['A copy of the training text', 'How to compute a good guess for the next token, spread across many numbers', 'The conversation history', 'A table of facts'], a: 1, e: 'There is no database inside. Knowledge is distributed and frozen at training time.' },
+    { q: 'You set the temperature to 0.2 in a request. Did you change the model\'s parameters?', o: ['Yes', 'No: that is a sampling setting, and the weights are untouched', 'Only for this conversation', 'Yes, permanently'], a: 1, e: 'Nothing sent in a request changes the weights. Only training does.' },
+  ],
 };
