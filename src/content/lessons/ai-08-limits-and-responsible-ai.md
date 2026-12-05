@@ -53,6 +53,8 @@ What helps:
 
 Governments are starting to set rules for AI. The best-known example is the **EU AI Act**, which takes a **risk-based approach**: a few uses are banned outright, "high-risk" uses (for example in hiring, credit scoring, education or critical infrastructure) must meet strict requirements for data quality, documentation, human oversight and accuracy, and lower-risk uses have lighter duties, such as telling people when they are talking to an AI. Other countries, including India, are developing their own guidelines and rules. The details change often, so check the current rules for your country and sector before building something high-stakes.
 
+Stage 9 returns to these topics in depth: measuring fairness (lesson 9.6), privacy (lesson 9.7), and the rules and the documents a project should keep (lesson 9.8).
+
 ## A practical checklist for using AI tools
 
 1. **Is the task a good fit?** AI is strong at drafting, summarising, explaining, brainstorming and pattern-finding; weaker at exact facts, maths and anything it has no data about.
