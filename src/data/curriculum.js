@@ -1,4 +1,4 @@
-// How the course is organised: nine stages, each split into sections.
+// How the course is organised: eleven stages, each split into sections.
 // A lesson belongs to the section that lists its file name (without .md).
 // The order of `lessons` inside a section is the reading order.
 // Interactive courses (Labs) are listed by their key from labs.js.
@@ -116,18 +116,16 @@ export const curriculum = [
     outcomes: [
       'Explain tokens, embeddings, attention and how text is generated',
       'Write prompts that get reliable results',
-      'Build retrieval (RAG) and tool use into an app',
+      'Give a model tools and build a small agent around it',
       'Design, test and ship a small AI agent safely',
     ],
     sections: [
       { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-05-generating-text'] },
-      { title: 'Building with LLMs', lessons: ['llm-06-prompting', 'llm-07-retrieval-augmented-generation', 'llm-08-tool-use'] },
+      { title: 'Building with LLMs', lessons: ['llm-06-prompting', 'llm-08-tool-use'] },
       { title: 'Agents and shipping', lessons: ['llm-09-ai-agents', 'llm-10-evaluating-and-shipping'] },
       { title: 'Customising and running models', lessons: ['llm-11-fine-tuning-and-lora', 'llm-12-running-models-locally'] },
-      { title: 'Bigger systems', lessons: ['llm-13-vector-databases', 'llm-14-multi-agent-systems', 'llm-15-model-context-protocol'] },
+      { title: 'Bigger systems', lessons: ['llm-14-multi-agent-systems'] },
       { title: 'Safety and beyond text', lessons: ['llm-16-guardrails-and-safety', 'llm-17-multimodal-models'] },
-      { title: 'Put it together', lessons: ['llm-18-project-document-assistant'] },
-      { title: 'RAG in depth', lessons: ['rag-01-why-rag-needs-a-vector-database', 'rag-02-inside-the-index-hnsw-and-compression', 'rag-03-filters-hybrid-search-and-reranking', 'rag-04-vector-databases-compared', 'rag-05-advanced-rag-and-evaluation'] },
     ],
     courses: [],
     practice: [
@@ -182,6 +180,42 @@ export const curriculum = [
       { title: 'Shipping a model', lessons: ['ops-01-from-notebook-to-product', 'ops-02-serving-models'] },
       { title: 'Keeping it right', lessons: ['ops-03-monitoring-and-drift'] },
       { title: 'LLM applications', lessons: ['ops-04-llm-apps-in-production'] },
+    ],
+    courses: [],
+    practice: [],
+  },
+  {
+    number: 10,
+    short: 'RAG',
+    outcomes: [
+      'Build a retrieval-augmented generation pipeline from documents to a cited answer',
+      'Explain how vector indexes (IVF, HNSW) and vector compression work',
+      'Use filters, hybrid search and reranking, and choose a vector database',
+      'Measure retrieval and answer quality, and improve a RAG system step by step',
+    ],
+    sections: [
+      { title: 'The idea', lessons: ['llm-07-retrieval-augmented-generation', 'rag-06-preparing-documents-chunking-and-embeddings'] },
+      { title: 'Vector search', lessons: ['rag-01-why-rag-needs-a-vector-database', 'llm-13-vector-databases', 'rag-02-inside-the-index-hnsw-and-compression'] },
+      { title: 'Better retrieval', lessons: ['rag-03-filters-hybrid-search-and-reranking', 'rag-04-vector-databases-compared', 'rag-05-advanced-rag-and-evaluation'] },
+      { title: 'Put it together', lessons: ['llm-18-project-document-assistant'] },
+    ],
+    courses: [],
+    practice: [],
+  },
+  {
+    number: 11,
+    short: 'MCP',
+    outcomes: [
+      'Explain what the Model Context Protocol is for and who plays which role',
+      'Read and write the protocol messages for tools, resources and prompts',
+      'Choose a transport and explain why the protocol is stateless',
+      'Build, secure and test an MCP server',
+    ],
+    sections: [
+      { title: 'The idea', lessons: ['llm-15-model-context-protocol', 'mcp-02-messages-versions-and-discovery'] },
+      { title: 'What a server offers', lessons: ['mcp-03-tools-in-depth', 'mcp-04-resources-and-prompts'] },
+      { title: 'How messages travel', lessons: ['mcp-05-transports-stdio-and-http', 'mcp-06-asking-the-user-mid-call'] },
+      { title: 'Doing it for real', lessons: ['mcp-07-security-and-authorization', 'mcp-08-building-a-server-with-the-sdk', 'mcp-09-project-a-knowledge-server'] },
     ],
     courses: [],
     practice: [],

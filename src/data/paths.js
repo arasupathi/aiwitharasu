@@ -37,4 +37,16 @@ export const paths = [
     who: 'How systems learn to act: from a simple bandit to agents with tools.',
     steps: ['ai-04-three-ways-to-learn', 'rl-01-what-reinforcement-learning-is', 'rl-02-values-and-q-learning', 'rl-03-deep-rl-and-policy-gradients', 'rl-04-rl-in-the-real-world', 'llm-08-tool-use', 'llm-09-ai-agents', 'llm-14-multi-agent-systems', 'llm-15-model-context-protocol'],
   },
+  {
+    key: 'rag',
+    title: 'I want to build an assistant that answers from my documents',
+    who: 'The whole RAG stage in order: from the idea to vector databases, better retrieval and a working project.',
+    steps: ['llm-07-retrieval-augmented-generation', 'rag-06-preparing-documents-chunking-and-embeddings', 'rag-01-why-rag-needs-a-vector-database', 'llm-13-vector-databases', 'rag-02-inside-the-index-hnsw-and-compression', 'rag-03-filters-hybrid-search-and-reranking', 'rag-04-vector-databases-compared', 'rag-05-advanced-rag-and-evaluation', 'llm-18-project-document-assistant'],
+  },
+  {
+    key: 'mcp',
+    title: 'I want to connect AI to tools and data with MCP',
+    who: 'Start with how a model uses a tool, then the whole MCP stage: messages, tools, transports, security and a server of your own.',
+    steps: ['llm-08-tool-use', 'llm-15-model-context-protocol', 'mcp-02-messages-versions-and-discovery', 'mcp-03-tools-in-depth', 'mcp-04-resources-and-prompts', 'mcp-05-transports-stdio-and-http', 'mcp-06-asking-the-user-mid-call', 'mcp-07-security-and-authorization', 'mcp-08-building-a-server-with-the-sdk', 'mcp-09-project-a-knowledge-server'],
+  },
 ];
