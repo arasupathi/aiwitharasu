@@ -7,7 +7,7 @@ minutes: 40
 date: 2026-11-28
 ---
 
-Company assistants that answer questions about your own documents use **retrieval-augmented generation (RAG)** ([lesson 6.7](/learn/llm-07-retrieval-augmented-generation/)): first *find* the right passage, then *answer* from it. In this project you build a complete question-answering bot for a set of notes, using only plain Python, so it runs in your browser. At the end you will see the one function to swap for a real language model.
+Company assistants that answer questions about your own documents use **retrieval-augmented generation (RAG)** ([lesson 10.1](/learn/llm-07-retrieval-augmented-generation/)): first *find* the right passage, then *answer* from it. In this project you build a complete question-answering bot for a set of notes, using only plain Python, so it runs in your browser. At the end you will see the one function to swap for a real language model.
 
 ## Step 1: the notes
 
@@ -143,7 +143,7 @@ for q in ["When does the club meet?",
 
 ## Step 5: test it like an engineer
 
-Before trusting a bot, measure it ([lesson 6.10](/learn/llm-10-evaluating-and-shipping/)). Here is a small evaluation set: each question with a word that a correct answer must contain, or `None` when the right answer is "I don't know".
+Before trusting a bot, measure it ([lesson 6.9](/learn/llm-10-evaluating-and-shipping/)). Here is a small evaluation set: each question with a word that a correct answer must contain, or `None` when the right answer is "I don't know".
 
 ```python
 eval_set = [
