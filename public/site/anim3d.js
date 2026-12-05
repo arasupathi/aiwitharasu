@@ -1709,6 +1709,246 @@
     };
   };
 
+  /* ---------- shared helpers for the flat "actors and messages" scenes ---------- */
+  function along3(p, q, f) { return [lerp(p[0], q[0], f), lerp(p[1], q[1], f), lerp(p[2], q[2], f)]; }
+  function box3(items, P, C, x0, x1, y0, y1, z0, z1, col, alpha) {
+    var a = alpha == null ? 1 : alpha, tp = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], bt = tp.map(function (v) { return [v[0], y0, v[2]]; });
+    for (var e = 0; e < 4; e++) (function (q) { items.push({ z: P.depth(q), fn: function () { P.poly(q, mix(col, C.ink, 0.28), rgba(C.surf, 0.5), a); } }); })([bt[e], bt[(e + 1) % 4], tp[(e + 1) % 4], tp[e]]);
+    items.push({ z: P.depth(tp) - 0.02, fn: function () { P.poly(tp, col, rgba(C.surf, 0.6), a); } });
+  }
+  function ballItem(items, P, pos, r, col) { var s = P.proj(pos[0], pos[1], pos[2]); items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], r * s[3], col); } }); }
+
+  /* ---------- 10.2: chunk boundaries, with and without overlap ---------- */
+  S['chunk-3d'] = function () {
+    var N = 12, ANS = [3, 4], X0 = -2.75, DX = 0.5, ROWS = [
+      { z: 1.3, name: 'no overlap', chunks: [[0, 3], [4, 7], [8, 11]] },
+      { z: -1.3, name: 'overlap of two', chunks: [[0, 3], [2, 5], [4, 7], [6, 9], [8, 11]] }];
+    function holds(ch) { return ch[0] <= ANS[0] && ch[1] >= ANS[1]; }
+    return {
+      aspect: 0.6, period: 13, still: 12, yaw: -0.2, pitch: 0.85, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], whole = [0, 0];
+        ROWS.forEach(function (row, r) {
+          for (var i = 0; i < N; i++) { var isA = i === ANS[0] || i === ANS[1]; boxItems(items, P, C, X0 + i * DX, row.z, 0.2, 0.14, isA ? C.acc : mix(C.muted, C.surf, 0.45), 1); }
+          row.chunks.forEach(function (ch, k) {
+            var t0 = (r === 0 ? 0.8 : 6.2) + k * (r === 0 ? 1.2 : 0.9), a = ease(seg(t, t0, t0 + 0.6)); if (a <= 0) return;
+            var good = holds(ch); if (good && a >= 1) whole[r]++;
+            var y = 0.34 + (k % 2) * 0.3, xa = X0 + ch[0] * DX - 0.24, xb = X0 + ch[1] * DX + 0.24, q = [[xa, y, row.z - 0.3], [xb, y, row.z - 0.3], [xb, y, row.z + 0.3], [xa, y, row.z + 0.3]];
+            items.push({ z: P.depth(q) - 0.5, fn: function () { P.poly(q, rgba(good ? C.grn : C.blu, 0.3 * a), good ? C.grn : C.blu, a); } });
+          });
+        });
+        paint(items);
+        ROWS.forEach(function (row, r) {
+          var p = P.proj(0, 0.95, row.z + 0.5), done = t > (r === 0 ? 4.4 : 10.6);
+          P.label(row.name + (done ? (whole[r] ? ': one chunk holds the whole answer' : ': the answer is cut in two') : ''), [p[0], p[1]], done ? (whole[r] ? C.grn : C.acc) : C.ink, true);
+        });
+        P.hud(t < 5.6 ? ['Chunks of four pieces with no overlap', 'the two orange pieces are the answer. A boundary falls between them'] :
+          ['The same chunks, each starting two pieces later', 'neighbouring chunks share two pieces, so one of them holds both orange pieces']);
+      }
+    };
+  };
+
+  /* ---------- 10.3: compare with everything, or let an index narrow the search ---------- */
+  S['scan-3d'] = function () {
+    var R = rng(41), CEN = [[-1.6, 0.7, 1.0], [1.5, 1.1, 0.9], [0.2, 0.5, -1.4], [-1.5, 1.4, -0.8], [1.7, 0.6, -1.0]], PTS = [], Q = [1.05, 0.95, 0.55];
+    CEN.forEach(function (cn, g) { for (var i = 0; i < 12; i++) PTS.push({ p: [cn[0] + (R() - 0.5) * 1.3, Math.max(0.1, cn[1] + (R() - 0.5) * 0.9), cn[2] + (R() - 0.5) * 1.3], g: g }); });
+    function d2(a, b) { return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]); }
+    var order = PTS.map(function (_, i) { return i; }).sort(function (a, b) { return d2(PTS[a].p, Q) - d2(PTS[b].p, Q); }), TRUE3 = order.slice(0, 3);
+    var gBest = 0; CEN.forEach(function (cn, g) { if (d2(cn, Q) < d2(CEN[gBest], Q)) gBest = g; });
+    var inG = PTS.map(function (_, i) { return i; }).filter(function (i) { return PTS[i].g === gBest; }), IDX3 = inG.slice().sort(function (a, b) { return d2(PTS[a].p, Q) - d2(PTS[b].p, Q); }).slice(0, 3);
+    var same = IDX3.filter(function (i) { return TRUE3.indexOf(i) >= 0; }).length;
+    return {
+      aspect: 0.6, period: 15, still: 14, yaw: 0.5, pitch: 0.4, spin: 0.05,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], phase2 = t >= 7.6, n1 = Math.min(PTS.length, Math.floor(seg(t, 0.6, 6.2) * PTS.length + 0.001));
+        var nc = Math.min(5, Math.floor(seg(t, 8.2, 9.7) * 5 + 0.001)), n2 = Math.min(inG.length, Math.floor(seg(t, 9.9, 12.3) * inG.length + 0.001));
+        PTS.forEach(function (pt, i) {
+          var s = P.proj(pt.p[0], pt.p[1], pt.p[2]), col = C.muted, r = 4;
+          if (!phase2) { if (i < n1) col = C.blu; if (t > 6.3 && TRUE3.indexOf(i) >= 0) { col = C.grn; r = 6.5; } }
+          else { if (pt.g === gBest && nc >= 5) col = mix(C.blu, C.surf, 0.35); var k = inG.indexOf(i); if (k >= 0 && k < n2) col = C.blu; if (t > 12.5 && IDX3.indexOf(i) >= 0) { col = C.grn; r = 6.5; } }
+          items.push({ z: s[2], fn: function () { P.dot(s[0], s[1], r * s[3], col); } });
+        });
+        if (phase2) CEN.forEach(function (cn, g) { if (g >= nc && t < 9.7) return; var s = P.proj(cn[0], cn[1], cn[2]); items.push({ z: s[2] - 0.1, fn: function () { P.ball(s[0], s[1], 8 * s[3], g === gBest && nc >= 5 ? C.pur : mix(C.pur, C.surf, 0.5)); } }); });
+        ballItem(items, P, Q, 8, C.acc);
+        if (!phase2 && n1 > 0 && n1 < PTS.length) P.line(Q, PTS[n1 - 1].p, C.blu, 1.4);
+        if (phase2 && nc > 0 && t < 9.8) P.line(Q, CEN[nc - 1], C.pur, 1.6);
+        if (phase2 && n2 > 0 && n2 < inG.length) P.line(Q, PTS[inG[n2 - 1]].p, C.blu, 1.4);
+        paint(items);
+        var q = P.proj(Q[0], Q[1], Q[2]); P.label('question', [q[0], q[1] - 20], C.acc, true);
+        P.hud(!phase2 ? ['Exact search: compare the question with every stored vector', 'compared ' + n1 + ' of ' + PTS.length + (t > 6.3 ? '.   green: the three nearest' : '')] :
+          ['With an index: compare with 5 group centres, then only the nearest group', 'compared ' + nc + ' centres + ' + n2 + ' vectors = ' + (nc + n2) + ' instead of ' + PTS.length + (t > 12.5 ? '.   found ' + same + ' of the same 3' : '')]);
+      }
+    };
+  };
+
+  /* ---------- 10.8: the stations of an advanced RAG pipeline ---------- */
+  S['ragline-3d'] = function () {
+    var ST = ['rewrite', 'retrieve', 'rerank', 'answer', 'check'], XS = [-2.8, -1.4, 0, 1.4, 2.8], STEP = 2.2, R = rng(9), OFF = [];
+    for (var i = 0; i < 8; i++) OFF.push([(R() - 0.5) * 1.0, 0.3 + R() * 0.55, (R() - 0.5) * 0.9]);
+    var HUDS = [['Rewrite: turn the question into a clear search query', 'a vague or follow-up question is rewritten before anything is searched'],
+      ['Retrieve: fetch many candidate chunks, quickly', 'eight candidates here. Speed matters more than order at this station'],
+      ['Rerank: a slower, more careful model keeps the best few', 'eight candidates go in, the best three come out'],
+      ['Answer: the model writes from the three chunks and cites them', 'the question and its chunks become one answer'],
+      ['Check: is every claim supported by a retrieved chunk?', 'this is the faithfulness measure: the answer must rest on what was retrieved']];
+    return {
+      aspect: 0.5, period: STEP * 5 + 1.6, still: STEP * 2.6, yaw: -0.12, pitch: 0.8, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = Math.min(4, Math.floor(t / STEP)), u = (t - k * STEP) / STEP, x = k === 0 ? lerp(-3.5, XS[0], ease(seg(u, 0, 0.45))) : lerp(XS[k - 1], XS[k], ease(seg(u, 0, 0.45)));
+        if (t >= STEP * 5) x = lerp(XS[4], 3.6, ease(seg(t, STEP * 5, STEP * 5 + 1)));
+        XS.forEach(function (sx, i) { boxItems(items, P, C, sx, 0.3, 0.42, 0.34, i === k ? C.pur : mix(C.pur, C.surf, 0.55), 1); });
+        var col = k >= 3 && (k > 3 || u > 0.5) ? C.grn : C.acc;
+        ballItem(items, P, [x, 0.3, -1.0], 10, col);
+        var nDocs = k === 1 ? Math.floor(seg(u, 0.45, 0.95) * 8 + 0.001) : k === 2 ? (u < 0.55 ? 8 : 3) : k === 3 && u < 0.5 ? 3 : 0;
+        for (var i = 0; i < nDocs; i++) { var keep = i < 3, o = OFF[i]; ballItem(items, P, [x + o[0], o[1], -1.0 + o[2]], 6, k === 2 && u >= 0.3 && keep ? C.blu : mix(C.blu, C.surf, k === 2 && u >= 0.3 ? 0.55 : 0.15)); }
+        P.line([-3.5, 0.02, -1.0], [3.6, 0.02, -1.0], C.muted, 1.2, [3, 4]);
+        paint(items);
+        XS.forEach(function (sx, i) { var p = P.proj(sx, 0.34, 0.85); P.label(ST[i], [p[0], p[1] - 6], i === k ? C.ink : C.muted, i === k); });
+        if (t >= STEP * 5) P.hud(['A checked answer with its sources leaves the pipeline', 'each station can be added, measured and removed on its own']); else P.hud(HUDS[k]);
+      }
+    };
+  };
+
+  /* ---------- 6.2: a word becomes tokens, and tokens become IDs ---------- */
+  S['tokens-3d'] = function () {
+    var LET = ['l', 'o', 'w', 'e', 's', 't'], NV = 15, VX0 = -2.8, VDX = 0.4, VZ = -1.4, IDS = [6, 3], PIECE = ['low', 'est</w>'];
+    return {
+      aspect: 0.54, period: 12, still: 11, yaw: -0.12, pitch: 0.82, sway: 0.08,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], m = ease(seg(t, 1.6, 3.2)), drop = [ease(seg(t, 5, 6.6)), ease(seg(t, 6.8, 8.4))];
+        for (var v = 0; v < NV; v++) { var hit = (v === IDS[0] && drop[0] >= 1) || (v === IDS[1] && drop[1] >= 1); boxItems(items, P, C, VX0 + v * VDX, VZ, 0.16, hit ? 0.3 : 0.08, hit ? (v === IDS[0] ? C.blu : C.pur) : mix(C.muted, C.surf, 0.55), 1); }
+        var cen = [[], []];
+        LET.forEach(function (ch, i) {
+          var g = i < 3 ? 0 : 1, x0 = -1.25 + i * 0.5, gx = (g === 0 ? -0.9 : 0.9) + ((i % 3) - 1) * 0.34, x = lerp(x0, gx, m), z = 1.2, y = 0;
+          var tx = VX0 + IDS[g] * VDX + ((i % 3) - 1) * 0.1; x = lerp(x, tx, drop[g]); z = lerp(z, VZ, drop[g]); y = Math.sin(drop[g] * Math.PI) * 0.9;
+          var w = lerp(0.17, 0.05, drop[g]);
+          if (drop[g] < 1) box3(items, P, C, x - w, x + w, y, y + 0.2, z - w, z + w, g === 0 ? mix(C.acc, C.blu, m) : mix(C.acc, C.pur, m), 1);
+          if (drop[g] > 0) box3(items, P, C, gx - 0.17, gx + 0.17, 0, 0.2, 1.03, 1.37, mix(g === 0 ? C.blu : C.pur, C.surf, 0.6), 1);
+          cen[g].push([x, y + 0.2, z]);
+        });
+        paint(items);
+        LET.forEach(function (ch, i) { var g = i < 3 ? 0 : 1; if (drop[g] > 0.05 || m > 0.6) return; var p = P.proj(cen[g][i % 3][0], 0.2, 1.2 + 0.36); P.label(ch, [p[0], p[1] - 4], C.ink, true); });
+        [0, 1].forEach(function (g) {
+          if (m > 0.6) { var p = P.proj(g === 0 ? -0.9 : 0.9, 0.2, 1.2 + 0.4); P.label(PIECE[g], [p[0], p[1] - 4], C.ink, true); }
+          if (drop[g] >= 1) { var q = P.proj(VX0 + IDS[g] * VDX, 0.3, VZ + 0.3); P.label(PIECE[g] + ' = ' + IDS[g], [q[0], q[1] - 8], C.ink, true); }
+        });
+        var a = P.proj(VX0 - 0.4, 0.08, VZ), b = P.proj(VX0 + (NV - 1) * VDX + 0.45, 0.08, VZ); P.label('0', [a[0], a[1] + 4], C.muted); P.label('14', [b[0], b[1] + 4], C.muted);
+        var vl = P.proj(0, 0, VZ - 0.75); P.label('the vocabulary: 15 pieces, each with an ID', [vl[0], vl[1] + 6], C.muted);
+        P.hud(t < 1.6 ? ['The word "lowest" starts as six letters', 'a tokenizer does not keep whole words or single letters'] :
+          t < 5 ? ['The learned merges join the letters into two pieces', '"low" and "est</w>". The mark </w> means the word ends here'] :
+          ['Each piece is looked up in the vocabulary and becomes its ID', drop[1] >= 1 ? 'the model never sees the word, only the numbers [6, 3]' : 'the same numbers as the lesson’s code prints']);
+      }
+    };
+  };
+
+  /* ---------- 11.2: what a request and its result carry ---------- */
+  S['envelope-3d'] = function () {
+    var CL = [-2.7, 0, 1.3], SV = [2.7, 0, 1.3], MID = [-1.5, 0, -0.7], RED = '#C2452D';
+    var REQ = [['method: tools/call', 'what the client wants done'], ['params: the tool name and its arguments', ''], ['_meta inside params: protocol version, client capabilities', '']];
+    var RES = [['result: the content the tool produced', ''], ['resultType: complete', ''], ['_meta: serverInfo, the server’s name and version', '']];
+    return {
+      aspect: 0.56, period: 14, still: 4.2, yaw: -0.15, pitch: 0.85, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], back = t >= 7, u = back ? t - 7 : t, from = back ? SV : CL, to = back ? CL : SV, pos, open = ease(seg(u, 1.6, 2.4)) * (1 - ease(seg(u, 5.2, 5.9)));
+        if (u < 1.5) pos = along3([from[0], 0.3, from[2]], MID, ease(u / 1.5)); else if (u < 5.9) pos = MID; else pos = along3(MID, [to[0], 0.3, to[2]], ease(seg(u, 5.9, 6.9)));
+        boxItems(items, P, C, CL[0], CL[2], 0.4, 0.5, C.blu, 1); boxItems(items, P, C, SV[0], SV[2], 0.4, 0.5, C.pur, 1);
+        var cols = back ? [C.grn, mix(C.grn, C.blu, 0.5), C.ink] : [C.acc, mix(C.acc, C.pur, 0.5), C.ink], ys = [];
+        for (var i = 0; i < 3; i++) { var y = 0.1 + i * (0.14 + open * 0.5); ys.push(y); box3(items, P, C, pos[0] - 0.55, pos[0] + 0.55, y, y + 0.12, pos[2] - 0.4, pos[2] + 0.4, cols[2 - i], 1); }
+        paint(items);
+        var a = P.proj(CL[0], 0.5, CL[2] + 0.55), b = P.proj(SV[0], 0.5, SV[2] + 0.55); P.label('client', [a[0], a[1] - 6], C.ink, true); P.label('server', [b[0], b[1] - 6], C.ink, true);
+        if (open > 0.85) { var L = back ? RES : REQ; for (var k = 0; k < 3; k++) { var q = P.proj(MID[0] + 0.75, ys[2 - k] + 0.06, MID[2]); c.textAlign = 'left'; c.fillStyle = C.ink; c.font = (k === 2 ? '700 ' : '500 ') + (P.W < 420 ? '10px' : '12px') + ' system-ui, sans-serif'; c.fillText(L[k][0], q[0] + 6, q[1] + 4); } }
+        P.hud(!back ? ['A request carries everything the server needs to understand it', 'there is no handshake first, so the bottom layer travels with every request'] :
+          ['The result says whether it is finished, and who answered', 'resultType is "complete" here. "input_required" would mean the server needs more']);
+      }
+    };
+  };
+
+  /* ---------- 11.6: a multi round-trip request ---------- */
+  S['mrtr-3d'] = function () {
+    var U = [-2.9, 0.3, 0], CL = [-0.3, 0.3, 0], A = [2.6, 0.3, 1.0], B = [2.6, 0.3, -1.0], STEP = 2.3;
+    var STEPS = [
+      { f: CL, to: A, col: 'acc', st: false, h: ['1. The client sends tools/call: book a table for four', 'it reaches copy A of the server'] },
+      { f: A, to: CL, col: 'pur', st: true, h: ['2. The server needs a date. Its result says input_required', 'the small dark ball is requestState: the server’s notes, handed to the client'] },
+      { f: CL, to: U, col: 'blu', st: false, h: ['3. The client shows the user a question', 'this is elicitation: the server asked, the client does the asking'] },
+      { f: U, to: CL, col: 'grn', st: false, h: ['4. The user answers', 'the user could also decline or cancel'] },
+      { f: CL, to: B, col: 'acc', st: true, h: ['5. The client sends the original call again, with a new id', 'the answer and the requestState travel with it, so copy B can carry on'] },
+      { f: B, to: CL, col: 'grn', st: false, h: ['6. The server has everything and returns a complete result', 'neither copy remembered anything between the two requests'] }];
+    return {
+      aspect: 0.54, period: STEP * 6 + 1, still: STEP * 1.5, yaw: -0.15, pitch: 0.82, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = Math.min(5, Math.floor(t / STEP)), u = ease(seg(t - k * STEP, 0.2, 1.7)), s = STEPS[k];
+        boxItems(items, P, C, U[0], 0, 0.3, 0.36, C.grn, 1); boxItems(items, P, C, CL[0], 0, 0.36, 0.44, C.blu, 1);
+        boxItems(items, P, C, A[0], A[2], 0.34, 0.4, k === 0 || k === 1 ? C.pur : mix(C.pur, C.surf, 0.5), 1); boxItems(items, P, C, B[0], B[2], 0.34, 0.4, k >= 4 ? C.pur : mix(C.pur, C.surf, 0.5), 1);
+        var off = function (p, q, d) { var dx = q[0] - p[0], dz = q[2] - p[2], n = Math.sqrt(dx * dx + dz * dz); return [p[0] + dx / n * d, p[1], p[2] + dz / n * d]; };
+        var a = off(s.f, s.to, 0.55), b = off(s.to, s.f, 0.55), pos = along3(a, b, u);
+        ballItem(items, P, pos, 8, C[s.col]);
+        if (s.st) ballItem(items, P, [pos[0], pos[1] + 0.32, pos[2]], 4.5, C.ink);
+        if (k >= 2 && k <= 3) ballItem(items, P, [CL[0], 0.95, 0], 4.5, C.ink);
+        [[U, CL], [CL, A], [CL, B]].forEach(function (e) { P.line([e[0][0], 0.05, e[0][2]], [e[1][0], 0.05, e[1][2]], C.muted, 1.2, [3, 4]); });
+        paint(items);
+        [[U, 'user', 0.36], [CL, 'client', 0.44], [A, 'server, copy A', 0.4], [B, 'server, copy B', 0.4]].forEach(function (e) { var p = P.proj(e[0][0], e[2], e[0][2] + 0.5); P.label(e[1], [p[0], p[1] - 6], C.ink, true); });
+        P.hud(s.h);
+      }
+    };
+  };
+
+  /* ---------- 11.7: the login flow, and why a stolen code is useless ---------- */
+  S['pkce-3d'] = function () {
+    var PR = [-2.6, 0.3, -1.3], CL = [-2.6, 0.3, 1.3], AS = [2.4, 0.3, 1.3], MS = [2.4, 0.3, -1.3], AT = [0, 0.3, -0.4], RED = '#C2452D', STEP = 2.5;
+    var H = [['1. The client invents a secret, the verifier, and keeps it', 'it sends only the hash of it, the challenge, to the authorization server'],
+      ['2. The person logs in and consents on the authorization server’s page', 'the client and the MCP server never see the password'],
+      ['3. A one-time code comes back through the browser', 'another program on the device manages to copy it'],
+      ['4. The thief tries to exchange the stolen code', 'it has no verifier, so the authorization server refuses'],
+      ['5. The client sends the code together with the verifier', 'the hash matches the challenge, so an access token is issued'],
+      ['6. The client sends the token with every request', 'the MCP server checks it is genuine, unexpired and issued for this server']];
+    return {
+      aspect: 0.62, period: STEP * 6 + 1, still: STEP * 3.6, yaw: -0.15, pitch: 0.85, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = Math.min(5, Math.floor(t / STEP)), u = seg(t - k * STEP, 0.2, 2.0);
+        boxItems(items, P, C, PR[0], PR[2], 0.3, 0.36, C.grn, 1); boxItems(items, P, C, CL[0], CL[2], 0.34, 0.42, C.blu, 1);
+        boxItems(items, P, C, AS[0], AS[2], 0.36, 0.5, C.pur, 1); boxItems(items, P, C, MS[0], MS[2], 0.36, 0.5, mix(C.pur, C.blu, 0.5), 1);
+        if (k >= 2 && k <= 3) boxItems(items, P, C, AT[0], AT[2], 0.24, 0.3, RED, 1);
+        function leg(pts, f) { var n = pts.length - 1, x = clamp(f, 0, 0.9999) * n, i = Math.floor(x); return along3(pts[i], pts[i + 1], ease(x - i)); }
+        var VP = [CL[0] - 0.75, 0.3, CL[2]]; if (k < 4 || (k === 4 && u < 0.05)) ballItem(items, P, VP, 5, C.ink);                       // the verifier stays with the client
+        if (k === 0) ballItem(items, P, leg([CL, AS], u), 7, C.blu);
+        if (k === 1) ballItem(items, P, leg([PR, AS, PR], u), 7, C.grn);
+        if (k === 2) { ballItem(items, P, leg([AS, PR, CL], u), 7, C.acc); if (u > 0.5) ballItem(items, P, leg([PR, AT], (u - 0.5) * 2), 6, RED); }
+        if (k === 3) ballItem(items, P, leg([AT, AS, AT], u), 6, RED);
+        if (k === 4) { var p4 = leg([CL, AS, CL], u); ballItem(items, P, p4, 7, u < 0.5 ? C.acc : C.grn); if (u < 0.5) ballItem(items, P, [p4[0], p4[1] + 0.32, p4[2]], 5, C.ink); }
+        if (k === 5) ballItem(items, P, leg([CL, MS, CL], u), 7, C.grn);
+        [[CL, AS], [PR, AS], [PR, CL], [CL, MS]].forEach(function (e) { P.line([e[0][0], 0.05, e[0][2]], [e[1][0], 0.05, e[1][2]], C.muted, 1, [3, 4]); });
+        paint(items);
+        [[PR, 'person and browser', 0.36], [CL, 'client', 0.42], [AS, 'authorization server', 0.5], [MS, 'MCP server', 0.5]].forEach(function (e) { var p = P.proj(e[0][0], e[2], e[0][2] + 0.52); P.label(e[1], [p[0], p[1] - 6], C.ink, true); });
+        if (k >= 2 && k <= 3) { var a = P.proj(AT[0], 0.3, AT[2] + 0.4); P.label(k === 3 && u > 0.5 ? 'refused' : 'thief', [a[0], a[1] - 6], RED, true); }
+        if (k < 4) { var v = P.proj(VP[0], 0.3, VP[2]); P.label('verifier', [v[0], v[1] + 20], C.muted); }
+        P.hud(H[k]);
+      }
+    };
+  };
+
+  /* ---------- 6.8: the agent loop, with its limit ---------- */
+  S['agentloop-3d'] = function () {
+    var RAD = 1.7, LAP = 3.3, LAPS = 3, ST = [['the model decides the next step', 210], ['a tool runs', 330], ['the result joins the conversation', 90]];
+    function at(deg, r) { var a = deg * Math.PI / 180; return [Math.cos(a) * r, 0.3, Math.sin(a) * r]; }
+    return {
+      aspect: 0.62, period: LAP * LAPS + 3, still: LAP * 1.4, yaw: -0.1, pitch: 0.85, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], lap = Math.min(LAPS, Math.floor(t / LAP)), f = (t - lap * LAP) / LAP, done = t >= LAP * LAPS;
+        var deg = 210 + (done ? 0 : f * 360), which = done ? 0 : f < 1 / 3 ? 0 : f < 2 / 3 ? 1 : 2;
+        ST.forEach(function (s, i) { var p = at(s[1], RAD); boxItems(items, P, C, p[0], p[2], 0.3, 0.3, !done && i === which ? [C.blu, C.pur, C.grn][i] : mix([C.blu, C.pur, C.grn][i], C.surf, 0.55), 1); });
+        var grown = Math.min(LAPS, lap + (done ? 0 : ease(seg(f, 0.72, 0.98)))), hgt = 0.05 + grown * 0.32;
+        boxItems(items, P, C, 0, 0, 0.34, hgt, done ? C.grn : C.acc, 1);
+        var pos = done ? along3(at(210, RAD), [-3.3, 0.3, at(210, RAD)[2]], ease(seg(t, LAP * LAPS + 0.2, LAP * LAPS + 1.6))) : at(deg, RAD);
+        ballItem(items, P, pos, 8, done ? C.grn : C.acc);
+        for (var i = 0; i < 48; i++) P.line(at(i * 7.5, RAD).map(function (v, j) { return j === 1 ? 0.03 : v; }), at((i + 1) * 7.5, RAD).map(function (v, j) { return j === 1 ? 0.03 : v; }), C.muted, 1.2);
+        paint(items);
+        ST.forEach(function (s, i) { var p = at(s[1], RAD), q = P.proj(p[0], i === 2 ? 0.3 : 0, p[2] + (i === 2 ? 0.5 : -0.45)); P.label(s[0], [q[0], q[1] + (i === 2 ? -8 : 18)], !done && i === which ? C.ink : C.muted, !done && i === which); });
+        var m = P.proj(0, 0, -0.5); P.label('work done so far', [m[0], m[1] + 16], C.ink, true);
+        P.hud(done ? ['The model says the goal is met, so the loop ends', 'it took 3 steps. The limit of 10 was never needed, but it must be there'] :
+          ['Step ' + (lap + 1) + ' of at most 10', ['the model reads the goal and everything so far, then picks one action', 'the loop runs the tool the model asked for, if that tool is allowed', 'the tool’s result is added, so the model sees it on the next turn'][which]]);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
