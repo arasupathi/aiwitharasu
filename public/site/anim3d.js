@@ -1619,6 +1619,96 @@
     };
   };
 
+  /* ---------- 11.1: MCP roles: one host, one client per server ---------- */
+  S['mcp-roles-3d'] = function () {
+    var ZS = [1.7, 0, -1.7], NAMES = ['documents server', 'calendar server', 'tickets server'], MX = -2.5, CX = -0.55, SX = 2.3, STEP = 4.4;
+    return {
+      aspect: 0.6, period: STEP * 3, still: 1.5, yaw: -0.22, pitch: 0.85, sway: 0.14,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = Math.min(2, Math.floor(t / STEP)), u = t - k * STEP;
+        var plat = [[-3.3, 0, -2.3], [0.1, 0, -2.3], [0.1, 0, 2.3], [-3.3, 0, 2.3]];
+        items.push({ z: P.depth(plat) + 2, fn: function () { P.poly(plat, mix(C.surf, C.blu, 0.16), C.muted, 1); } });
+        ZS.forEach(function (z, i) {
+          var on = i === k;
+          boxItems(items, P, C, CX, z, 0.26, 0.3, on ? C.blu : mix(C.blu, C.surf, 0.5), 1);
+          boxItems(items, P, C, SX, z, 0.34, 0.34, on ? C.pur : mix(C.pur, C.surf, 0.5), 1);
+        });
+        var m = P.proj(MX, 0.42, 0);
+        items.push({ z: m[2], fn: function () { P.ball(m[0], m[1], 17 * m[3], C.acc); } });
+        // the message: request out (orange), result back (green)
+        var z = ZS[k], a = [MX + 0.3, 0.42, 0], b = [CX - 0.3, 0.3, z], d = [SX - 0.5, 0.3, z], pos = null, col = C.acc;
+        function along(p, q, f) { return [lerp(p[0], q[0], f), lerp(p[1], q[1], f), lerp(p[2], q[2], f)]; }
+        if (u < 0.9) pos = along(a, b, ease(u / 0.9));
+        else if (u < 1.9) pos = along(b, d, ease((u - 0.9) / 1.0));
+        else if (u < 2.4) { pos = d; col = mix(C.acc, C.grn, (u - 1.9) / 0.5); }
+        else if (u < 3.4) { pos = along(d, b, ease((u - 2.4) / 1.0)); col = C.grn; }
+        else if (u < 4.2) { pos = along(b, a, ease((u - 3.4) / 0.8)); col = C.grn; }
+        if (pos) { var s = P.proj(pos[0], pos[1], pos[2]); items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], 8 * s[3], col); } }); }
+        ZS.forEach(function (zz, i) {
+          P.line([MX + 0.3, 0.3, 0], [CX - 0.3, 0.2, zz], i === k ? C.ink : C.muted, i === k ? 1.8 : 1, [3, 4]);
+          P.line([CX + 0.3, 0.2, zz], [SX - 0.45, 0.2, zz], i === k ? C.ink : C.muted, i === k ? 2.4 : 1.4);
+        });
+        paint(items);
+        var h = P.proj(-3.1, 0, 2.3); P.label('host', [h[0] + 22, h[1] - 8], C.muted, true);
+        P.label('model', [m[0], m[1] - 26 * m[3]], C.ink, true);
+        ZS.forEach(function (zz, i) {
+          var p = P.proj(CX, 0.3, zz + 0.4), q = P.proj(SX, 0.34, zz + 0.5);
+          P.label('client', [p[0], p[1] - 6], i === k ? C.ink : C.muted);
+          P.label(NAMES[i], [q[0], q[1] - 6], i === k ? C.ink : C.muted, i === k);
+        });
+        P.hud(u < 0.9 ? ['The model wants something from the ' + NAMES[k], 'the host passes the request to the client for that server'] :
+          u < 2.4 ? ['The client sends the request to its own server', 'each client talks to exactly one server'] :
+          ['The result comes back the same way', 'orange is the request, green is the result']);
+      }
+    };
+  };
+
+  /* ---------- 11.5: stateless requests can go to any copy of the server ---------- */
+  S['mcp-stateless-3d'] = function () {
+    var CZ = [0.9, -0.9], SZ = [1.5, 0, -1.5], CXX = -3.0, LBX = -0.4, SXX = 2.4, GAP = 0.8, TRIP = 2.6, N = 20, DEAD = 8.4, REQ = [];
+    // request i comes from client i % 2; copies are used in turn, skipping the removed one
+    (function () {
+      var rr = 0;
+      for (var i = 0; i < N; i++) {
+        var t0 = 0.6 + i * GAP, arrive = t0 + TRIP * 0.5, srv = rr % 3; rr++;
+        if (arrive >= DEAD - 0.2 && srv === 1) { srv = rr % 3; rr++; }
+        REQ.push({ t0: t0, cl: i % 2, srv: srv });
+      }
+    })();
+    return {
+      aspect: 0.6, period: 0.6 + N * GAP + TRIP + 1.6, still: 5, yaw: -0.2, pitch: 0.85, sway: 0.14,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], gone = ease(seg(t, DEAD, DEAD + 0.8)), done = 0, perSrv = [0, 0, 0];
+        CZ.forEach(function (z) { boxItems(items, P, C, CXX, z, 0.3, 0.35, C.blu, 1); });
+        boxItems(items, P, C, LBX, 0, 0.34, 0.5, mix(C.ink, C.surf, 0.45), 1);
+        SZ.forEach(function (z, i) {
+          if (i === 1) { if (gone < 1) boxItems(items, P, C, SXX, z, 0.42, 0.4 * (1 - gone), C.pur, 1 - 0.7 * gone); }
+          else boxItems(items, P, C, SXX, z, 0.42, 0.4, C.pur, 1);
+        });
+        function along(p, q, f) { return [lerp(p[0], q[0], f), lerp(p[1], q[1], f), lerp(p[2], q[2], f)]; }
+        REQ.forEach(function (r) {
+          var u = (t - r.t0) / TRIP; if (u >= 1) { done++; perSrv[r.srv]++; return; } if (u < 0) return;
+          var a = [CXX + 0.4, 0.3, CZ[r.cl]], b = [LBX, 0.62, 0], d = [SXX - 0.5, 0.25, SZ[r.srv]], pos, col = C.acc, f = u * 4;
+          if (f < 1) pos = along(a, b, f); else if (f < 2) pos = along(b, d, f - 1); else if (f < 3) { pos = along(d, b, f - 2); col = C.grn; } else { pos = along(b, a, f - 3); col = C.grn; }
+          var s = P.proj(pos[0], pos[1], pos[2]);
+          items.push({ z: s[2] - 0.3, fn: function () { P.ball(s[0], s[1], 7 * s[3], col); } });
+        });
+        CZ.forEach(function (z) { P.line([CXX + 0.4, 0.2, z], [LBX - 0.4, 0.3, 0], C.muted, 1.2); });
+        SZ.forEach(function (z, i) { if (i === 1 && gone >= 1) return; P.line([LBX + 0.4, 0.3, 0], [SXX - 0.5, 0.25, z], C.muted, 1.2, i === 1 && gone > 0 ? [3, 4] : undefined); });
+        paint(items);
+        CZ.forEach(function (z, i) { var p = P.proj(CXX, 0.35, z + 0.45); P.label('client ' + (i + 1), [p[0], p[1] - 6], C.ink); });
+        var lb = P.proj(LBX, 0.5, 0.5); P.label('load balancer', [lb[0], lb[1] - 8], C.ink, true);
+        SZ.forEach(function (z, i) {
+          var q = P.proj(SXX, i === 1 ? 0.4 * (1 - gone) : 0.4, z + 0.56);
+          if (i === 1 && gone >= 1) P.label('copy 2 removed', [q[0], q[1] + 4], C.muted);
+          else P.label('copy ' + (i + 1) + ': ' + perSrv[i] + ' answered', [q[0], q[1] - 6], C.ink);
+        });
+        P.hud(t < DEAD ? ['Every request carries all it needs, so any copy can answer it', 'answered: ' + done + ' of ' + N + '.   orange is a request, green is its result'] :
+          ['Copy 2 is removed. The other two carry on and no request is lost', 'answered: ' + done + ' of ' + N + '.   no copy was holding a session']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
