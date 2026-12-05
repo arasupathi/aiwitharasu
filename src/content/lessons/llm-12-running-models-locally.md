@@ -1,7 +1,7 @@
 ---
 title: "Running models on your own computer: size, memory and quantisation"
 description: "Why a language model needs so much memory, how quantisation shrinks it by storing each weight in fewer bits, and what you trade for that. Quantise a set of weights yourself in NumPy and measure the error."
-number: 12
+number: 11
 stage: 6
 date: 2026-11-29
 ---
@@ -98,7 +98,7 @@ Check the licence of any model you download. "Open weights" does not always mean
 
 1. Find your usable memory (GPU memory if you have a GPU, otherwise RAM).
 2. Pick the largest model whose 4-bit file is comfortably smaller than that.
-3. Test it on your own evaluation questions (lesson 6.10), not on a general impression.
+3. Test it on your own evaluation questions (lesson 6.9), not on a general impression.
 4. If quality is short, try a larger model before a higher-precision one. A bigger model at 4 bits usually beats a smaller one at 8 bits for the same memory.
 
 ## Key takeaways

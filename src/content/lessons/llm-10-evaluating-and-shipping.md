@@ -1,7 +1,7 @@
 ---
 title: "Testing, safety and cost: shipping an LLM app"
 description: "A demo that works once is not a product. Learn to build an evaluation set and score an LLM feature in Python, use a model as a judge carefully, defend against prompt injection, estimate cost and speed, and monitor the app once it is live."
-number: 10
+number: 9
 stage: 6
 date: 2026-11-28
 ---
@@ -135,7 +135,7 @@ A model with an email-sending tool could act on that hidden line. There is no pe
 
 1. **Least privilege.** If a feature only summarises, do not give it a send tool at all.
 2. **Separate data from instructions.** Wrap untrusted text in tags and tell the model that anything inside is content to analyse, never instructions.
-3. **Approval for side effects.** Sending, paying, deleting or sharing requires a person to confirm, checked by your code, not by the model (lesson 6.9).
+3. **Approval for side effects.** Sending, paying, deleting or sharing requires a person to confirm, checked by your code, not by the model (lesson 6.8).
 4. **Check outputs.** Block links, email addresses or file paths that were not in the user's own request; limit where data can be sent.
 5. **Test it.** Put injection attempts in your eval set and make sure they fail.
 

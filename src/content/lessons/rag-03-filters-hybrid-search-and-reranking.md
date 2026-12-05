@@ -1,8 +1,8 @@
 ---
 title: "Filters, hybrid search and reranking"
 description: "Three things every real RAG system needs on top of a vector index: metadata filters that still return enough results, keyword search combined with meaning search, and a second model that reorders the best candidates."
-number: 21
-stage: 6
+number: 6
+stage: 10
 date: 2026-12-01
 ---
 
@@ -16,7 +16,7 @@ Almost every real query has a condition attached.
 - "Only documents in English."
 - "Only the current version."
 
-The condition is checked against the **metadata** stored with each vector (lesson 6.19). It sounds simple. The difficulty is the order in which the two steps happen.
+The condition is checked against the **metadata** stored with each vector (lesson 10.3). It sounds simple. The difficulty is the order in which the two steps happen.
 
 ### Search first, filter after
 
@@ -74,7 +74,7 @@ Every query gets 10 results. Here the filtered set is small, so an exact search 
 
 ### What products do
 
-A graph index has its own problem with filters. If the search may only step onto vectors that pass the filter, most links lead nowhere and the graph breaks into islands, the same failure you saw in lesson 6.20.
+A graph index has its own problem with filters. If the search may only step onto vectors that pass the filter, most links lead nowhere and the graph breaks into islands, the same failure you saw in lesson 10.5.
 
 Vector databases handle this in a few ways, and their documentation says which:
 
@@ -95,7 +95,7 @@ Keyword search has the opposite character. It finds `ERR-4021` at once and misse
 
 ### The keyword side: BM25
 
-**BM25** is the standard keyword ranking formula. It is TF-IDF (lesson 6.7) with two corrections: repeating a word many times gives less and less extra score, and long documents do not win only because they contain more words.
+**BM25** is the standard keyword ranking formula. It is TF-IDF (lesson 10.1) with two corrections: repeating a word many times gives less and less extra score, and long documents do not win only because they contain more words.
 
 ```python
 import math, re

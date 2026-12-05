@@ -1,7 +1,7 @@
 ---
 title: "Tool use: letting a model call your functions"
 description: "A language model can only write text, but with tool use it can ask your program to run a function, such as a calculator, a database query or a web search, and then use the result. Learn the request–result loop, write tool definitions with JSON Schema, and run the whole loop in Python."
-number: 8
+number: 7
 stage: 6
 date: 2026-11-28
 ---

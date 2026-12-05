@@ -1,12 +1,12 @@
 ---
 title: "The vector databases used for RAG, and how to choose one"
 description: "The main kinds of vector store, what nine widely used products are and how they differ, a way to estimate memory before you buy anything, and a short set of questions that leads to a sensible choice."
-number: 22
-stage: 6
+number: 7
+stage: 10
 date: 2026-12-01
 ---
 
-You now know what a vector database has to do (lessons 6.19 to 6.21). This lesson looks at the products people actually use for RAG. The aim is to understand **why** each one exists, so that you can judge any product, including ones released after this page was written.
+You now know what a vector database has to do (lessons 10.3 to 10.6). This lesson looks at the products people actually use for RAG. The aim is to understand **why** each one exists, so that you can judge any product, including ones released after this page was written.
 
 > The product details below were checked against each product's own documentation on **1 December 2026**. This field changes fast. Check the current documentation before you decide.
 >
@@ -72,7 +72,7 @@ A **managed service** only: there is nothing to install or operate. Its current 
 
 An **extension** that adds a vector type and vector indexes to PostgreSQL. Search is exact by default, and you add an HNSW or IVFFlat index for approximate search. Vectors live in ordinary tables, so they get transactions, backups, joins and SQL filters with everything else. It can be combined with PostgreSQL's full-text search for hybrid search.
 
-Two limits to know. A normal vector column can be indexed up to 2,000 dimensions, and a half-precision column up to 4,000. And with an approximate index the filter is applied after the index is scanned, which is the post-filtering problem from lesson 6.21. Recent versions add **iterative index scans**, which keep scanning until enough rows pass.
+Two limits to know. A normal vector column can be indexed up to 2,000 dimensions, and a half-precision column up to 4,000. And with an approximate index the filter is applied after the index is scanned, which is the post-filtering problem from lesson 10.6. Recent versions add **iterative index scans**, which keep scanning until enough rows pass.
 
 **Why people use it:** the application already runs on PostgreSQL, and the collection is small to medium. As a rule of thumb, a few million vectors is comfortable.
 

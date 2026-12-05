@@ -1,7 +1,7 @@
 ---
 title: "Guardrails: keeping an LLM application safe"
 description: "Models follow text, including text an attacker wrote. Learn what prompt injection is, why it cannot be fully prevented by clever wording, and build the layers that limit the damage: input checks, redaction of personal data, output validation and tool permissions."
-number: 16
+number: 13
 stage: 6
 date: 2026-11-29
 ---
@@ -203,7 +203,7 @@ No single layer is reliable. Together they turn "one clever sentence takes over 
 
 ## Test your guardrails
 
-Keep a set of attack examples next to your normal evaluation set (lesson 6.10): direct injections, documents with hidden instructions, requests for data the user should not see. Run it on every change. This practice is called **red teaming**. Track two numbers: how many attacks succeed, and how many normal requests are wrongly blocked.
+Keep a set of attack examples next to your normal evaluation set (lesson 6.9): direct injections, documents with hidden instructions, requests for data the user should not see. Run it on every change. This practice is called **red teaming**. Track two numbers: how many attacks succeed, and how many normal requests are wrongly blocked.
 
 ## Key takeaways
 

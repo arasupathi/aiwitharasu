@@ -1,12 +1,12 @@
 ---
 title: "Why RAG needs a vector database"
 description: "Start from an ordinary database and see exactly where it stops being useful for RAG. Learn what similarity search is, why normal indexes cannot do it, what a vector database stores, and which distance measure to use."
-number: 19
-stage: 6
+number: 3
+stage: 10
 date: 2026-12-01
 ---
 
-The RAG lesson (6.7) searched six chunks. The vector database lesson (6.13) built a first index. This lesson and the four after it go through the whole subject in order, from the first idea to the choices people make in real systems.
+The RAG lesson (10.1) searched six chunks by comparing the question with every one of them. Real systems hold millions of chunks, and they keep them in a **vector database**. This lesson and the five after it go through that subject in order, from the first idea to the choices people make in real systems.
 
 We start with a plain question: **why can RAG not use the database you already have?**
 
@@ -65,7 +65,7 @@ In 2 dimensions the nearest point is about a hundred times closer than the farth
 
 A tree index works by saying "everything in this half of the space is too far away, skip it". When all distances are nearly equal, the tree can rule out almost nothing, so it ends up checking nearly every point.
 
-Real embeddings are not random. Texts on the same topic form tight groups, and that structure is what makes search possible at all. But a method that depends on cutting space in halves still fails. Different index designs are needed, and lesson 6.20 builds the main one.
+Real embeddings are not random. Texts on the same topic form tight groups, and that structure is what makes search possible at all. But a method that depends on cutting space in halves still fails. Different index designs are needed, and lesson 10.5 builds the main one.
 
 ## The honest baseline: compare with everything
 
@@ -168,7 +168,7 @@ print("only 2026   :", search(question, where={"year": 2026})[0]["text"])
 # only 2026   : Refunds are sent within five working days.
 ```
 
-Without a filter the search returns the 2023 text, because its vector happens to be slightly closer. With the filter it returns the current policy. Metadata is how a RAG system avoids quoting an outdated document, and lesson 6.21 shows why filters are harder than they look.
+Without a filter the search returns the 2023 text, because its vector happens to be slightly closer. With the filter it returns the current policy. Metadata is how a RAG system avoids quoting an outdated document, and lesson 10.6 shows why filters are harder than they look.
 
 ## Where it sits in a RAG system
 

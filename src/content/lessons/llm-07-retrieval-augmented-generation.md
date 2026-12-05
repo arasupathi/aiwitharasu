@@ -1,8 +1,8 @@
 ---
 title: "RAG: giving a model your own documents"
 description: "Retrieval-augmented generation finds the passages that answer a question and puts them in the prompt, so the model answers from your documents instead of from memory. Build the whole pipeline in Python: chunking, a search index, retrieval, a grounded prompt and a simple quality check."
-number: 7
-stage: 6
+number: 1
+stage: 10
 date: 2026-11-28
 ---
 
@@ -231,7 +231,7 @@ Look closely at the **MISS** line. The handbook says "Passwords", the question s
 - **Long context instead of RAG:** modern models accept very long prompts. If your whole document set fits comfortably, you can sometimes skip retrieval and include everything. It is simpler, but costs more per question and still benefits from clear structure.
 - **Fine-tuning** changes a model's style or teaches a narrow task. It is a poor way to add facts that change, because the facts get baked in and cannot be cited or updated easily.
 
-To go deeper, the group **RAG in depth** (lessons 6.19 to 6.23) covers why RAG needs a vector database, how the indexes work inside, filters and hybrid search, the products people use, and advanced RAG.
+The rest of this stage goes deeper into each step: preparing documents (10.2), vector search (10.3 to 10.5), filters, hybrid search and reranking (10.6), the vector databases people use (10.7), advanced RAG and evaluation (10.8), and a full project (10.9).
 
 ## Key takeaways
 

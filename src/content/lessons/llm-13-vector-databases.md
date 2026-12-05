@@ -1,12 +1,12 @@
 ---
 title: "Vector databases: finding the nearest meaning fast"
 description: "A vector database stores embeddings and finds the closest ones to a query without checking every vector. Build exact search and a cluster-based index in NumPy, measure the trade between speed and recall, and learn what filters and hybrid search add."
-number: 13
-stage: 6
+number: 4
+stage: 10
 date: 2026-11-29
 ---
 
-In the RAG lesson (6.7) the search step compared the question with **every** chunk. That is fine for six chunks. With ten million chunks it is too slow to do for each question.
+In the RAG lesson (10.1) the search step compared the question with **every** chunk. That is fine for six chunks. With ten million chunks it is too slow to do for each question.
 
 A **vector database** solves this. It stores embedding vectors (lesson 6.3) and answers one question quickly: *which stored vectors are closest to this one?*
 
@@ -100,7 +100,7 @@ Every ANN index has a dial like this. You choose the point that is fast enough a
 
 Search is only part of the job. A real system also needs:
 
-- **Metadata filters.** "Only documents from 2026", "only the user's own files". Access rules must be applied at search time (lesson 6.7).
+- **Metadata filters.** "Only documents from 2026", "only the user's own files". Access rules must be applied at search time (lesson 10.1).
 - **Hybrid search.** Combine vector similarity with keyword search (BM25), because exact words such as product codes and names matter.
 - **Updates and deletes.** Documents change. The index must stay correct when vectors are added, replaced and removed.
 - **Persistence and scale.** Data survives restarts and can be spread over machines.
@@ -114,7 +114,7 @@ You can get these from a dedicated vector database (for example Qdrant, Milvus, 
 - Store the **text and source** with each vector, so results can be shown and cited.
 - Keep a small set of test questions with known right answers and track **recall@k** whenever you change the index settings.
 
-To go deeper, the group **RAG in depth** (lessons 6.19 to 6.23) covers why RAG needs a vector database, how the indexes work inside, filters and hybrid search, the products people use, and advanced RAG.
+The next lesson (10.5) opens up the other main index, HNSW, and shows how vectors are compressed.
 
 ## Key takeaways
 

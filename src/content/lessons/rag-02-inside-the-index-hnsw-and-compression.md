@@ -1,12 +1,12 @@
 ---
 title: "Inside the index: HNSW graphs and vector compression"
 description: "Build the idea behind HNSW, the index most vector databases use, in plain NumPy. See why one layer is not enough, what the ef setting does, and how compressing vectors to one byte or one bit per number saves memory."
-number: 20
-stage: 6
+number: 5
+stage: 10
 date: 2026-12-01
 ---
 
-Lesson 6.13 built an **IVF** index: group the vectors into clusters and search only the nearest clusters. This lesson builds the idea behind the other main index, **HNSW**, which is the default in most vector databases. Then it shows how vectors are compressed so that more of them fit in memory.
+Lesson 10.4 built an **IVF** index: group the vectors into clusters and search only the nearest clusters. This lesson builds the idea behind the other main index, **HNSW**, which is the default in most vector databases. Then it shows how vectors are compressed so that more of them fit in memory.
 
 ## The idea: a network of neighbours
 
@@ -141,7 +141,7 @@ Every product that uses HNSW exposes the same three dials, with small difference
 
 ## HNSW or IVF?
 
-| | HNSW | IVF (lesson 6.13) |
+| | HNSW | IVF (lesson 10.4) |
 |---|---|---|
 | Speed at high recall | Usually better | Good |
 | Memory | Higher: vectors plus links | Lower |

@@ -53,7 +53,7 @@ When you press Send in a chat app, the app builds one big input and sends all of
 - Optionally, **retrieved documents**: passages found by searching your files or the web, so the model can answer from real sources. This is called **retrieval-augmented generation (RAG)**.
 - **Your new message**, often called the **prompt**.
 
-The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lessons 6.8 and 6.9).
+The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lessons 6.7 and 6.8).
 
 ## How an LLM is made, in three stages
 

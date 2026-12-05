@@ -1,7 +1,7 @@
 ---
 title: "AI agents: models that plan and act"
 description: "An agent is a language model running in a loop with tools, a goal and a way to know when it is done. Learn the difference between a workflow and an agent, the common design patterns, how memory and the Model Context Protocol fit in, and build a small agent with step limits and human approval in Python."
-number: 9
+number: 8
 stage: 6
 date: 2026-11-28
 ---
@@ -39,17 +39,17 @@ These building blocks appear again and again. The first four are workflows; the 
 ## What an agent is made of
 
 1. **A model** that is good at following instructions and using tools.
-2. **Tools** (lesson 6.8): functions to search, read, write, calculate, or call other systems.
+2. **Tools** (lesson 6.7): functions to search, read, write, calculate, or call other systems.
 3. **Instructions**: the goal, the rules, what "done" means, and when to stop and ask a person.
 4. **Memory**:
    - *short-term*: the conversation so far, including every tool call and result. It lives in the context window, so long tasks need **summarising** or **trimming** old steps;
-   - *long-term*: notes, files or a database the agent can write to and read back in later sessions, often searched with RAG (lesson 6.7).
+   - *long-term*: notes, files or a database the agent can write to and read back in later sessions, often searched with RAG (lesson 10.1).
 5. **A loop with limits**: a maximum number of steps, a time or cost budget, and clear stopping conditions.
 6. **Guardrails**: which tools are allowed, which actions need a human's approval, and checks on inputs and outputs.
 
 ## Building a small agent
 
-Here is an agent whose goal is to prepare a short report about server disk usage and send it to the team. The `planner` below stands in for the model: like the `fake_model` in lesson 6.8, it follows a script so the example runs in your browser, but it **only sees what a real model would see** (the goal and the history of tool results) and returns the **same kind of decision**: either "call this tool with these arguments" or "finish with this answer".
+Here is an agent whose goal is to prepare a short report about server disk usage and send it to the team. The `planner` below stands in for the model: like the `fake_model` in lesson 6.7, it follows a script so the example runs in your browser, but it **only sees what a real model would see** (the goal and the history of tool results) and returns the **same kind of decision**: either "call this tool with these arguments" or "finish with this answer".
 
 The interesting part is the **loop around it**, which is what you would write for a real model: a step limit, a cost budget, an allowed-tools list, and a human-approval gate for anything with side effects.
 
@@ -167,7 +167,7 @@ print(answer)
 # Report sent to ops-team.
 ```
 
-To use a real model, replace `planner` with a call like `ask_claude` from lesson 6.8, give it the tools as JSON Schema, and keep the loop, the limits and the approval gate exactly as they are. The safety lives in **your** loop, not in the model.
+To use a real model, replace `planner` with a call like `ask_claude` from lesson 6.7, give it the tools as JSON Schema, and keep the loop, the limits and the approval gate exactly as they are. The safety lives in **your** loop, not in the model.
 
 ## Connecting tools with MCP
 

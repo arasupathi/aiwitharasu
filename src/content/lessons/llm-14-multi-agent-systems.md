@@ -1,12 +1,12 @@
 ---
 title: "Multi-agent systems: when one agent is not enough"
 description: "A multi-agent system splits a job between several agents, each with its own instructions, tools and context. Learn the common patterns, build an orchestrator with workers and a reviewer in plain Python, and see why more agents is often the wrong answer."
-number: 14
+number: 12
 stage: 6
 date: 2026-11-29
 ---
 
-Lesson 6.9 built one agent: a model in a loop that chooses tools until the job is done. A **multi-agent system** uses several such agents that pass work to each other.
+Lesson 6.8 built one agent: a model in a loop that chooses tools until the job is done. A **multi-agent system** uses several such agents that pass work to each other.
 
 It sounds powerful, and sometimes it is. It also multiplies cost and the ways things can fail. This lesson shows the patterns and how to decide.
 
@@ -126,10 +126,10 @@ If none of these applies, a single agent is cheaper, faster and easier to evalua
 ## Rules that keep it under control
 
 1. Give each agent **one clear job** and a clear output format.
-2. Give each agent **only the tools it needs** (least privilege, lesson 6.8).
+2. Give each agent **only the tools it needs** (least privilege, lesson 6.7).
 3. Put **limits** everywhere: rounds, tool calls, tokens, time.
 4. Keep a **human approval step** before actions that cannot be undone.
-5. **Evaluate the whole system** on real tasks (lesson 6.10), and compare it with the single-agent version. Keep the extra agents only if the numbers justify them.
+5. **Evaluate the whole system** on real tasks (lesson 6.9), and compare it with the single-agent version. Keep the extra agents only if the numbers justify them.
 
 ## Key takeaways
 

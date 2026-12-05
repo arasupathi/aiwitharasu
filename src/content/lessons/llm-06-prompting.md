@@ -42,7 +42,7 @@ The strong prompt is longer, but nothing in it is filler: each sentence removes 
 
 **1. Be specific and say why.** "Keep it short because it will be read on a phone" works better than "keep it short": the reason lets the model make sensible choices you did not spell out.
 
-**2. Separate instructions from data.** Put documents, emails or code inside clearly marked sections, such as XML-style tags (`<email> ... </email>`) or headed blocks. The model can then tell what to *read* from what to *do*. This also makes it harder for text inside the document to be mistaken for an instruction (see prompt injection, lesson 6.10).
+**2. Separate instructions from data.** Put documents, emails or code inside clearly marked sections, such as XML-style tags (`<email> ... </email>`) or headed blocks. The model can then tell what to *read* from what to *do*. This also makes it harder for text inside the document to be mistaken for an instruction (see prompt injection, lesson 6.9).
 
 **3. Show examples (few-shot prompting).** Two or three examples of input and ideal output are often the fastest way to get the format and tone right. Make the examples varied, so the model copies the pattern rather than one particular case.
 

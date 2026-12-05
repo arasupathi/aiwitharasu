@@ -8,7 +8,7 @@ date: 2026-11-28
 
 In the last lesson, text became token IDs. An ID such as 6 says nothing about meaning: token 6 is not "more" than token 3. So the first thing a language model does with each ID is look up its **embedding**, a list of numbers (a **vector**) that the model learned during training.
 
-Embeddings are also used on their own, outside chat models. Search engines, recommendation systems and retrieval-augmented generation (lesson 6.7) all compare embeddings to find things with similar meaning.
+Embeddings are also used on their own, outside chat models. Search engines, recommendation systems and retrieval-augmented generation (lesson 10.1) all compare embeddings to find things with similar meaning.
 
 You met vectors and the dot product in the [maths lessons](/learn/maths-chapter-02/). Here we put them to work.
 

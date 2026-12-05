@@ -120,7 +120,7 @@ GANs led image generation for several years. Diffusion models (next lesson) have
 
 ## The adversarial idea outlives GANs
 
-Training one model against another appears well beyond image generation: a critic network that scores quality, adversarial examples for testing robustness, and red-team models that hunt for another model's weaknesses (lesson 6.16).
+Training one model against another appears well beyond image generation: a critic network that scores quality, adversarial examples for testing robustness, and red-team models that hunt for another model's weaknesses (lesson 6.13).
 
 ## Key takeaways
 
