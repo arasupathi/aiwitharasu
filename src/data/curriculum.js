@@ -118,6 +118,7 @@ export const curriculum = [
       'Write prompts that get reliable results',
       'Give a model tools and build a small agent around it',
       'Design, test and ship a small AI agent safely',
+      'Get structured data from a model, manage its context and memory, and judge an evaluation score',
     ],
     sections: [
       { title: 'How language models work', lessons: ['how-llms-are-trained', 'llm-02-tokens-and-tokenizers', 'llm-03-embeddings', 'llm-04-attention-and-transformers', 'llm-05-generating-text'] },
@@ -126,6 +127,7 @@ export const curriculum = [
       { title: 'Customising and running models', lessons: ['llm-11-fine-tuning-and-lora', 'llm-12-running-models-locally'] },
       { title: 'Bigger systems', lessons: ['llm-14-multi-agent-systems'] },
       { title: 'Safety and beyond text', lessons: ['llm-16-guardrails-and-safety', 'llm-17-multimodal-models'] },
+      { title: 'Building reliable applications', lessons: ['llm-19-structured-outputs', 'llm-20-context-engineering', 'llm-21-memory-for-agents', 'llm-22-evaluation-in-depth'] },
     ],
     courses: [],
     practice: [
