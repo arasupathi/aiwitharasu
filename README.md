@@ -1,6 +1,6 @@
 # AI with Arasu
 
-Source for https://aiwitharasu.com, a free site for learning AI from zero.
+Source for https://aiwitharasu.com, a site for learning AI from zero.
 Built with Astro and published by GitHub Pages.
 
 ## Run it on your Mac
