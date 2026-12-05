@@ -37,13 +37,13 @@ Most business machine learning is done on tables: rows of customers, orders or s
 
 ### Anomaly detection
 
-16. Isolation forest
+16. [Isolation forest](/learn/ml-17-anomaly-detection/) (lesson, with robust scores and Mahalanobis distance)
 17. [One-class SVM](/labs/support-vector-machines.html) and [local outlier factor](/labs/knn-naive-bayes.html)
 
 ### Association and recommendation
 
 18. Apriori and FP-Growth
-19. Collaborative filtering and matrix factorisation
+19. [Collaborative filtering and matrix factorisation](/learn/ml-18-recommender-systems/) (lesson)
 
 ### Time series
 
