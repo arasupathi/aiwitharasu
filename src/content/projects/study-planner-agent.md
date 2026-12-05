@@ -7,7 +7,7 @@ minutes: 40
 date: 2026-11-28
 ---
 
-An **AI agent** is a model that uses tools in a loop, choosing its own next step until a goal is met ([lesson 6.8](/learn/llm-09-ai-agents/)). In this project you build one that plans your study week. You will write the tools, the decision-maker and, most importantly, the **loop with its safety rules**. The decision-maker here is a simple rule-based stand-in so it runs in your browser; at the end you will see how to put a real language model in its place without changing anything else.
+An **AI agent** is a model that uses tools in a loop, choosing its own next step until a goal is met ([lesson 6.9](/learn/llm-09-ai-agents/)). In this project you build one that plans your study week. You will write the tools, the decision-maker and, most importantly, the **loop with its safety rules**. The decision-maker here is a simple rule-based stand-in so it runs in your browser; at the end you will see how to put a real language model in its place without changing anything else.
 
 ## Step 1: the world the agent works in
 
@@ -200,7 +200,7 @@ A refused booking is recorded in the history like any other result. The decision
 
 ## Step 7: swap in a real language model
 
-To use a real model, replace only `decide`. Describe the tools to the model as JSON Schema ([lesson 6.7](/learn/llm-08-tool-use/)), send the goal and the history, and turn its tool request into the same `{"tool": ..., "args": ...}` shape. The loop, the step limit, the allow-list and the approval rule stay exactly as they are. That is the key design lesson: **the safety lives in your code, not in the model**.
+To use a real model, replace only `decide`. Describe the tools to the model as JSON Schema ([lesson 6.8](/learn/llm-08-tool-use/)), send the goal and the history, and turn its tool request into the same `{"tool": ..., "args": ...}` shape. The loop, the step limit, the allow-list and the approval rule stay exactly as they are. That is the key design lesson: **the safety lives in your code, not in the model**.
 
 ```py
 def decide_with_llm(goal, history):

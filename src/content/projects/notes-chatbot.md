@@ -143,7 +143,7 @@ for q in ["When does the club meet?",
 
 ## Step 5: test it like an engineer
 
-Before trusting a bot, measure it ([lesson 6.9](/learn/llm-10-evaluating-and-shipping/)). Here is a small evaluation set: each question with a word that a correct answer must contain, or `None` when the right answer is "I don't know".
+Before trusting a bot, measure it ([lesson 6.10](/learn/llm-10-evaluating-and-shipping/)). Here is a small evaluation set: each question with a word that a correct answer must contain, or `None` when the right answer is "I don't know".
 
 ```python
 eval_set = [
@@ -180,7 +180,7 @@ When a test fails, you improve the search (synonyms, embeddings that match meani
 
 ## Step 6: where a real language model plugs in
 
-Our bot copies a sentence. A RAG system with a language model **writes** a fluent answer from the retrieved chunks instead, and can combine several of them. Only the answering step changes. On your own computer, with an API key ([lesson 6.6](/learn/llm-06-prompting/)), it looks like this (it needs the network, so it has no Run button here):
+Our bot copies a sentence. A RAG system with a language model **writes** a fluent answer from the retrieved chunks instead, and can combine several of them. Only the answering step changes. On your own computer, with an API key ([lesson 6.7](/learn/llm-06-prompting/)), it looks like this (it needs the network, so it has no Run button here):
 
 ```py
 import anthropic
