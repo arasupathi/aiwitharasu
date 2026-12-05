@@ -316,4 +316,18 @@ export default {
     { q: 'When is the test set used?', o: ['After every epoch', 'Once, after all choices are made', 'Before training', 'To choose the learning rate'], a: 1, e: 'Otherwise the test score stops being honest.' },
     { q: 'The network\'s worst mistake had a probability of 1.00 on the wrong digit. What does that show?', o: ['High confidence guarantees correctness', 'A network can be confident and wrong', 'The test set is broken', 'Softmax is not working'], a: 1, e: 'A high probability is not a guarantee, which is why errors are worth studying.' },
   ],
+  'ml-17-anomaly-detection': [
+    { q: 'Why did the plain z-score miss the reading of 400 ms?', o: ['400 is a normal value', 'The larger anomalies inflated the mean and standard deviation used to judge it', 'Z-scores only work on whole numbers', 'There were too few rows'], a: 1, e: 'This is masking: big anomalies hide smaller ones.' },
+    { q: 'What makes the median and MAD "robust"?', o: ['They are faster to compute', 'A few extreme values barely move them', 'They need labels', 'They only work for two columns'], a: 1, e: 'So the yardstick describes the normal data and nothing else.' },
+    { q: 'A row has ordinary CPU and an ordinary request count, but the pair never occurs together. How do you catch it?', o: ['A z-score on each column', 'A score that looks at the columns together, such as Mahalanobis distance', 'Sort by CPU', 'It cannot be caught'], a: 1, e: 'A broken relationship between plausible values is a very common kind of fault.' },
+    { q: 'How does an isolation forest score a point?', o: ['By its distance from the mean', 'By how few random cuts are needed to separate it from the rest', 'By its label', 'By the number of neighbours with the same class'], a: 1, e: 'Points on their own are isolated quickly; points in a crowd need many cuts.' },
+    { q: 'What does precision at k measure?', o: ['How many of all anomalies were found', 'Of the top k cases raised, how many are real', 'How fast the model trains', 'The share of normal rows'], a: 1, e: 'Set k by how many alerts people can actually review.' },
+  ],
+  'ml-18-recommender-systems': [
+    { q: 'What does a zero in the ratings matrix of this lesson mean?', o: ['The person disliked the film', 'The person has not rated the film', 'The film is bad', 'An error'], a: 1, e: 'Not rated is not the same as disliked.' },
+    { q: 'Why is each rating compared with the person\'s own average first?', o: ['To make numbers smaller', 'Because some people rate everything high and others everything low', 'To remove films', 'It is required by NumPy'], a: 1, e: 'A 4 from someone who usually gives 2 is praise.' },
+    { q: 'What does matrix factorisation learn?', o: ['The genre labels', 'A short list of hidden numbers for each person and each item', 'The average rating only', 'A decision tree'], a: 1, e: 'These lists are embeddings; their dot product predicts the rating.' },
+    { q: 'What is the cold-start problem?', o: ['The server is slow in the morning', 'A new user or item has no ratings, so collaborative filtering has nothing to use', 'Ratings are too low', 'The matrix is too full'], a: 1, e: 'Popularity, a few sign-up questions and item content are the usual answers.' },
+    { q: 'Why can a recommender narrow what everyone sees over time?', o: ['It deletes items', 'Shown items get clicked, which makes them look better, so they are shown more', 'It runs out of memory', 'Users stop rating'], a: 1, e: 'This feedback loop is countered by deliberately exploring less-known items.' },
+  ],
 };
