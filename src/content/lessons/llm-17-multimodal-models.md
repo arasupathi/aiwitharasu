@@ -1,7 +1,7 @@
 ---
 title: "Multimodal models: how an LLM sees images and hears audio"
 description: "A multimodal model handles text, images and audio in one model. The trick is to turn everything into tokens. Cut an image into patches in NumPy, see how patches become tokens, and learn how image and text are matched in a shared space."
-number: 14
+number: 15
 stage: 6
 date: 2026-11-29
 ---
@@ -127,7 +127,7 @@ This one ability supports several uses: **image search by text**, **zero-shot cl
 - **Small details.** Tiny text, fine print in charts and exact counts of many objects are common failure points.
 - **Spatial reasoning.** "Left of", "behind" and reading a complex diagram are harder than naming objects.
 - **Hallucination.** A model may describe something that is not in the image, with full confidence. Ask it to quote what it sees, and verify what matters.
-- **Injection through images.** Text inside a picture is read by the model and can carry instructions, so the guardrails of lesson 6.13 apply to images too.
+- **Injection through images.** Text inside a picture is read by the model and can carry instructions, so the guardrails of lesson 6.14 apply to images too.
 - **Privacy.** Photos contain faces, addresses and documents. Treat them as personal data.
 
 ## Key takeaways

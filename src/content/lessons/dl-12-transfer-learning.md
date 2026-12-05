@@ -112,7 +112,7 @@ Two honest notes about this experiment:
 
 ## The same idea in language models
 
-The whole of Stage 6 rests on transfer learning. A language model is **pre-trained** once on a vast amount of text, then adapted to tasks by prompting, by fine-tuning, or with small adapters such as LoRA (lesson 6.10), which is fine-tuning that trains only a tiny add-on.
+The whole of Stage 6 rests on transfer learning. A language model is **pre-trained** once on a vast amount of text, then adapted to tasks by prompting, by fine-tuning, or with small adapters such as LoRA (lesson 6.11), which is fine-tuning that trains only a tiny add-on.
 
 ## Key takeaways
 

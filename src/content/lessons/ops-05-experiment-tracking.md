@@ -59,7 +59,7 @@ print("two runs, same settings, same seed       :", [train(3), train(3)])
 Nothing changed between the first five runs except the seed, and the score ranged from 62% to 77%. Two consequences follow.
 
 - **Record the seed**, and set it, so a run can be repeated exactly.
-- **Do not trust a small difference between two single runs.** If changing the seed moves the score by a few points, an "improvement" of one point from a new setting is not yet an improvement. Compare averages over several seeds (the same idea as in lesson 6.18).
+- **Do not trust a small difference between two single runs.** If changing the seed moves the score by a few points, an "improvement" of one point from a new setting is not yet an improvement. Compare averages over several seeds (the same idea as in lesson 6.19).
 
 ## Which data was it?
 

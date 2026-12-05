@@ -6,7 +6,7 @@ stage: 10
 date: 2026-11-29
 ---
 
-This is the project for the RAG stage. You will build a small but complete **document assistant** for a shop's help pages. It combines retrieval (lesson 10.1), guardrails (6.13) and evaluation (6.9).
+This is the project for the RAG stage. You will build a small but complete **document assistant** for a shop's help pages. It combines retrieval (lesson 10.1), guardrails (6.14) and evaluation (6.10).
 
 So that it runs in your browser without an API key, the "generation" step is **extractive**: the assistant answers with the best-matching sentence from the documents. Replacing that one function with a model call turns it into a full RAG system, and everything around it stays the same. That surrounding code is where most real projects succeed or fail.
 
@@ -220,7 +220,7 @@ That is a real finding, and the kind you only get by measuring. It tells you wha
 | One sentence per chunk | Paragraph-sized chunks with overlap and metadata |
 | TF-IDF search | Hybrid search: embeddings in a vector database (lesson 10.4) plus keywords |
 | Extractive answer | A model call with the retrieved chunks and "answer only from these" instructions |
-| A pattern screen | Layered guardrails, permissions and approval (lesson 6.13) |
+| A pattern screen | Layered guardrails, permissions and approval (lesson 6.14) |
 | 12 test questions | Hundreds, taken from real user questions, run on every change |
 | A Python list as a log | Stored traces with cost and latency per request (Stage 9) |
 

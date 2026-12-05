@@ -6,7 +6,7 @@ stage: 5
 date: 2026-12-05
 ---
 
-Voice assistants, meeting transcripts, dictation, audiobooks read by a synthetic voice: all rest on models that turn sound into text or text into sound. Lesson 6.14 mentioned that audio is usually converted into a picture before a model reads it. This lesson shows how, and what happens on either side.
+Voice assistants, meeting transcripts, dictation, audiobooks read by a synthetic voice: all rest on models that turn sound into text or text into sound. Lesson 6.15 mentioned that audio is usually converted into a picture before a model reads it. This lesson shows how, and what happens on either side.
 
 The Python on this page runs in your browser.
 
@@ -87,7 +87,7 @@ Modern systems solve this with the encoder-decoder transformer from lesson 5.9.
 
 1. The audio becomes a log-mel spectrogram.
 2. An **encoder** reads the spectrogram and produces a sequence of vectors describing the sound.
-3. A **decoder** writes the text one token at a time (lesson 6.5), using attention to look at the relevant part of the audio for each token.
+3. A **decoder** writes the text one token at a time (lesson 6.6), using attention to look at the relevant part of the audio for each token.
 
 Attention is what handles the alignment: for every word it writes, the decoder learns where in the audio to look.
 

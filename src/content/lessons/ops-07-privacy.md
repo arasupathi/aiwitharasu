@@ -142,9 +142,9 @@ Applications built on language models add their own leaks. Most are ordinary eng
 | **Prompts** | users paste personal or confidential data, which is sent to a provider | know the provider's retention and training terms; redact before sending where possible |
 | **Logs** | full prompts and replies are stored for debugging | log the minimum, mask identifiers, set a deletion period |
 | **Retrieval** | a RAG system fetches a document the user should not see | apply the user's permissions as a filter at search time (lesson 10.6) |
-| **Memory** | things said once are stored and resurface later | store only what the user chose to have remembered, and let them see and delete it (lesson 6.17) |
+| **Memory** | things said once are stored and resurface later | store only what the user chose to have remembered, and let them see and delete it (lesson 6.18) |
 | **Tools** | an agent with broad access reads more than the task needs | give each tool the narrowest access that works (lesson 11.7) |
-| **Injection** | hidden instructions tell the model to send data somewhere | treat retrieved text as data, never as instructions (lesson 6.13) |
+| **Injection** | hidden instructions tell the model to send data somewhere | treat retrieved text as data, never as instructions (lesson 6.14) |
 
 ## Habits that prevent most problems
 

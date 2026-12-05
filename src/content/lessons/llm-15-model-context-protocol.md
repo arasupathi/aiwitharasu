@@ -8,7 +8,7 @@ date: 2026-11-29
 
 This stage teaches the Model Context Protocol from the first message to a secured, tested server. It follows revision **2026-07-28** of the specification, the current one when this was written.
 
-In lesson 6.7 you gave a model tools by describing each one in your own code. That works, but every application had to write its own connection to every service: one for the calendar, one for the file system, one for the ticket system, and again for the next application.
+In lesson 6.8 you gave a model tools by describing each one in your own code. That works, but every application had to write its own connection to every service: one for the calendar, one for the file system, one for the ticket system, and again for the next application.
 
 The **Model Context Protocol (MCP)** is an open standard that removes this repetition. A tool or data source is wrapped once as an **MCP server**, and any application that speaks MCP can use it.
 
@@ -56,7 +56,7 @@ Two small details appear in every message and are explained in the next lesson. 
 
 Two methods cover the core of tool use:
 
-- `tools/list` asks the server what tools it has. Each tool has a `name`, a `description` and an `inputSchema` (a JSON Schema describing its arguments), the same three things you wrote by hand in lesson 6.7.
+- `tools/list` asks the server what tools it has. Each tool has a `name`, a `description` and an `inputSchema` (a JSON Schema describing its arguments), the same three things you wrote by hand in lesson 6.8.
 - `tools/call` runs one tool with given `arguments` and returns `content`.
 
 Messages travel over a **transport**. A local server usually runs as a program on the same machine and exchanges messages over standard input and output. A remote server is reached over HTTP. Lesson 11.5 covers both.
@@ -114,7 +114,7 @@ print("arguments:", list(tools[0]["inputSchema"]["properties"]))
 # arguments: ['order_id']
 ```
 
-The client now knows what the server can do without any tool-specific code. In a host, these descriptions are handed to the model exactly like the tool descriptions in lesson 6.7. When the model decides to use one, the client sends `tools/call`:
+The client now knows what the server can do without any tool-specific code. In a host, these descriptions are handed to the model exactly like the tool descriptions in lesson 6.8. When the model decides to use one, the client sends `tools/call`:
 
 ```python
 ok = call(2, "tools/call", {"name": "get_order_status", "arguments": {"order_id": "A101"}})
@@ -146,10 +146,10 @@ Notice the two kinds of failure, which the protocol keeps apart:
 
 Lesson 11.7 covers security in full. The short version:
 
-Connecting a server gives a model new powers, so the cautions from lessons 6.7 and 6.8 apply with more force:
+Connecting a server gives a model new powers, so the cautions from lessons 6.8 and 6.9 apply with more force:
 
 - **Install only servers you trust.** A server is code running with access to your data.
-- **Tool descriptions and results are text the model reads.** A malicious or compromised server can put instructions there (prompt injection, lesson 6.13). Hosts should not treat this text as commands.
+- **Tool descriptions and results are text the model reads.** A malicious or compromised server can put instructions there (prompt injection, lesson 6.14). Hosts should not treat this text as commands.
 - **Keep a person in the loop** for actions with consequences, and show which tool is being called with which arguments.
 - **Least privilege.** Give each server the narrowest access that does the job: read-only where possible, one folder and not the whole disk.
 - **Validate inputs in the server.** Never pass a model's arguments straight into a shell command or a database query.

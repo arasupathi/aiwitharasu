@@ -1,12 +1,12 @@
 ---
 title: "Evaluation in depth: how sure is the score, and can you trust the judge?"
 description: "An eval score is an estimate, not a fact. Learn how much a score can move by chance, how to compare two versions properly, how to check a model judge against human labels and find its biases, and how to block a release that breaks something."
-number: 18
+number: 19
 stage: 6
 date: 2026-12-05
 ---
 
-Lesson 6.9 built an evaluation set and a script that prints a score. That is the first step. This lesson is about the questions that come next, once a team relies on those scores to make decisions:
+Lesson 6.10 built an evaluation set and a script that prints a score. That is the first step. This lesson is about the questions that come next, once a team relies on those scores to make decisions:
 
 - The score went from 78% to 85%. **Is that real**, or luck?
 - A model is grading the answers. **Is the grader any good?**
@@ -45,7 +45,7 @@ Two practical conclusions:
 - **Report the number of cases with every score.** "85% (n = 40)" is honest. "85%" alone is not.
 - **Size the set for the difference you care about.** To see a real difference of a few points, you need hundreds of cases, not tens. (This formula is an approximation and is least accurate for very small sets and for rates near 0% or 100%; the conclusion does not change.)
 
-LLM outputs add a second source of noise: the same input can give a different output on a second run. If the feature uses sampling (lesson 6.5), run each case several times and score the share that pass.
+LLM outputs add a second source of noise: the same input can give a different output on a second run. If the feature uses sampling (lesson 6.6), run each case several times and score the share that pass.
 
 ## Comparing two versions
 
@@ -100,7 +100,7 @@ A judge is itself an LLM feature, so everything in this stage applies to it. A g
 - **One question at a time.** "Is every claim in the answer supported by the source?" is gradable. "Is this a good answer?" is not.
 - **A rubric with examples** of a pass and a fail, including borderline ones.
 - **A small set of verdicts**, such as PASS or FAIL. Scores from 1 to 10 look precise, and judges do not use them consistently.
-- **Reasoning before the verdict**, so the verdict follows from the reasons (the same ordering advice as in lesson 6.15).
+- **Reasoning before the verdict**, so the verdict follows from the reasons (the same ordering advice as in lesson 6.16).
 
 The most important rule: **never trust a judge you have not checked against people.**
 
@@ -211,7 +211,7 @@ The **must-pass list** is where safety cases, legal requirements and past incide
 
 ## Evaluating agents
 
-An agent (lesson 6.8) does not produce one answer. It takes a series of steps, so there is more to check.
+An agent (lesson 6.9) does not produce one answer. It takes a series of steps, so there is more to check.
 
 | Level | Question | Example check |
 |---|---|---|

@@ -1,7 +1,7 @@
 ---
 title: "Fine-tuning and LoRA: teaching a model new habits"
 description: "Fine-tuning continues training a ready-made model on your own examples. LoRA does it by training two small matrices instead of the whole model. See when fine-tuning is the right tool, count the numbers LoRA saves, and train a LoRA adapter in NumPy."
-number: 10
+number: 11
 stage: 6
 date: 2026-11-29
 ---
@@ -14,11 +14,11 @@ This lesson covers when that is worth doing, and the method that made it cheap: 
 
 | You want… | Reach for | Why |
 |---|---|---|
-| Better instructions, a format, a few examples | **Prompting** (lesson 6.6) | Quickest to change, nothing to train |
+| Better instructions, a format, a few examples | **Prompting** (lesson 6.7) | Quickest to change, nothing to train |
 | Answers from your own, changing documents | **RAG** (lesson 10.1) | Facts stay outside the model, so they can be updated and cited |
 | A consistent style, a narrow skill, or a smaller and cheaper model that does one job well | **Fine-tuning** | The behaviour is built into the weights |
 
-A good rule: try prompting first, then RAG, and fine-tune only when you can show with an evaluation set (lesson 6.9) that the first two are not enough. Fine-tuning needs training data, compute and re-testing every time the base model changes.
+A good rule: try prompting first, then RAG, and fine-tune only when you can show with an evaluation set (lesson 6.10) that the first two are not enough. Fine-tuning needs training data, compute and re-testing every time the base model changes.
 
 Fine-tuning is a poor way to add **facts**. Facts baked into weights cannot be cited and are hard to update. It is a good way to add **habits**: tone, format, a classification scheme, domain vocabulary.
 

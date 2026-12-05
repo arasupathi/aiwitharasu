@@ -6,7 +6,7 @@ stage: 10
 date: 2026-11-28
 ---
 
-A language model only knows what was in its training text, up to a cut-off date. It knows nothing about your company handbook, last week's meeting notes or your product manuals. And when it does not know, it may still produce a fluent guess (lesson 6.5).
+A language model only knows what was in its training text, up to a cut-off date. It knows nothing about your company handbook, last week's meeting notes or your product manuals. And when it does not know, it may still produce a fluent guess (lesson 6.6).
 
 **Retrieval-augmented generation (RAG)** fixes both problems with a simple idea: *before* asking the model, **search** your own documents for the passages that answer the question, and **put those passages in the prompt**. The model then answers from text you supplied, and can say which passage it used.
 
@@ -155,7 +155,7 @@ This prompt is what gets sent to the model. Notice that the search put the meal 
 
 ## Step 4: send it to a model
 
-On your own computer, with an API key (see lesson 6.6), the call is one more function:
+On your own computer, with an API key (see lesson 6.7), the call is one more function:
 
 ```py
 import anthropic

@@ -99,7 +99,7 @@ Exploration means trying things, and in the real world some things must not be t
 - **Staged rollout:** simulation, then a test rig, then limited real use with monitoring.
 - **A safe fallback** controller that takes over when the learned policy leaves known conditions.
 
-These are the same principles as for AI agents in lesson 6.8: least privilege, approval for consequential actions, and limits everywhere.
+These are the same principles as for AI agents in lesson 6.9: least privilege, approval for consequential actions, and limits everywhere.
 
 ## RL and language models
 
@@ -107,7 +107,7 @@ RL ideas appear in several places around LLMs:
 
 - **Learning from preferences.** After pre-training, a model can be tuned so that responses people rate higher become more likely. A reward model is trained on human comparisons, and the language model is optimised against it (lesson 6.1). The same failure mode applies: a model optimised to *please raters* may learn to sound confident or agreeable, which is not the same as being right.
 - **Learning from verifiable outcomes.** For tasks where success can be checked automatically, such as code that passes its tests or a correct final answer to a maths problem, the check itself can serve as the reward.
-- **Agents.** An LLM agent taking actions in a loop (lesson 6.8) is in an RL-shaped situation: states, actions, delayed outcomes.
+- **Agents.** An LLM agent taking actions in a loop (lesson 6.9) is in an RL-shaped situation: states, actions, delayed outcomes.
 
 ## Is RL the right tool?
 

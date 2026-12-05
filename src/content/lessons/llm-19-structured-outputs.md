@@ -1,7 +1,7 @@
 ---
 title: "Structured outputs: getting data a program can use"
 description: "A program cannot act on a paragraph. Learn why free-text replies break code, how to ask for JSON and validate it against a schema, how to retry with the error, how constrained decoding guarantees the shape, and why a valid shape is still not a correct answer."
-number: 15
+number: 16
 stage: 6
 date: 2026-12-05
 ---
@@ -172,7 +172,7 @@ Always set a limit on attempts, as the function does. A reply that is still wron
 
 Validation finds a bad reply after it was written. **Constrained decoding** prevents it from being written.
 
-Recall from lesson 6.5 that a model writes one token at a time, choosing from scores over its whole vocabulary. With constrained decoding, before each choice the system works out which tokens would keep the output valid under the schema, and **removes all the others**. The model can only pick from what is left.
+Recall from lesson 6.6 that a model writes one token at a time, choosing from scores over its whole vocabulary. With constrained decoding, before each choice the system works out which tokens would keep the output valid under the schema, and **removes all the others**. The model can only pick from what is left.
 
 ```python
 def pick(scores, allowed=None):
@@ -194,7 +194,7 @@ Left alone, the model prefers a word that is not in the list. With the mask appl
 
 The major model providers and most local runtimes offer this, usually under names such as *structured outputs*, *JSON schema mode* or *grammar-constrained generation*. You pass a schema with the request, and the reply is guaranteed to parse and to fit it. Each provider supports its own subset of JSON Schema, so check the provider's documentation for which keywords are accepted before you rely on one.
 
-Tool calling (lesson 6.7) is the same idea in different clothing. A tool's `inputSchema` is a JSON Schema, and the arguments the model writes for a tool call are a structured output.
+Tool calling (lesson 6.8) is the same idea in different clothing. A tool's `inputSchema` is a JSON Schema, and the arguments the model writes for a tool call are a structured output.
 
 ## A valid shape is not a correct answer
 

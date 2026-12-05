@@ -91,14 +91,14 @@ The price is a long and costly build step, since a model must read every chunk, 
 
 ## Agentic RAG
 
-In all the designs so far, retrieval happens once, in a fixed place. In **agentic RAG**, search is a **tool** (lesson 6.7) that the model decides when to call, and it can call it several times.
+In all the designs so far, retrieval happens once, in a fixed place. In **agentic RAG**, search is a **tool** (lesson 6.8) that the model decides when to call, and it can call it several times.
 
 1. The model reads the question and plans what it needs.
 2. It searches, reads the results, and decides whether they are enough.
 3. If not, it searches again with a better query, or a different source.
 4. It answers when it has what it needs, citing what it used.
 
-This handles multi-step questions that fixed pipelines cannot. It is also slower, costs more, and is harder to test, because the path is different each time. Limit the number of search rounds (lesson 6.8).
+This handles multi-step questions that fixed pipelines cannot. It is also slower, costs more, and is harder to test, because the path is different each time. Limit the number of search rounds (lesson 6.9).
 
 ## Measure before and after
 
@@ -148,7 +148,7 @@ All three systems have the same recall@5: both relevant chunks are somewhere in 
 
 ### Generation: was the answer right?
 
-Good retrieval does not guarantee a good answer, so score the answer too (lesson 6.9 shows how to use a model as a judge).
+Good retrieval does not guarantee a good answer, so score the answer too (lesson 6.10 shows how to use a model as a judge).
 
 - **Faithfulness** (also called groundedness): is every claim in the answer supported by the retrieved chunks?
 - **Answer relevance**: does it answer the question that was asked?
@@ -162,7 +162,7 @@ A few things only appear in production.
 
 - **Freshness.** Documents change. You need a process that detects changes and re-embeds only the affected chunks, and deletes chunks whose source is gone.
 - **Changing the embedding model** means re-embedding everything (lesson 10.4). Store the model name and version with each vector, and build the new index beside the old one before switching.
-- **Access control.** Apply permissions as a filter inside the search, never after the model has seen the text (lesson 6.13).
+- **Access control.** Apply permissions as a filter inside the search, never after the model has seen the text (lesson 6.14).
 - **Cost.** Embedding is paid once per chunk and again on every change. Each query pays for an embedding, a search, perhaps a rerank, and the model's input tokens for every chunk sent. Sending fewer, better chunks saves money and usually improves answers.
 - **Monitoring.** Log each question with the chunks retrieved and the answer given. Watch for questions with weak matches: they show what your documents do not cover.
 

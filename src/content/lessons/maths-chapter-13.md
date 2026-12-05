@@ -152,7 +152,7 @@ for q_correct in (0.99, 0.9, 0.5, 0.1, 0.01):
 
 Near-certain and right costs almost nothing. Near-certain and wrong costs a great deal, and the loss grows without limit as the probability of the correct class approaches zero.
 
-This is the loss in logistic regression (lesson 4.4), in every neural network classifier (lesson 5.5), and in language models, where the "class" is the next token (lesson 6.5).
+This is the loss in logistic regression (lesson 4.4), in every neural network classifier (lesson 5.5), and in language models, where the "class" is the next token (lesson 6.6).
 
 ## Perplexity
 
@@ -180,7 +180,7 @@ for loss_nats in (0.5, 2.0, 3.0, 5.0):
 | Cross-entropy | The loss for classifiers and language models |
 | KL divergence | Variational autoencoders (lesson 7.2), knowledge distillation, comparing distributions |
 | Perplexity | Reporting language-model quality |
-| Temperature | Raising it increases the entropy of the next-token distribution (lesson 6.5) |
+| Temperature | Raising it increases the entropy of the next-token distribution (lesson 6.6) |
 
 ## Key takeaways
 

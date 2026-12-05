@@ -85,7 +85,7 @@ The saving is real only if the router is right. A request wrongly judged "easy" 
 
 ## Latency: what the user feels
 
-A model produces its answer one token at a time (lesson 6.5), so long answers take seconds. Two measures matter:
+A model produces its answer one token at a time (lesson 6.6), so long answers take seconds. Two measures matter:
 
 - **Time to first token:** how long before anything appears.
 - **Total time:** roughly the time to first token plus the number of output tokens divided by the generation speed.
@@ -145,7 +145,7 @@ Providers limit requests and tokens per minute. Plan for it: queue requests, slo
 
 ## Quality: evaluate on every change
 
-A prompt edit, a new retrieval setting or a provider's model update can change behaviour in ways you will not notice by trying three examples. The protection is the evaluation set from lesson 6.9, run **automatically**:
+A prompt edit, a new retrieval setting or a provider's model update can change behaviour in ways you will not notice by trying three examples. The protection is the evaluation set from lesson 6.10, run **automatically**:
 
 ```text
   change a prompt, a model or a setting
@@ -177,7 +177,7 @@ When a user reports a bad answer, you need to see exactly what the system did. R
 - the model version and prompt version;
 - the final answer, and any user feedback on it.
 
-Treat traces as sensitive data. They contain whatever users typed. Limit who can read them, redact personal data (lesson 6.13), and set a retention period.
+Treat traces as sensitive data. They contain whatever users typed. Limit who can read them, redact personal data (lesson 6.14), and set a retention period.
 
 Give **prompts version numbers** and keep them in version control like code. A prompt is part of your program.
 
@@ -200,7 +200,7 @@ Set a **budget alert** and a hard **spending limit**. A loop in an agent can run
 1. An evaluation set that runs automatically, with a baseline score.
 2. Cost per request known, and a monthly budget with alerts.
 3. Timeouts, limited retries with backoff, and a fallback.
-4. Guardrails on inputs, outputs and tools (lesson 6.13).
+4. Guardrails on inputs, outputs and tools (lesson 6.14).
 5. Traces stored, with privacy rules.
 6. Pinned model and prompt versions.
 7. A gradual rollout and a way to roll back.

@@ -137,7 +137,7 @@ The same questions apply to LLM applications, with different symptoms.
 - **Stereotyped output.** Ask for a story about a nurse and an engineer and see who is "she" and who is "he", over many runs.
 - **Unequal treatment in decisions.** A model screening CVs or summarising complaints can react to a name or an address. A standard test is to change only that detail and compare the outputs.
 
-That last technique, the **counterfactual test**, is the most practical tool here: hold everything fixed, change one attribute, and see whether the result changes. It belongs in the evaluation set (lesson 6.18) as a must-pass group of cases.
+That last technique, the **counterfactual test**, is the most practical tool here: hold everything fixed, change one attribute, and see whether the result changes. It belongs in the evaluation set (lesson 6.19) as a must-pass group of cases.
 
 ## What to do in a real project
 

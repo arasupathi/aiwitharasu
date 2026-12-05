@@ -208,7 +208,7 @@ Notice too that the network was **confident** and wrong. A high probability from
 | In this project | In a production image model |
 |---|---|
 | 8 × 8 grey images | Large colour images |
-| One dense hidden layer | Convolutional layers or a vision transformer (lessons 5.8, 6.14) |
+| One dense hidden layer | Convolutional layers or a vision transformer (lessons 5.8, 6.15) |
 | Backward pass by hand | Autograd in PyTorch (lesson 5.14) |
 | About 4,800 weights | Millions |
 | Trained from random weights | Fine-tuned from a pre-trained model (lesson 5.12) |

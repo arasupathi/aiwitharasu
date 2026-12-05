@@ -1,12 +1,12 @@
 ---
 title: "Working with AI coding assistants"
 description: "AI assistants can now write, explain and change code. Learn what they are good and bad at, how to give them a task they can do well, how to review what they produce, the security habits that matter, and how to use them while you are still learning to program."
-number: 19
+number: 20
 stage: 6
 date: 2026-12-05
 ---
 
-Everything in this stage, from prompting to tools, agents and context, comes together in one product most programmers now use daily: the **AI coding assistant**. It may complete the line you are typing, answer questions about a codebase, or work as an **agent** (lesson 6.8) that reads files, runs commands and makes changes across a project.
+Everything in this stage, from prompting to tools, agents and context, comes together in one product most programmers now use daily: the **AI coding assistant**. It may complete the line you are typing, answer questions about a codebase, or work as an **agent** (lesson 6.9) that reads files, runs commands and makes changes across a project.
 
 This lesson is not about any one product. They change every few months. It is about the habits that stay useful whichever one you use. There is no code to run on this page.
 
@@ -35,12 +35,12 @@ An assistant is a language model with tools. Its strengths and weaknesses follow
 
 Two failure patterns deserve names, because you will meet them.
 
-- **Confident invention.** A model can call a function that does not exist, or use an option a library never had, written as fluently as correct code (lesson 6.5 explains why). The cure is to run the code.
+- **Confident invention.** A model can call a function that does not exist, or use an option a library never had, written as fluently as correct code (lesson 6.6 explains why). The cure is to run the code.
 - **Solving a different problem.** Given a vague request, an assistant fills the gaps with assumptions and builds something plausible. Often the code works and the problem is still not solved.
 
 ## Giving it a task it can do well
 
-The context engineering lesson (6.16) applies directly: the assistant only knows what is in its window. A good request supplies what a new colleague would need.
+The context engineering lesson (6.17) applies directly: the assistant only knows what is in its window. A good request supplies what a new colleague would need.
 
 1. **The goal, and why.** "Add a retry to the upload function, because uploads fail on flaky mobile connections" produces a better design than "add a retry".
 2. **Where to look.** Name the files or functions involved. Do not make it guess.
@@ -57,7 +57,7 @@ Then keep the steps small. One reviewable change at a time, each tested, beats o
 The single most effective habit is to make the work **checkable by a machine**.
 
 - **Write the test first**, or have the assistant write it and read it carefully. Then ask for the code that makes it pass.
-- **Let an agent run the tests itself.** An assistant that can see the failure message will usually fix its own mistake, which is the agent loop from lesson 6.8 doing what it is good at.
+- **Let an agent run the tests itself.** An assistant that can see the failure message will usually fix its own mistake, which is the agent loop from lesson 6.9 doing what it is good at.
 - **Watch for tests that prove nothing.** An assistant under pressure to make tests pass may weaken the test, hard-code the expected answer, or skip the failing case. Read test changes as critically as code changes.
 
 A test suite that passes tells you the tested behaviour works. It tells you nothing about behaviour nobody tested.
@@ -80,7 +80,7 @@ An assistant changes who is writing your code. It does not change what makes cod
 - **Private code and data.** Know what your tool sends to its provider and what the provider keeps. Follow your employer's policy on which tools may see which code.
 - **Dependencies that do not exist.** An invented package name is a known attack route: someone registers that name with malicious code and waits for it to be installed. Check that every new dependency is real, maintained and the one you meant.
 - **Agents that run commands.** An agent with a shell can delete files, push code and call paid services. Keep approval switched on for anything destructive or irreversible, work in a branch or a sandbox, and give it the narrowest access that lets it do the job (lesson 11.7).
-- **Prompt injection.** An agent that reads web pages, issue comments or third-party files can meet text written to hijack it (lesson 6.13). Instructions found inside data are not instructions from you.
+- **Prompt injection.** An agent that reads web pages, issue comments or third-party files can meet text written to hijack it (lesson 6.14). Instructions found inside data are not instructions from you.
 - **Ordinary vulnerabilities.** Generated code can contain injection flaws, missing input checks and unsafe defaults, as human code can. Keep using the same scanners and reviews.
 - **Licences.** Assistants can occasionally reproduce existing code closely. For anything substantial, your organisation's policy on licences and attribution applies.
 

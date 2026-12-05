@@ -18,7 +18,7 @@ Before splitting anything, get clean text.
 - **Remove what repeats.** Page numbers, navigation menus, cookie notices and legal footers appear on every page. Left in, they match every question a little and crowd out real content.
 - **Keep the structure.** Headings, lists and tables carry meaning. Convert to a format that preserves them, such as Markdown, so the next step can use them.
 - **Keep the metadata.** Record the source, title, section, date, language and who may read it. Lesson 10.3 shows why each of these is needed later.
-- **Handle tables and images on purpose.** A table split in the middle is useless. Keep a table whole, or turn each row into a sentence. For images and scanned pages, use text recognition or a model that describes the image (lesson 6.14).
+- **Handle tables and images on purpose.** A table split in the middle is useless. Keep a table whole, or turn each row into a sentence. For images and scanned pages, use text recognition or a model that describes the image (lesson 6.15).
 
 ## Step 2: split into chunks
 
@@ -198,7 +198,7 @@ The embedding model turns each chunk, and later each question, into a vector (le
 | **Distance measure** | Use the one the model was trained for, usually cosine (lesson 10.3). |
 | **Question and document modes** | Some models expect a short prefix or a setting that says whether the text is a question or a document. Using the wrong one lowers quality without any error. |
 | **Your subject** | General models can be weak on legal, medical or code text. Test with your own questions. |
-| **Where it runs** | A hosted model sends your text to a provider. A local model (lesson 6.11) keeps it on your machines and needs hardware. |
+| **Where it runs** | A hosted model sends your text to a provider. A local model (lesson 6.12) keeps it on your machines and needs hardware. |
 | **Cost and speed** | You pay once for every chunk, again whenever a document changes, and once for every question. |
 
 Three rules save a lot of trouble:

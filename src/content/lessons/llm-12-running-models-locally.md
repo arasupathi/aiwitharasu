@@ -1,7 +1,7 @@
 ---
 title: "Running models on your own computer: size, memory and quantisation"
 description: "Why a language model needs so much memory, how quantisation shrinks it by storing each weight in fewer bits, and what you trade for that. Quantise a set of weights yourself in NumPy and measure the error."
-number: 11
+number: 12
 stage: 6
 date: 2026-11-29
 ---
@@ -19,7 +19,7 @@ The price is that local models are usually smaller than the largest hosted ones,
 
 ## What a model file is
 
-A trained model is a long list of numbers, the **weights** (lesson 5.3). A "7B" model has about 7 billion of them. Running the model means loading those numbers into memory and doing matrix multiplications with them.
+A trained model is a long list of numbers, the **weights** or **parameters** (lesson 6.5). A "7B" model has about 7 billion of them. Running the model means loading those numbers into memory and doing matrix multiplications with them.
 
 So the first question is simple arithmetic: how many numbers, and how many bytes for each?
 
@@ -90,7 +90,7 @@ You do not write this from scratch. A typical local setup has three parts:
 
 - A **model file** already quantised by someone. **GGUF** is a common file format for this; the file name normally states the quantisation, for example a "Q4" variant for 4-bit.
 - A **runtime** that loads the file and runs it, such as llama.cpp, or a friendlier wrapper around it such as Ollama or LM Studio.
-- Often a small **local server** that speaks the same kind of chat API as hosted models, so your code from lesson 6.6 works with only the address changed.
+- Often a small **local server** that speaks the same kind of chat API as hosted models, so your code from lesson 6.7 works with only the address changed.
 
 Check the licence of any model you download. "Open weights" does not always mean you may use it for anything.
 
@@ -98,7 +98,7 @@ Check the licence of any model you download. "Open weights" does not always mean
 
 1. Find your usable memory (GPU memory if you have a GPU, otherwise RAM).
 2. Pick the largest model whose 4-bit file is comfortably smaller than that.
-3. Test it on your own evaluation questions (lesson 6.9), not on a general impression.
+3. Test it on your own evaluation questions (lesson 6.10), not on a general impression.
 4. If quality is short, try a larger model before a higher-precision one. A bigger model at 4 bits usually beats a smaller one at 8 bits for the same memory.
 
 ## Key takeaways

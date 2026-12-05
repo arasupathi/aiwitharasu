@@ -1,7 +1,7 @@
 ---
 title: "Tool use: letting a model call your functions"
 description: "A language model can only write text, but with tool use it can ask your program to run a function, such as a calculator, a database query or a web search, and then use the result. Learn the request–result loop, write tool definitions with JSON Schema, and run the whole loop in Python."
-number: 7
+number: 8
 stage: 6
 date: 2026-11-28
 ---
@@ -180,7 +180,7 @@ print(ask("How many rupees is 250 euros?"))
 
 ## The same loop with a real model
 
-With a real model, only the call changes. Here is the loop with Anthropic's Python SDK; it runs on your own computer with an API key (see lesson 6.6), in the same file as `tools` and `run_tool` above. The request and result shapes are the ones we just used: `tool_use` blocks with `id`, `name` and `input`, answered by `tool_result` blocks with a matching `tool_use_id`.
+With a real model, only the call changes. Here is the loop with Anthropic's Python SDK; it runs on your own computer with an API key (see lesson 6.7), in the same file as `tools` and `run_tool` above. The request and result shapes are the ones we just used: `tool_use` blocks with `id`, `name` and `input`, answered by `tool_result` blocks with a matching `tool_use_id`.
 
 ```py
 import json

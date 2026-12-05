@@ -8,7 +8,7 @@ date: 2026-12-04
 
 This project joins the two newest stages. **RAG** (stage 10) finds the right passage. **MCP** (this stage) makes that search available to any AI application through one standard interface. Put together, you get a **knowledge server**: a company's documents, searchable by any assistant that speaks MCP.
 
-Everything runs in your browser. The server is a Python class that receives and returns the same JSON messages a real one would, and the "model" is a small scripted function, as in lesson 6.7, so that you can see every step.
+Everything runs in your browser. The server is a Python class that receives and returns the same JSON messages a real one would, and the "model" is a small scripted function, as in lesson 6.8, so that you can see every step.
 
 ## What we will build
 
@@ -20,7 +20,7 @@ Everything runs in your browser. The server is a Python class that receives and 
 | A search **tool** with a schema, tool errors and structured results | 11.3 |
 | The documents as **resources**, and a **prompt** | 11.4 |
 | Different tools for different callers | 11.7 |
-| A host loop that asks for approval, and a test set | 6.8, 10.8 |
+| A host loop that asks for approval, and a test set | 6.9, 10.8 |
 
 ## Step 1: the documents and the search
 

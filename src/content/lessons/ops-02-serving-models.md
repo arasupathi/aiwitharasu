@@ -117,7 +117,7 @@ When batching and caching are not enough, change the model:
 | Technique | Idea | Cost |
 |---|---|---|
 | **A smaller model** | Fewer parameters | Usually some accuracy |
-| **Quantisation** | Fewer bits per weight (lesson 6.11) | A little accuracy |
+| **Quantisation** | Fewer bits per weight (lesson 6.12) | A little accuracy |
 | **Distillation** | Train a small "student" to copy a large "teacher" | Training effort |
 | **Pruning** | Remove weights that matter little | Needs careful tuning |
 | **A cascade** | A cheap model answers the easy cases, and passes the hard ones to an expensive model | More moving parts |

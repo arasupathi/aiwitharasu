@@ -24,7 +24,7 @@ A typical text-to-image generator, known as **latent diffusion**, combines three
                                        VAE DECODER ──► full-size image
 ```
 
-1. **A text encoder** turns the prompt into embedding vectors (lessons 6.3 and 6.14). Models trained to match images with captions, in the style of CLIP, are a common choice, because their text vectors already carry visual meaning.
+1. **A text encoder** turns the prompt into embedding vectors (lessons 6.3 and 6.15). Models trained to match images with captions, in the style of CLIP, are a common choice, because their text vectors already carry visual meaning.
 2. **A diffusion model** removes noise step by step (lesson 7.4), looking at the prompt embeddings at every step.
 3. **A VAE** (lesson 7.2) supplies the compression: the diffusion runs on a small latent grid, and the VAE's decoder turns the finished latent into pixels.
 
@@ -110,8 +110,8 @@ The same machinery handles more than prompts:
 - **Image-to-image:** start from a noised version of an existing image instead of pure noise, so the result keeps its overall layout.
 - **Inpainting:** regenerate only a masked region, keeping the rest.
 - **Structural control:** feed an edge map, a depth map or a pose skeleton as an extra condition to fix the composition.
-- **Personalisation:** fine-tune on a few images of a subject or a style, often with LoRA adapters (lesson 6.10).
-- **Transformer denoisers:** newer systems replace the convolutional denoiser with a transformer working on latent patches (lesson 6.14), which scales better.
+- **Personalisation:** fine-tune on a few images of a subject or a style, often with LoRA adapters (lesson 6.11).
+- **Transformer denoisers:** newer systems replace the convolutional denoiser with a transformer working on latent patches (lesson 6.15), which scales better.
 
 ## Audio and video
 

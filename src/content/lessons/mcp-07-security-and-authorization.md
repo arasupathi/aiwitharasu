@@ -20,7 +20,7 @@ It has two parts. Part 1 covers attacks that work through **text and trust**. Pa
 | **The host** | What the model sees and which calls go out | Everything a server sends: descriptions, results, resources, prompts |
 | **The server** | Its own data and actions | Every argument, every URI, every returned state |
 
-The root problem was introduced in lesson 6.13: a model cannot reliably tell **instructions** from **data**. Any text it reads may steer it.
+The root problem was introduced in lesson 6.14: a model cannot reliably tell **instructions** from **data**. Any text it reads may steer it.
 
 ### The attacks
 
@@ -80,7 +80,7 @@ This catches changes to the **definition**. It cannot catch a server that keeps 
 - Shows which servers and tools are connected, with their real descriptions.
 - Asks for confirmation before actions that change or send something, and shows the **exact arguments**.
 - Keeps a log of tool calls.
-- Sets time limits on calls and limits on how many calls an agent may make (lesson 6.8).
+- Sets time limits on calls and limits on how many calls an agent may make (lesson 6.9).
 - Treats text from servers as data, never as instructions from the person.
 
 ### What a good server does

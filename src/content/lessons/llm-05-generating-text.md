@@ -1,7 +1,7 @@
 ---
 title: "How a model writes: next-token prediction and sampling"
 description: "A language model writes one token at a time by turning scores into probabilities and picking from them. Build a tiny language model in Python and see exactly what temperature, top-k and top-p do to its output."
-number: 5
+number: 6
 stage: 6
 date: 2026-11-28
 ---
@@ -175,7 +175,7 @@ A few practical notes:
 
 ## Why models "hallucinate"
 
-The loop above always produces *something* fluent, because at every step it picks a plausible next token. Nothing in the loop checks whether the sentence is **true**. When the model has weak knowledge about a question, the most plausible-sounding continuation can be a confident, invented answer. Training reduces this, and later techniques (retrieval in lesson 10.1 and tools in lesson 6.7) give the model real facts to work from, but it is the reason to check important answers.
+The loop above always produces *something* fluent, because at every step it picks a plausible next token. Nothing in the loop checks whether the sentence is **true**. When the model has weak knowledge about a question, the most plausible-sounding continuation can be a confident, invented answer. Training reduces this, and later techniques (retrieval in lesson 10.1 and tools in lesson 6.8) give the model real facts to work from, but it is the reason to check important answers.
 
 ## Key takeaways
 

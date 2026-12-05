@@ -10,7 +10,7 @@ Chat assistants, writing tools and coding assistants are built on **large langua
 
 ## What is a large language model?
 
-An LLM is a deep neural network (a **transformer**, lesson 1.5) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters, trained on a large share of the public text that exists, using enormous computing power.
+An LLM is a deep neural network (a **transformer**, lesson 1.5) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.
 
 From that single skill, predicting the next piece of text very well, come all the abilities you see: answering questions, summarising, translating, writing code and following instructions.
 
@@ -53,7 +53,7 @@ When you press Send in a chat app, the app builds one big input and sends all of
 - Optionally, **retrieved documents**: passages found by searching your files or the web, so the model can answer from real sources. This is called **retrieval-augmented generation (RAG)**.
 - **Your new message**, often called the **prompt**.
 
-The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lessons 6.7 and 6.8).
+The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lessons 6.8 and 6.9).
 
 ## How an LLM is made, in three stages
 

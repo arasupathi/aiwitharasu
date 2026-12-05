@@ -151,7 +151,7 @@ For real images the distances are measured in a feature space, and in practice p
 
 For a text-to-image model there is a further question that none of the above answers: is this a picture **of what was asked**? A flawless image of a dog is a failure if the prompt said "a cat".
 
-The usual automatic measure uses a model that places images and text in one shared space (lesson 6.14). Embed the prompt, embed the image, and take the cosine similarity (lesson 6.3). Averaged over many prompts, this is often called a **CLIP score**, after the best-known such model.
+The usual automatic measure uses a model that places images and text in one shared space (lesson 6.15). Embed the prompt, embed the image, and take the cosine similarity (lesson 6.3). Averaged over many prompts, this is often called a **CLIP score**, after the best-known such model.
 
 It is a rough tool. It checks that the right things are present, and is weak on **counting**, **spatial relations** ("the cup to the left of the book") and **text inside the image**. A common alternative is to ask a vision-language model specific questions about the image ("How many cups are there?") and score the answers.
 
@@ -159,7 +159,7 @@ It is a rough tool. It checks that the right things are present, and is weak on 
 
 Automatic scores are for tracking progress between versions of a model. They do not settle whether results are good.
 
-- **People are the reference.** The standard human test is a side-by-side comparison: show outputs from two systems for the same prompt and ask which is better. The method, and its pitfalls, are the same as for pairwise judging in lesson 6.18.
+- **People are the reference.** The standard human test is a side-by-side comparison: show outputs from two systems for the same prompt and ask which is better. The method, and its pitfalls, are the same as for pairwise judging in lesson 6.19.
 - **Scores can be gamed.** A model tuned to a metric learns the metric's blind spots.
 - **Averages hide harm.** A model can score well and still render some groups of people badly or stereotypically. That needs its own per-group check (lesson 9.6).
 - **Safety is separate.** Whether a model can be made to produce harmful or deceptive content is tested by trying to make it do so, not by any quality score.
@@ -172,7 +172,7 @@ Everything here has a counterpart for language models.
 
 | Question | Images | Text |
 |---|---|---|
-| Is each sample good? | precision | fluency, correctness, judged by rubric (lesson 6.18) |
+| Is each sample good? | precision | fluency, correctness, judged by rubric (lesson 6.19) |
 | Is there enough variety? | recall | are a hundred stories all the same story? count distinct openings, names, plots |
 | Is it copied? | nearest training example | long word-for-word overlap with known text |
 | Does it follow the request? | prompt-image similarity | instruction following, checked case by case |

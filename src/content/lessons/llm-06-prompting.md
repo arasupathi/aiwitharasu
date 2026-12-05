@@ -1,7 +1,7 @@
 ---
 title: "Prompting: how to ask a model for what you want"
 description: "A prompt is the only program a language model sees. Learn the parts of a good prompt, system prompts, examples, structured output and step-by-step reasoning, then call a model from Python with a system prompt and a few examples."
-number: 6
+number: 7
 stage: 6
 date: 2026-11-28
 ---
@@ -42,7 +42,7 @@ The strong prompt is longer, but nothing in it is filler: each sentence removes 
 
 **1. Be specific and say why.** "Keep it short because it will be read on a phone" works better than "keep it short": the reason lets the model make sensible choices you did not spell out.
 
-**2. Separate instructions from data.** Put documents, emails or code inside clearly marked sections, such as XML-style tags (`<email> ... </email>`) or headed blocks. The model can then tell what to *read* from what to *do*. This also makes it harder for text inside the document to be mistaken for an instruction (see prompt injection, lesson 6.9).
+**2. Separate instructions from data.** Put documents, emails or code inside clearly marked sections, such as XML-style tags (`<email> ... </email>`) or headed blocks. The model can then tell what to *read* from what to *do*. This also makes it harder for text inside the document to be mistaken for an instruction (see prompt injection, lesson 6.10).
 
 **3. Show examples (few-shot prompting).** Two or three examples of input and ideal output are often the fastest way to get the format and tone right. Make the examples varied, so the model copies the pattern rather than one particular case.
 
@@ -140,7 +140,7 @@ print("tokens in:", response.usage.input_tokens, "out:", response.usage.output_t
 **What happened:**
 
 - `client.messages.create(...)` sends the system prompt and the message list, and waits for the reply.
-- `max_tokens` caps the length of the answer (lesson 6.5).
+- `max_tokens` caps the length of the answer (lesson 6.6).
 - The reply comes back as a list of **content blocks**; for plain text, the first block's `.text` is the answer.
 - We **never trust the format blindly**: the code checks that the category is one of the allowed values and falls back to "other". Always validate model output before acting on it.
 - `response.usage` tells you how many tokens the call used, which is what you pay for.

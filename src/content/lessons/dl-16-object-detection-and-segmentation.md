@@ -179,7 +179,7 @@ print(f"pixels shared: {shared}, pixels in either: {either}, IoU = {shared / eit
 
 ## Models you can prompt
 
-A newer kind of model blurs these categories. **Promptable segmentation** models take an image plus a hint (a click, a box or a phrase) and return the mask of whatever was pointed at, including objects they were never trained to name. **Open-vocabulary** detectors accept a text description, such as "the red toolbox", instead of a fixed list of classes. They work by placing images and text in a shared space, the idea from lesson 6.14.
+A newer kind of model blurs these categories. **Promptable segmentation** models take an image plus a hint (a click, a box or a phrase) and return the mask of whatever was pointed at, including objects they were never trained to name. **Open-vocabulary** detectors accept a text description, such as "the red toolbox", instead of a fixed list of classes. They work by placing images and text in a shared space, the idea from lesson 6.15.
 
 This matters in practice. The traditional route needs thousands of hand-drawn boxes for your own classes. These models often give a usable result with none, and are commonly used to draft the labels that people then correct.
 

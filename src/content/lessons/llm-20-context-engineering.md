@@ -1,12 +1,12 @@
 ---
 title: "Context engineering: deciding what the model sees"
 description: "A model only knows what is in its context window on this call. Learn to budget the window, see what trimming loses and what a summary keeps, place information where it is used best, order a prompt so caching works, and keep tool results small."
-number: 16
+number: 17
 stage: 6
 date: 2026-12-05
 ---
 
-Lesson 6.6 was about how to **word** a request. This lesson is about a different question: out of everything you could show the model, **what goes into the context window on this call, and in what order?** In long conversations and agents, that decides more than the wording does. The work is called **context engineering**.
+Lesson 6.7 was about how to **word** a request. This lesson is about a different question: out of everything you could show the model, **what goes into the context window on this call, and in what order?** In long conversations and agents, that decides more than the wording does. The work is called **context engineering**.
 
 The Python on this page runs in your browser. Token counts are approximated by counting words, which is close enough to show every effect. Real token counts come from the tokenizer (lesson 6.2).
 
@@ -182,12 +182,12 @@ There is a tension here with the previous section. Editing or summarising the mi
 
 ## Keep tool results small
 
-In an agent (lesson 6.8), most of the window is usually filled by **tool results**, not by the conversation. A tool that returns a whole web page or 5,000 database rows fills the window in one step.
+In an agent (lesson 6.9), most of the window is usually filled by **tool results**, not by the conversation. A tool that returns a whole web page or 5,000 database rows fills the window in one step.
 
 - **Return less.** Design tools to accept a filter and a limit, and to return the fields that matter. This is the tool author's job (lesson 11.3).
 - **Truncate with a notice.** If a result is cut, say so in the result: "showing 20 of 3,104 rows; narrow the search to see others". A silent cut makes the model believe it has seen everything.
 - **Drop stale results.** Once the agent has used a long tool result, it can often be replaced by one line recording what was found.
-- **Hand work to a sub-agent.** A separate agent with its own window can read fifty pages and return one paragraph (lesson 6.12).
+- **Hand work to a sub-agent.** A separate agent with its own window can read fifty pages and return one paragraph (lesson 6.13).
 
 ## Key takeaways
 
