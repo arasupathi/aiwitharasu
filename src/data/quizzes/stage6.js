@@ -189,4 +189,11 @@ export default {
     { q: 'How do you measure position bias in a pairwise judge?', o: ['Use longer answers', 'Run every pair in both orders and see whether the same answer wins', 'Ask the judge if it is biased', 'Use scores from 1 to 10'], a: 1, e: 'A fair judge picks the same answer whichever slot it is in.' },
     { q: 'Version 2 has a higher average but fails a must-pass case. What should the gate do?', o: ['Release it', 'Block it', 'Average the two', 'Remove the case'], a: 1, e: 'For safety and legal cases one failure is too many, whatever the average says.' },
   ],
+  'llm-23-working-with-ai-coding-assistants': [
+    { q: 'Which task is an assistant least reliable at?', o: ['Explaining what a function does', 'Using a library released or changed recently', 'Writing a first draft of a script', 'Mechanical changes across files'], a: 1, e: 'It is fluent with common patterns and unreliable about what is new or what it cannot see.' },
+    { q: 'For a large change, what should you ask for first?', o: ['All the code at once', 'A plan, which you read and correct before any code is written', 'A summary afterwards', 'Nothing'], a: 1, e: 'A wrong plan costs a minute to fix; a wrong two-hundred-line change costs far more.' },
+    { q: 'An assistant makes failing tests pass by changing the tests. What should you do?', o: ['Accept it, the tests pass', 'Read test changes as critically as code changes, and reject weakened tests', 'Delete the tests', 'Nothing can be done'], a: 1, e: 'A test that was weakened or hard-coded proves nothing.' },
+    { q: 'Why check that a suggested new dependency really exists?', o: ['To save disk space', 'An invented package name can be registered by an attacker with malicious code', 'It is slower otherwise', 'Assistants never invent names'], a: 1, e: 'Verify that each new dependency is real, maintained and the one you meant.' },
+    { q: 'What is a good way to use an assistant while learning?', o: ['Paste the exercise in and the answer out', 'Ask for explanations, hints and reviews, then redo the work without it', 'Never read the code', 'Avoid tests'], a: 1, e: 'If you cannot explain it or redo it, you have not learned it yet.' },
+  ],
 };

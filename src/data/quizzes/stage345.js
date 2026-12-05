@@ -330,4 +330,18 @@ export default {
     { q: 'What is the cold-start problem?', o: ['The server is slow in the morning', 'A new user or item has no ratings, so collaborative filtering has nothing to use', 'Ratings are too low', 'The matrix is too full'], a: 1, e: 'Popularity, a few sign-up questions and item content are the usual answers.' },
     { q: 'Why can a recommender narrow what everyone sees over time?', o: ['It deletes items', 'Shown items get clicked, which makes them look better, so they are shown more', 'It runs out of memory', 'Users stop rating'], a: 1, e: 'This feedback loop is countered by deliberately exploring less-known items.' },
   ],
+  'dl-16-object-detection-and-segmentation': [
+    { q: 'What does an object detector output for each object?', o: ['One label for the whole image', 'A box, a class and a confidence', 'A label for every pixel', 'A caption'], a: 1, e: 'Classification gives one label; segmentation labels pixels; detection gives boxes.' },
+    { q: 'Two boxes share an area of 50 and together cover an area of 150. What is their IoU?', o: ['0.25', '0.33', '0.50', '3.0'], a: 1, e: 'Intersection over union: 50 divided by 150.' },
+    { q: 'What does non-maximum suppression do?', o: ['Trains the network', 'Keeps the most confident detection and removes overlapping duplicates of the same class', 'Makes boxes larger', 'Removes small objects'], a: 1, e: 'A detector fires several times on one object; NMS cleans that up.' },
+    { q: 'In the example, why did recall stay at 75% after NMS?', o: ['NMS deleted a correct box', 'One real object was never detected, and no clean-up can recover it', 'The threshold was wrong', 'Recall cannot change'], a: 1, e: 'NMS removes duplicates, which raises precision. It cannot find a missed object.' },
+    { q: 'Two dogs stand side by side. Which kind of segmentation gives each its own mask?', o: ['Semantic', 'Instance', 'None', 'Classification'], a: 1, e: 'Semantic segmentation would merge them into one "dog" region.' },
+  ],
+  'dl-17-speech-and-audio': [
+    { q: 'A recording uses 8,000 samples per second. What is the highest frequency it can capture?', o: ['8,000 Hz', '4,000 Hz', '16,000 Hz', '2,000 Hz'], a: 1, e: 'The Nyquist limit is half the sampling rate.' },
+    { q: 'What does a spectrogram show?', o: ['The text of the speech', 'Which frequencies are present, and how that changes over time', 'The volume only', 'The speaker\'s identity'], a: 1, e: 'It is a grid of time by frequency, made by transforming short overlapping frames.' },
+    { q: 'In an encoder-decoder speech recogniser, what solves the alignment between audio frames and words?', o: ['The sampling rate', 'Attention', 'The vocoder', 'The mel scale'], a: 1, e: 'For each token it writes, the decoder learns where in the audio to look.' },
+    { q: 'Why can word error rate be misleading for an application?', o: ['It cannot be computed', 'It counts every error the same, whether harmless or a changed number', 'It only works in English', 'It ignores deletions'], a: 1, e: 'Also check the words that matter: names, numbers and dates.' },
+    { q: 'A speech model outputs a fluent sentence during silence. What is this?', o: ['Aliasing', 'The decoder inventing text, like hallucination in a chat model', 'A sampling error', 'Diarisation'], a: 1, e: 'A decoder that writes fluent text can write text that was never said.' },
+  ],
 };

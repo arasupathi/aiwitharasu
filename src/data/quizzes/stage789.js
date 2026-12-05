@@ -119,4 +119,18 @@ export default {
     { q: 'What is a model card?', o: ['A hardware part', 'A short published summary of what a model is for, how it was evaluated and its known limits', 'A payment method', 'A training script'], a: 1, e: 'It is the document other people read, and should report performance per group.' },
     { q: 'When does human oversight really count?', o: ['When a person clicks approve on every decision', 'When the person can understand the decision, disagree without penalty, and stop the system', 'When the model is very accurate', 'When there is a long policy document'], a: 1, e: 'Approval of hundreds of decisions an hour is not oversight.' },
   ],
+  'gen-06-evaluating-generative-models': [
+    { q: 'Why are generative models judged by comparing sets of samples?', o: ['It is faster', 'There is no single right answer for one sample', 'Samples cannot be stored', 'Labels are always available'], a: 1, e: 'A new face is not wrong because it differs from every face in the data.' },
+    { q: 'What does the Fréchet distance (FID) compare?', o: ['Individual pixels', 'The mean and covariance of features of real and generated data', 'File sizes', 'Prompts'], a: 1, e: 'Lower is better, and zero means the summaries match.' },
+    { q: 'A generator makes excellent samples of only one kind. What will you see?', o: ['Low precision, high recall', 'High precision, low recall', 'Both low', 'Both high'], a: 1, e: 'This is mode collapse: quality is fine and variety is missing.' },
+    { q: 'Which check caught the generator that copied its training data?', o: ['The Fréchet distance', 'Precision and recall', 'Distance to the nearest training example, compared with held-out real data', 'None'], a: 2, e: 'The copier scored perfectly on the others.' },
+    { q: 'What is prompt-image similarity weak at?', o: ['Detecting whether the right objects are present', 'Counting, positions and text inside the image', 'Everything', 'Speed'], a: 1, e: 'Asking a vision-language model specific questions is a common alternative.' },
+  ],
+  'rl-05-bandits': [
+    { q: 'How does a bandit differ from full reinforcement learning?', o: ['It has no rewards', 'A choice does not change the situation that follows', 'It needs more data', 'It cannot explore'], a: 1, e: 'There is no state to carry forward, only options with unknown pay-offs.' },
+    { q: 'What is regret?', o: ['The total reward', 'The total given up by not always choosing the best option', 'The number of options', 'The error of a model'], a: 1, e: 'A good strategy makes regret grow ever more slowly.' },
+    { q: 'When is an A/B test the better tool?', o: ['When the aim is to lose as little as possible while choosing', 'When the aim is a clean, reliable comparison', 'Never', 'When there is one option'], a: 1, e: 'It pays the full cost of testing in exchange for a trustworthy answer.' },
+    { q: 'How does Thompson sampling decide what to show?', o: ['Always the current leader', 'It draws a plausible rate for each option from its beliefs and shows the highest', 'At random', 'In turns'], a: 1, e: 'Options with little data have wide beliefs, so they are tried now and then.' },
+    { q: 'UCB did poorly on the click example. What is the lesson?', o: ['UCB is always bad', 'A guarantee does not make an algorithm best for your numbers: simulate with rates like yours', 'Never explore', 'Use more options'], a: 1, e: 'Its generic bonus is far too wide for rare events.' },
+  ],
 };
