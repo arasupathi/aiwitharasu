@@ -14,14 +14,14 @@ const qPool = ['ai-06-training-testing-overfitting', 'ai-03-data-and-learning', 
 const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 ---
-<Base title="Learn AI from zero" description="Nine stages of short, plain-language AI lessons with animations, runnable code and quizzes, from the first idea to building agents." crumbs={[{ label: 'Home' }]}>
+<Base title="Learn AI from zero" description="Eleven stages of short, plain-language AI lessons with animations, runnable code and quizzes, from the first idea to building agents." crumbs={[{ label: 'Home' }]}>
   <div class="col home">
 
     <section class="hm-hero">
       <div class="hm-hero-text">
         <span class="hm-k">A growing course, with new lessons every week</span>
         <h1>Understand AI properly, from the first idea to AI in production.</h1>
-        <p>Nine stages of short, plain-language lessons. Every idea is drawn and animated, every piece of code runs in your browser, and every lesson ends with a quiz so you know it stuck.</p>
+        <p>Eleven stages of short, plain-language lessons. Every idea is drawn and animated, every piece of code runs in your browser, and every lesson ends with a quiz so you know it stuck.</p>
         <div class="hm-ctas">
           <a class="btn-orange" href="/learn/stage-1/">Start with stage 1</a>
           <a class="hm-ghost" href="/learn/">See all {lessons.length} lessons</a>
@@ -33,10 +33,10 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
           <span><b>{course.quizTotal}</b> quiz questions</span>
         </div>
       </div>
-      <div class="hm-scene" aria-label="The nine stages, drawn as the layers of a model">
+      <div class="hm-scene" aria-label="The eleven stages, drawn as the layers of a model">
         <div class="d3-stack">
           {stages.map((s, i) => (
-            <a class="d3-plate" href={`/learn/stage-${s.number}/`} style={`transform: translateZ(${i * 27}px); --c: ${s.colour}`}>
+            <a class="d3-plate" href={`/learn/stage-${s.number}/`} style={`transform: translateZ(${i * 22}px); --c: ${s.colour}`}>
               <span>{s.number} · {s.short}</span>
             </a>
           ))}
@@ -45,7 +45,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
       </div>
     </section>
 
-    <h2 class="sec-title">The nine stages</h2>
+    <h2 class="sec-title">The eleven stages</h2>
     <p class="muted hm-intro">Each stage builds on the one before. Start at stage 1 unless you already know the basics.</p>
     <StageCards stages={stages} />
     <p class="muted hm-intro">Only need one topic? <a href="/paths/">Follow a learning path</a> that picks the lessons for your goal, or look a word up in the <a href="/glossary/">glossary</a>.</p>
@@ -161,7 +161,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
     .d3-stack { position: relative; width: 230px; height: 230px; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); animation: d3sway 9s ease-in-out infinite; }
     @keyframes d3sway { 50% { transform: rotateX(58deg) rotateZ(-30deg); } }
     .d3-plate { position: absolute; inset: 0; border-radius: 20px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 20%, transparent); display: flex; align-items: flex-end; padding: 14px; transition: filter .2s, box-shadow .2s; }
-    .d3-plate span { font-weight: 700; font-size: 16px; color: color-mix(in srgb, var(--c) 45%, #fff); }
+    .d3-plate span { font-weight: 700; font-size: 15px; white-space: nowrap; color: color-mix(in srgb, var(--c) 45%, #fff); }
     .d3-plate:hover, .d3-plate:focus-visible { filter: brightness(1.45); box-shadow: 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
     .d3-core { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #F28A4A; transform: translateZ(100px); box-shadow: 0 0 22px 8px rgba(242, 138, 74, .55); pointer-events: none; }
     .hm-intro { margin-top: -8px; }
