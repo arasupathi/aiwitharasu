@@ -83,6 +83,7 @@ export const curriculum = [
       { title: 'Put it together', lessons: ['ml-11-first-end-to-end-project'] },
       { title: 'Stronger models', lessons: ['ml-12-gradient-boosting', 'ml-13-hyperparameter-tuning'] },
       { title: 'Real-world data', lessons: ['ml-14-imbalanced-data', 'ml-15-dimensionality-reduction', 'ml-16-explaining-models'] },
+      { title: 'More kinds of problems', lessons: ['ml-17-anomaly-detection', 'ml-18-recommender-systems'] },
     ],
     courses: ['lra', 'lgr', 'tea', 'knb', 'svm', 'uns', 'tsa'],
     practice: [
