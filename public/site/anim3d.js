@@ -1949,6 +1949,36 @@
     };
   };
 
+  /* ---------- 6.5: where the parameters of a small transformer sit ---------- */
+  S['params-3d'] = function () {
+    var EMB = 39.38, ATT = 2.362, FF = 4.722, N = 12, TOTAL = EMB + N * (ATT + FF), K = 6.4 / TOTAL, X0 = -3.2, PARTS = [];
+    (function () {
+      var x = X0, t = 0.8;
+      function add(kind, size, dur, blk) { PARTS.push({ kind: kind, x0: x, x1: x + size * K, m: size, t0: t, t1: t + dur, blk: blk }); x += size * K; t += dur; }
+      add('emb', EMB, 2.2, 0);
+      for (var b = 1; b <= N; b++) { add('att', ATT, 0.22, b); add('ff', FF, 0.4, b); }
+    })();
+    var END = PARTS[PARTS.length - 1].t1;
+    return {
+      aspect: 0.46, period: END + 3.5, still: END + 1, yaw: -0.28, pitch: 0.6, sway: 0.14,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], count = 0, cur = null, att = 0, ff = 0;
+        PARTS.forEach(function (p) {
+          var f = seg(t, p.t0, p.t1), base = p.kind === 'emb' ? C.blu : p.kind === 'att' ? C.acc : C.pur;
+          count += p.m * f; if (f > 0 && f < 1) cur = p;
+          if (f >= 1) { if (p.kind === 'att') att += p.m; if (p.kind === 'ff') ff += p.m; }
+          box3(items, P, C, p.x0 + 0.004, p.x1 - 0.004, 0, 0.55, -0.55, 0.55, f >= 1 ? base : mix(base, C.dark ? '#20242C' : '#FFFFFF', 0.78 - 0.4 * f), 1);
+        });
+        paint(items);
+        var e = PARTS[0], a = P.proj((e.x0 + e.x1) / 2, 0.55, 0.75); P.label('embedding table: 39 million', [a[0], a[1] - 8], C.ink, true);
+        var b0 = PARTS[1], b1 = PARTS[PARTS.length - 1], m = P.proj((b0.x0 + b1.x1) / 2, 0.55, 0.75); P.label('12 identical blocks: 85 million', [m[0], m[1] - 8], C.ink, true);
+        var f1 = P.proj((b0.x0 + b1.x1) / 2, 0, -0.75); P.label('in each block: attention (orange) 2.4 million, feedforward (purple) 4.7 million', [f1[0], f1[1] + 16], C.muted);
+        P.hud(t < END ? [(cur && cur.kind !== 'emb' ? 'Block ' + cur.blk + ' of 12: ' + (cur.kind === 'att' ? 'attention' : 'feedforward') : 'The embedding table: one row of 768 numbers for each of 50,257 tokens'), 'counted so far: ' + count.toFixed(1) + ' million parameters'] :
+          ['All of it: about 124 million numbers, and nothing else', 'embeddings 39 + attention ' + att.toFixed(0) + ' + feedforward ' + ff.toFixed(0) + ' million. Every one was set by training']);
+      }
+    };
+  };
+
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('figure.anim3d[data-anim3d]').forEach(function (fig) {
