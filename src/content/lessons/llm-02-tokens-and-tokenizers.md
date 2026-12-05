@@ -135,6 +135,8 @@ print("'lowest' ->", tokenize("lowest", merges), "->", ids)
 # 'lowest' -> ['low', 'est</w>'] -> [6, 3]
 ```
 
+<figure class="anim3d" data-anim3d="tokens-3d" aria-label="The word lowest as six letter blocks in a row. The letters slide together into two groups labelled low and est with an end-of-word mark. Each group then flies to a shelf of fifteen numbered slots, the vocabulary, and lands in slot 6 and slot 3, which light up."><figcaption>From a word to numbers. Drag to turn it. The six letters of "lowest" are merged into the two pieces the tokenizer learned, and each piece is replaced by its ID in the 15-piece vocabulary: <code>[6, 3]</code>, the same result the code above prints.</figcaption></figure>
+
 ## Real tokenizers
 
 Production tokenizers add a few refinements to this idea:

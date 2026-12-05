@@ -129,6 +129,8 @@ The one-time code in step 5 travels through the browser, where another program m
 - When it exchanges the code, it sends the verifier itself.
 - The authorization server hashes the verifier and compares. Only the program that started the flow knows the verifier.
 
+<figure class="anim3d" data-anim3d="pkce-3d" aria-label="Four boxes at the corners: person and browser, client, authorization server and MCP server. A small dark ball labelled verifier stays above the client. A blue ball goes from the client to the authorization server. A green ball goes from the person to the authorization server and back. An orange ball returns through the browser to the client while a red copy goes to a red box labelled thief. The red ball travels to the authorization server and comes back, and the thief is labelled refused. The client sends an orange ball with the dark ball to the authorization server and a green ball returns. Finally a green ball goes from the client to the MCP server and back."><figcaption>The login flow with PKCE, in six steps. Drag to turn it. The verifier never leaves the client until the final exchange, so a program that only copied the one-time code cannot turn it into a token.</figcaption></figure>
+
 ```python
 import base64, hashlib
 

@@ -178,6 +178,8 @@ A few things only appear in production.
 
 Stop when the test set says the answers are good enough. Every step after that adds cost and something that can break.
 
+<figure class="anim3d" data-anim3d="ragline-3d" aria-label="Five stations in a row labelled rewrite, retrieve, rerank, answer and check. An orange ball, the question, travels along them. At retrieve eight small blue balls gather around it. At rerank five of them fade and three stay. At answer the ball turns green and the three merge into it. At check it pauses, then leaves on the right."><figcaption>The stations of a fuller RAG pipeline. Drag to turn it. One question travels through query rewriting, retrieval of many candidates, reranking down to the best few, answering with citations, and a faithfulness check. Add the stations one at a time, in the order above, and measure after each.</figcaption></figure>
+
 ## Key takeaways
 
 - Most RAG failures come from **retrieval**: the wrong chunks, or chunks that lack context.

@@ -24,6 +24,8 @@ Before splitting anything, get clean text.
 
 A **chunk** is the unit that gets one embedding and is retrieved as a whole. We will try five ways of chunking the same small handbook and measure each.
 
+<figure class="anim3d" data-anim3d="chunk-3d" aria-label="Two rows of twelve small blocks, each row the same piece of text, with two neighbouring orange blocks marking the answer. In the first row three frames cover four blocks each with no overlap, and the boundary between two frames falls between the orange blocks. In the second row five frames of four blocks each start two blocks apart, so neighbours overlap, and one frame turns green because it covers both orange blocks."><figcaption>Chunk boundaries. Drag to turn it. With no overlap a boundary can cut an answer in two, so no single chunk holds it. With overlap, a neighbouring chunk covers the cut. The price is more chunks to store and search: five here instead of three.</figcaption></figure>
+
 ```python
 import re
 import numpy as np

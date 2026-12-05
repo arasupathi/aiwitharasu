@@ -85,6 +85,8 @@ for n in (10_000, 1_000_000, 100_000_000):
 
 Ten thousand chunks are no problem for any laptop. A hundred million chunks mean a hundred billion multiplications for **each** question, and a busy system answers many questions a second. This is the first reason vector databases exist: they answer the same question while looking at a tiny share of the vectors.
 
+<figure class="anim3d" data-anim3d="scan-3d" aria-label="Sixty grey points float in a three-dimensional space in five loose groups, with an orange question point among them. First a line jumps from the question to every point in turn while a counter runs to sixty, and the three nearest turn green. Then the search repeats with an index: the question is compared with five purple group centres, then only with the twelve points of the nearest group, and the counter stops at seventeen."><figcaption>Two ways to find the nearest vectors. Drag to turn it. Exact search compares the question with all 60 points. An index first compares it with 5 group centres and then only with the 12 points in the nearest group: 17 comparisons. The next two lessons show how real indexes do this, and why they can sometimes miss a neighbour.</figcaption></figure>
+
 ## Which "nearest"? Three ways to measure
 
 A vector database asks you to choose a **distance measure** (also called a metric). There are three common ones.

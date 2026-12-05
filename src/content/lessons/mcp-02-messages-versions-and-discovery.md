@@ -59,6 +59,8 @@ Revision 2026-07-28 removed the handshake. **Each request now carries everything
 
 The long prefix is a namespace. It keeps the protocol's own keys from colliding with keys that applications add.
 
+<figure class="anim3d" data-anim3d="envelope-3d" aria-label="A client box on the left and a server box on the right. A stack of three thin slabs leaves the client, pauses, and spreads apart with labels: method, params, and the _meta block inside params holding the protocol version and client capabilities. It closes and travels to the server. A second stack returns from the server and opens to show result, resultType complete, and _meta with the server information."><figcaption>What travels in each direction. Drag to turn it. The request opens to show its three parts, and the bottom one is the <code>_meta</code> block that replaced the old handshake. The result opens to show its content, its <code>resultType</code>, and the server's own <code>_meta</code>.</figcaption></figure>
+
 A protocol built this way is called **stateless**: the server keeps nothing in memory between two requests. That has a practical effect. Any copy of the server can answer any request, so a remote server can run as many identical copies behind a load balancer, start and stop them freely, and lose nothing when one restarts. Lesson 11.5 returns to this.
 
 ## What happens when the versions differ

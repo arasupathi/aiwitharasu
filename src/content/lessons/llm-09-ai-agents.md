@@ -47,6 +47,8 @@ These building blocks appear again and again. The first four are workflows; the 
 5. **A loop with limits**: a maximum number of steps, a time or cost budget, and clear stopping conditions.
 6. **Guardrails**: which tools are allowed, which actions need a human's approval, and checks on inputs and outputs.
 
+<figure class="anim3d" data-anim3d="agentloop-3d" aria-label="A ring with three stations: the model decides the next step, a tool runs, and the result joins the conversation. An orange ball travels round the ring three times. After each lap a column in the centre labelled work done so far grows taller. After the third lap the column turns green and the ball leaves the ring."><figcaption>The loop at the heart of an agent. Drag to turn it. Each lap is one step: the model chooses an action, the loop runs the tool, and the result is added to the conversation for the next turn. The loop ends when the model says the goal is met, or when the step limit is reached.</figcaption></figure>
+
 ## Building a small agent
 
 Here is an agent whose goal is to prepare a short report about server disk usage and send it to the team. The `planner` below stands in for the model: like the `fake_model` in lesson 6.7, it follows a script so the example runs in your browser, but it **only sees what a real model would see** (the goal and the history of tool results) and returns the **same kind of decision**: either "call this tool with these arguments" or "finish with this answer".

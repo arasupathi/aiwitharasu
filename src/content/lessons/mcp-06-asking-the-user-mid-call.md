@@ -38,6 +38,8 @@ Three methods may answer this way: `tools/call`, `resources/read` and `prompts/g
 
 The two requests are completely independent. The second one may reach a different copy of the server (lesson 11.5), which has never seen the first.
 
+<figure class="anim3d" data-anim3d="mrtr-3d" aria-label="A user on the left, a client in the middle and two copies of a server on the right. A ball travels from the client to server copy A. A purple ball returns with a small dark ball above it. A blue ball goes from the client to the user and a green one comes back. An orange ball with the small dark ball goes from the client to server copy B, and a green ball returns to the client."><figcaption>One multi round-trip request, in six steps. Drag to turn it. The small dark ball is <code>requestState</code>: the server hands its notes to the client, and the client hands them back with the second request. That is why the second request can go to a different copy of the server.</figcaption></figure>
+
 ## Carrying state through the client
 
 If the server keeps nothing, how does the second request know what the first one had already worked out? The server packs what it needs into a string called **`requestState`** and sends it with its question. The client must send that string back **exactly as it received it**, and must not read or change it.
