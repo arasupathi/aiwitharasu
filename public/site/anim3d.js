@@ -195,7 +195,6 @@
     };
   };
 
-
   /* ---------- Maths 2: vectors as arrows, and adding them ---------- */
   S['vectors-3d'] = function () {
     var a = [2.4, 0.8, 0.6], b = [0.4, 1.6, 1.8];
@@ -1978,6 +1977,755 @@
       }
     };
   };
+  /* >>> figures-h1 */
+  /* ---------- helpers for the figures added on 6 December 2026 ---------- */
+  // like hex(), but also reads #rgb and rgb(...) colours. The site's CSS is minified, so white arrives as "#fff".
+  function rgbOf(col) {
+    var h = hex(col); if (h) return h;
+    var s = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(col); if (s) return [parseInt(s[1] + s[1], 16), parseInt(s[2] + s[2], 16), parseInt(s[3] + s[3], 16)];
+    var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(col); return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  function mixc(a, b, u) {
+    var x = rgbOf(a), y = rgbOf(b); if (!x || !y) return a;
+    return 'rgb(' + Math.round(lerp(x[0], y[0], u)) + ',' + Math.round(lerp(x[1], y[1], u)) + ',' + Math.round(lerp(x[2], y[2], u)) + ')';
+  }
+  function gaussOf(R) { R(); return function () { var u = Math.max(R(), 1e-12), v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v); }; }
+  function leftText(c, P, s, x, y, col, bold) { c.textAlign = 'left'; c.fillStyle = col; c.font = (bold ? '700 ' : '500 ') + (P.W < 420 ? '10px' : '12px') + ' system-ui, sans-serif'; c.fillText(s, x, y); }
+  // text in the label font, kept inside the canvas. align is 'left', 'right' or centred by default
+  function fitText(c, P, s, x, y, col, bold, align) {
+    c.font = (bold ? '700 ' : '500 ') + (P.W < 420 ? '10px' : '12px') + ' system-ui, sans-serif';
+    var w = c.measureText(s).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+    c.textAlign = 'left'; c.fillStyle = col; c.fillText(s, Math.max(4, Math.min(P.W - 4 - w, x0)), y);
+  }
+  function box3c(items, P, C, x0, x1, y0, y1, z0, z1, col, alpha, edge) {
+    var a = alpha == null ? 1 : alpha, st = edge === undefined ? rgba(C.surf, 0.5) : edge, side = mixc(col, C.ink, 0.28);
+    var tp = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], bt = tp.map(function (v) { return [v[0], y0, v[2]]; });
+    for (var e = 0; e < 4; e++) (function (q) { items.push({ z: P.depth(q), fn: function () { P.poly(q, side, st, a); } }); })([bt[e], bt[(e + 1) % 4], tp[(e + 1) % 4], tp[e]]);
+    items.push({ z: P.depth(tp) - 0.02, fn: function () { P.poly(tp, col, st, a); } });
+  }
+  function commas(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  var RED3 = '#C2452D';
+
+  /* ---------- 4.17: an isolation tree cuts until one point is alone ---------- */
+  S['isolate-3d'] = function () {
+    var R = rng(23), G = gaussOf(R), PTS = [], j;
+    function blob(cx, cy, sd, n) { for (var q = 0; q < n; q++) PTS.push([clamp(cx + G() * sd, 1, 89), clamp(cy + G() * sd, 1, 84)]); }
+    blob(20, 20, 3, 40); blob(60, 55, 4, 40);
+    [[40, 38], [20, 60], [62, 15], [85, 80], [5, 45], [42, 70], [75, 30], [38, 5]].forEach(function (s) { PTS.push(s); });
+    function X(v) { return (v - 45) / 45 * 3.3; }
+    function Z(v) { return (v - 42.5) / 42.5 * 2.1; }
+    function isolate(target, seed) {
+      var r = rng(seed), alive = PTS.map(function (_, q) { return q; }), cuts = [], box = [0, 90, 0, 85], guard = 0;
+      r(); r();
+      while (alive.length > 1 && guard++ < 400) {
+        var ax = r() < 0.5 ? 0 : 1, lo = Infinity, hi = -Infinity;
+        alive.forEach(function (q) { lo = Math.min(lo, PTS[q][ax]); hi = Math.max(hi, PTS[q][ax]); });
+        if (hi - lo < 1e-9) continue;
+        var at = lo + r() * (hi - lo), below = PTS[target][ax] < at, nb = box.slice();
+        alive = alive.filter(function (q) { return (PTS[q][ax] < at) === below; });
+        nb[ax * 2 + (below ? 1 : 0)] = at;
+        cuts.push({ ax: ax, at: at, box: box, after: nb, alive: alive.slice() }); box = nb;
+      }
+      return cuts;
+    }
+    var STRAY = PTS.length - 6, CROWD = 0, near = Infinity;
+    for (j = 0; j < 40; j++) { var d = Math.hypot(PTS[j][0] - 20, PTS[j][1] - 20); if (d < near) { near = d; CROWD = j; } }
+    function average(target) { var s = 0; for (var q = 1; q <= 200; q++) s += isolate(target, q * 7 + 1).length; return s / 200; }
+    function example(target, avg) { for (var q = 1; q <= 200; q++) { var cc = isolate(target, q * 7 + 1); if (cc.length === Math.round(avg)) return cc; } return isolate(target, 8); }
+    var AVG_A = average(STRAY), AVG_B = average(CROWD), CA = example(STRAY, AVG_A), CB = example(CROWD, AVG_B);
+    var TA = 0.8, EA = TA + CA.length * 1.0, TB = EA + 2.2, EB = TB + CB.length * 0.7;
+    return {
+      aspect: 0.6, period: EB + 5.5, still: EB + 2.5, yaw: -0.2, pitch: 0.8, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], second = t >= TB - 0.7, cuts = second ? CB : CA, target = second ? CROWD : STRAY;
+        var u = second ? (t - TB) / 0.7 : (t - TA) / 1.0, m = u < 0 ? 0 : Math.min(cuts.length, Math.floor(u)), f = u < 0 || m >= cuts.length ? 0 : u - m;
+        var alive = m === 0 ? null : cuts[m - 1].alive, reg = m === 0 ? [0, 90, 0, 85] : cuts[m - 1].after, inAlive = {};
+        if (alive) alive.forEach(function (q) { inAlive[q] = 1; });
+        P.poly([[X(0), 0, Z(0)], [X(90), 0, Z(0)], [X(90), 0, Z(85)], [X(0), 0, Z(85)]], mixc(C.gnd, C.ink, 0.05), C.line, 1);
+        P.poly([[X(reg[0]), 0.01, Z(reg[2])], [X(reg[1]), 0.01, Z(reg[2])], [X(reg[1]), 0.01, Z(reg[3])], [X(reg[0]), 0.01, Z(reg[3])]], mixc(C.gnd, C.blu, 0.18), C.blu, 1);
+        for (var w = Math.max(0, m - 2); w <= Math.min(m, cuts.length - 1); w++) (function (cut, h, a) {
+          if (h <= 0.005) return;
+          var b = cut.box, q = cut.ax === 0 ? [[X(cut.at), 0, Z(b[2])], [X(cut.at), 0, Z(b[3])], [X(cut.at), h, Z(b[3])], [X(cut.at), h, Z(b[2])]] : [[X(b[0]), 0, Z(cut.at)], [X(b[1]), 0, Z(cut.at)], [X(b[1]), h, Z(cut.at)], [X(b[0]), h, Z(cut.at)]];
+          items.push({ z: P.depth(q), fn: function () { P.poly(q, C.acc, C.acc, a); } });
+        })(cuts[w], w === m ? 0.6 * ease(f) : 0.6, w === m ? 0.32 : 0.14);
+        PTS.forEach(function (p, q) {
+          var s = P.proj(X(p[0]), 0.03, Z(p[1])), isT = q === target, on = !alive || inAlive[q];
+          items.push({ z: s[2] - (isT ? 0.6 : 0), fn: function () { if (isT) P.ball(s[0], s[1], 7 * s[3], C.acc); else P.dot(s[0], s[1], (on ? 3.2 : 2.2) * s[3], on ? C.blu : mixc(C.muted, C.gnd, 0.55)); } });
+        });
+        paint(items);
+        var tp = P.proj(X(PTS[target][0]), 0.03, Z(PTS[target][1])); P.label(second ? 'a point in the crowd' : 'a stray', [tp[0], tp[1] - 18], C.ink, true);
+        var done = m >= cuts.length, left = alive ? alive.length : PTS.length, step = Math.min(m + 1, cuts.length);
+        if (t >= EB + 1.6) P.hud(['Few cuts to isolate a point means it is unusual', 'over 200 random trees, the stray needs ' + AVG_A.toFixed(1) + ' cuts on average and the point in the crowd needs ' + AVG_B.toFixed(1)]);
+        else if (!second) P.hud(done ? ['The stray is alone after ' + cuts.length + ' random cuts', 'out on its own, it was easy to separate from the rest'] : ['An isolation tree: cut at a random place, keep the side with the point, repeat', 'cut ' + step + ': ' + left + ' points on its side so far']);
+        else P.hud(done ? ['The point in the crowd needed ' + cuts.length + ' cuts', 'its neighbours kept landing on the same side'] : ['The same game for a point inside a crowd', 'cut ' + step + ': ' + left + ' points on its side so far']);
+      }
+    };
+  };
+
+  /* ---------- 4.18: the ratings grid, and its gaps filled in ---------- */
+  S['ratings-3d'] = function () {
+    var RT = [[5, 4, 5, 1, 0, 1], [4, 5, 0, 1, 2, 0], [5, 0, 4, 0, 1, 1], [1, 2, 1, 5, 4, 0], [0, 1, 2, 4, 5, 5], [1, 0, 1, 5, 0, 4]];
+    var PRED = { '0,4': 1.9, '1,2': 4.1, '1,5': 1.3, '2,1': 5.0, '2,3': 1.3, '3,5': 4.5, '4,0': 1.7, '5,1': 2.5, '5,4': 3.5 };   // the lesson's own matrix factorisation, run with its code
+    var USERS = ['Asha', 'Ben', 'Chen', 'Dev', 'Eli', 'Fay'], GAPS = Object.keys(PRED), DX = 0.95, DZ = 0.66, HS = 0.26, ZO = -0.3, T0 = 3.4, STEP = 0.95, TEND = T0 + GAPS.length * STEP;
+    return {
+      aspect: 0.62, period: TEND + 5.5, still: TEND + 2.5, yaw: 0.3, pitch: 0.72, sway: 0.06,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], tags = [], filled = 0;
+        for (var u = 0; u < 6; u++) for (var i = 0; i < 6; i++) (function (u, i) {
+          var x = (i - 2.5) * DX, z = (2.5 - u) * DZ + ZO, r = RT[u][i];
+          if (r) { box3c(items, P, C, x - 0.3, x + 0.3, 0, r * HS, z - 0.3, z + 0.3, mixc(C.blu, C.acc, (r - 1) / 4), 1); return; }
+          var k = GAPS.indexOf(u + ',' + i), g = ease(seg(t, T0 + k * STEP, T0 + k * STEP + 0.7)), p = PRED[u + ',' + i];
+          var q = [[x - 0.3, 0.005, z - 0.3], [x + 0.3, 0.005, z - 0.3], [x + 0.3, 0.005, z + 0.3], [x - 0.3, 0.005, z + 0.3]];
+          items.push({ z: P.depth(q) + 0.6, fn: function () { P.poly(q, mixc(C.gnd, C.grn, 0.16), C.grn, 1); } });
+          if (g > 0) { box3c(items, P, C, x - 0.3, x + 0.3, 0, p * HS * g, z - 0.3, z + 0.3, C.grn, 0.9); if (g >= 1) { filled++; tags.push([x, p * HS, z, p.toFixed(1)]); } }
+        })(u, i);
+        paint(items);
+        tags.forEach(function (g) { var s = P.proj(g[0], g[1], g[2]); P.label(g[3], [s[0], s[1] - 6], C.ink, true); });
+        USERS.forEach(function (name, u) { var s = P.proj(-2.5 * DX - 0.6, 0, (2.5 - u) * DZ + ZO); c.textAlign = 'right'; c.fillStyle = C.ink; c.font = '500 ' + (P.W < 420 ? '10px' : '12px') + ' system-ui, sans-serif'; c.fillText(name, s[0], s[1] + 4); });
+        var a = P.proj(-1.5 * DX, 0, -2.5 * DZ + ZO - 0.6), b = P.proj(1.5 * DX, 0, -2.5 * DZ + ZO - 0.6);
+        P.label('three space films', [a[0], a[1] + 8], C.muted); P.label('three romances', [b[0], b[1] + 8], C.muted);
+        if (t < T0) P.hud(['Six people, six films: 27 of the 36 ratings are known', 'the height of a column is the rating, 1 to 5. A flat green square is a film that person has not rated']);
+        else if (filled < GAPS.length) P.hud(['Matrix factorisation predicts each missing rating', filled + ' of 9 gaps filled. The green columns are predictions']);
+        else P.hud(['The predictions follow each person’s taste', 'Asha loves the space films, so her missing romance gets 1.9. Chen’s missing space film gets 5.0']);
+      }
+    };
+  };
+
+  /* ---------- 5.16: non-maximum suppression, with confidence as height ---------- */
+  S['nms-3d'] = function () {
+    var D = [[100, 100, 200, 200, 'dog', 0.92], [105, 98, 205, 198, 'dog', 0.85], [95, 110, 190, 210, 'dog', 0.60], [300, 120, 380, 220, 'dog', 0.88], [304, 125, 384, 222, 'dog', 0.55], [150, 150, 260, 250, 'ball', 0.70]];
+    var TRUTH = [[98, 102, 198, 204], [302, 118, 382, 218], [160, 160, 255, 250], [420, 50, 470, 100]];
+    function area(b) { return Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]); }
+    function iou(a, b) { var s = area([Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])]); return s / (area(a) + area(b) - s); }
+    var ORDER = D.map(function (_, k) { return k; }).sort(function (a, b) { return D[b][5] - D[a][5]; }), kept = [], STEPS = [];
+    ORDER.forEach(function (k) {
+      var d = D[k], clash = null, other = 0;
+      kept.forEach(function (q) { var v = iou(d, D[q]); if (D[q][4] === d[4]) { if (v > 0.5) clash = { q: q, v: v }; } else other = Math.max(other, v); });
+      if (!clash) kept.push(k);
+      STEPS.push({ k: k, keep: !clash, clash: clash, other: other });
+    });
+    function X(px) { return (px - 280) / 220 * 3.5; }
+    function Z(py) { return (150 - py) / 120 * 1.9; }
+    var T0 = 1.6, STEP = 2.0, END = T0 + STEPS.length * STEP;
+    return {
+      aspect: 0.6, period: END + 5, still: END + 2, yaw: -0.25, pitch: 0.7, sway: 0.13,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], tags = [], si = t < T0 ? -1 : Math.min(STEPS.length - 1, Math.floor((t - T0) / STEP)), sf = (t - T0) / STEP - si;
+        P.poly([[X(60), 0, Z(270)], [X(500), 0, Z(270)], [X(500), 0, Z(30)], [X(60), 0, Z(30)]], mixc(C.gnd, C.ink, 0.05), C.line, 1);
+        TRUTH.forEach(function (b, q) { var pts = [[X(b[0]), 0.01, Z(b[1])], [X(b[2]), 0.01, Z(b[1])], [X(b[2]), 0.01, Z(b[3])], [X(b[0]), 0.01, Z(b[3])]]; for (var e = 0; e < 4; e++) P.line(pts[e], pts[(e + 1) % 4], C.grn, 2, q === 3 ? [4, 3] : null); });
+        STEPS.forEach(function (s, n) {
+          var d = D[s.k], decided = n < si || (n === si && sf > 0.55), current = n === si && t < END, gone = !s.keep && decided ? (n === si ? ease(seg(sf, 0.55, 0.95)) : 1) : 0;
+          if (gone >= 1) return;
+          var h = d[5] * 1.5 * (1 - gone), strong = decided && s.keep, a = (strong ? 0.88 : current ? 0.62 : 0.3) * (1 - gone);
+          box3c(items, P, C, X(d[0]), X(d[2]), 0, h, Z(d[3]), Z(d[1]), d[4] === 'dog' ? C.blu : C.acc, a, strong || current ? C.ink : rgba(C.surf, 0.5));
+          if (strong) tags.push([(X(d[0]) + X(d[2])) / 2, h, (Z(d[1]) + Z(d[3])) / 2, d[4] + ' ' + d[5].toFixed(2)]);
+        });
+        paint(items);
+        tags.forEach(function (g) { var s = P.proj(g[0], g[1], g[2]); P.label(g[3], [s[0], s[1] - 7], C.ink, true); });
+        if (P.W < 420) { var ml = P.proj(X(420), 0, Z(100)); fitText(c, P, 'not detected', ml[0], ml[1] + 14, C.grn, false, 'left'); }
+        else { var mz = P.proj(X(445), 0, Z(100)); P.label('real, never detected', [mz[0], mz[1] + 16], C.grn); }
+        if (si < 0) P.hud(['A detector fired six times on three objects', 'each box is one detection, and its height is its confidence. The green outlines are the real objects']);
+        else if (t >= END) P.hud(['Six detections became three', 'the duplicates are gone. The small ball on the right was never detected, and no clean-up can find it']);
+        else {
+          var s = STEPS[si], d = D[s.k], nm = d[4] + ' ' + d[5].toFixed(2);
+          P.hud(si === 0 ? ['Take the most confident detection first: ' + nm + ' is kept', 'then work down the list in order of confidence'] :
+            s.keep ? [nm + ' is kept', s.other > 0 ? 'it overlaps a kept box only slightly (IoU ' + s.other.toFixed(2) + '), and that box is a different class anyway' : 'it overlaps nothing that has been kept'] :
+            [nm + ' is removed', 'it overlaps the kept ' + D[s.clash.q][4] + ' ' + D[s.clash.q][5].toFixed(2) + ' with IoU ' + s.clash.v.toFixed(2) + ', above the limit of 0.5: a duplicate']);
+        }
+      }
+    };
+  };
+
+  /* ---------- 5.17: a spectrogram as a surface ---------- */
+  S['spectro-3d'] = function () {
+    var RATE = 16000, FR = 400, HOP = 160, NOTES = [440, 880, 1760], ROWS = 30, snd = [], win = [], ct = [], st = [], GR = [], n, k, f, mx = 0;
+    for (n = 0; n < 12000; n++) snd.push(Math.sin(2 * Math.PI * NOTES[Math.floor(n / 4000)] * (n % 4000) / RATE));   // the lesson's three notes
+    for (n = 0; n < FR; n++) { win.push(0.5 - 0.5 * Math.cos(2 * Math.PI * n / (FR - 1))); ct.push(Math.cos(2 * Math.PI * n / FR)); st.push(Math.sin(2 * Math.PI * n / FR)); }
+    for (f = 0; f <= 72; f += 2) {
+      var col = [];
+      for (var r = 0; r < ROWS; r++) {
+        var best = 0;
+        for (k = 2 * r; k <= 2 * r + 1; k++) { var re = 0, im = 0; for (n = 0; n < FR; n++) { var v = snd[f * HOP + n] * win[n], ph = (k * n) % FR; re += v * ct[ph]; im -= v * st[ph]; } best = Math.max(best, Math.sqrt(re * re + im * im)); }
+        col.push(best); mx = Math.max(mx, best);
+      }
+      GR.push(col);
+    }
+    var COLS = GR.length, T0 = 1.0, T1 = 9.0, HT = 1.15;
+    function gx(a) { return -3.0 + a * 6.0 / (COLS - 1); }
+    function gz(r) { return -1.45 + r * 3.7 / (ROWS - 1); }
+    return {
+      aspect: 0.6, period: 14, still: 12, yaw: -0.5, pitch: 0.7, sway: 0.14,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], head = seg(t, T0, T1) * (COLS - 1), lo = mixc(C.gnd, C.blu, 0.24);
+        function h(a, r) { return HT * GR[a][r] / mx * clamp(head - a + 1, 0, 1); }
+        for (var a = 0; a < COLS - 1; a++) for (var r = 0; r < ROWS - 1; r++) (function (a, r) {
+          var q = [[gx(a), h(a, r), gz(r)], [gx(a + 1), h(a + 1, r), gz(r)], [gx(a + 1), h(a + 1, r + 1), gz(r + 1)], [gx(a), h(a, r + 1), gz(r + 1)]];
+          var v = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / (4 * HT);
+          items.push({ z: P.depth(q), fn: function () { P.poly(q, v < 0.01 ? lo : mixc(lo, C.acc, Math.min(1, 0.3 + v * 1.1)), v < 0.01 ? null : rgba(C.surf, 0.35), 1); } });
+        })(a, r);
+        paint(items);
+        if (t < T1) { var px = gx(head), w = [[px, 0, gz(0) - 0.1], [px, 0, gz(ROWS - 1) + 0.1], [px, HT + 0.2, gz(ROWS - 1) + 0.1], [px, HT + 0.2, gz(0) - 0.1]]; P.poly(w, C.ink, C.muted, 0.06); }
+        [[5, 6, '440 Hz'], [11, 18.5, '880 Hz'], [22, 31, '1760 Hz']].forEach(function (g) { if (head < g[1]) return; var s = P.proj(gx(g[1]), HT, gz(g[0])); P.label(g[2], [s[0], s[1] - 9], C.ink, true); });
+        var fa = P.proj(gx(COLS - 1) + 0.3, 0, gz(ROWS - 1)), fb = P.proj(gx(COLS - 1) + 0.3, 0, gz(0)); if (P.W >= 420) fitText(c, P, '2,400 Hz', fa[0] + 2, fa[1] + 4, C.muted, false, 'left'); leftText(c, P, '0 Hz', fb[0] + 2, fb[1] + 4, C.muted, false);
+        [[0, '0 s'], [12.5, '0.25 s'], [25, '0.5 s']].forEach(function (g) { var s = P.proj(gx(g[0]), 0, gz(0) - 0.25); P.label(g[1], [s[0], s[1] + 12], C.muted); });
+        var now = Math.min(2, Math.floor((head * 0.02 + 0.0125) / 0.25));
+        if (t < T1) P.hud(['The sound is cut into short frames, and each frame is split into its frequencies', 'now playing: ' + NOTES[now] + ' Hz']);
+        else P.hud(['Three notes, each an octave above the last, seen as three ridges', 'time runs along one edge, frequency along the other, and height is loudness']);
+      }
+    };
+  };
+
+  /* ---------- 6.17: the context window as a container with a budget ---------- */
+  S['window-3d'] = function () {
+    var PARTS = [['system prompt', 48, 'blu'], ['tool descriptions', 56, 'pur'], ['retrieved documents', 144, 'grn'], ['conversation so far', 108, 'acc'], ['reserved for the reply', 80, 'muted']];   // the lesson's budget
+    var WINDOW = 400, K = 3.0 / WINDOW, Y0 = -1.75, X0 = -2.9, X1 = -0.8, Z0 = -0.85, Z1 = 0.85, STEP = 1.3, T0 = 0.8, TFULL = T0 + PARTS.length * STEP, TSHR = TFULL + 3;
+    return {
+      aspect: 0.56, period: TSHR + 6.5, still: TFULL + 1.5, yaw: -0.45, pitch: 0.42, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], shrink = ease(seg(t, TSHR, TSHR + 1.6)), y = Y0, used = 0, tags = [], rim = Y0 + WINDOW * K;
+        PARTS.forEach(function (p, n) {
+          var g = ease(seg(t, T0 + n * STEP, T0 + n * STEP + 0.8)); if (g <= 0) return;
+          var tokens = n === 2 ? p[1] * (1 - 0.5 * shrink) : p[1], hgt = tokens * K, drop = (1 - g) * 1.2, col = C[p[2]], a = n === 4 ? 0.6 : 0.94, y0 = y + drop, y1 = y + hgt + drop;
+          if (g >= 1 && y1 > rim + 1e-6) {
+            if (y0 < rim) box3c(items, P, C, X0, X1, y0, rim, Z0, Z1, col, a);
+            box3c(items, P, C, X0, X1, Math.max(y0, rim), y1, Z0, Z1, RED3, 0.94);
+          } else box3c(items, P, C, X0, X1, y0, y1, Z0, Z1, col, a);
+          tags.push([p[0] + ': ' + Math.round(tokens), (y0 + y1) / 2]);
+          y += hgt; if (g >= 1) used += tokens;
+        });
+        paint(items);
+        var cs = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]];
+        for (var e = 0; e < 4; e++) { var a = cs[e], b = cs[(e + 1) % 4]; P.line([a[0], Y0, a[1]], [b[0], Y0, b[1]], C.muted, 1); P.line([a[0], Y0, a[1]], [a[0], rim, a[1]], C.muted, 1); P.line([a[0], rim, a[1]], [b[0], rim, b[1]], C.ink, 2); }
+        var rp = P.proj(X0, rim, Z0);
+        if (P.W < 420) { fitText(c, P, '400', rp[0] - 8, rp[1] - 1, C.ink, true, 'right'); fitText(c, P, 'tokens', rp[0] - 8, rp[1] + 10, C.ink, true, 'right'); }
+        else fitText(c, P, 'the window: 400 tokens', rp[0] - 10, rp[1] + 4, C.ink, true, 'right');
+        tags.forEach(function (g) { var s = P.proj(X1, g[1], Z1); leftText(c, P, g[0], s[0] + 14, s[1] + 4, C.ink, false); });
+        var total = Math.round(used);
+        if (t < TFULL) P.hud(['Everything the model sees on one call has to fit in the window', 'used so far: ' + total + ' of 400 tokens']);
+        else if (t < TSHR) P.hud(['436 of 400: it does not fit', 'nothing here is unreasonable, and the reply needs its space too. Something has to give']);
+        else P.hud(['With half as many retrieved documents: ' + total + ' of 400', shrink >= 1 ? 'it fits, with room to spare. Fewer, better chunks is usually the first thing to try' : 'retrieving fewer chunks']);
+      }
+    };
+  };
+
+  /* ---------- 7.6: four generators against the real data ---------- */
+  S['gencloud-3d'] = function () {
+    var R = rng(5), G = gaussOf(R), CEN = [[0, 0], [4, 0], [2, 3.5]], K = 0.56, HT = 0.9, GEN = [], i;
+    function three(sd, n) { var out = []; CEN.forEach(function (cn) { for (var q = 0; q < n; q++) out.push([cn[0] + G() * sd, cn[1] + G() * sd]); }); return out; }
+    var real = three(0.6, 60);
+    GEN.push(three(0.6, 60));
+    var coll = []; for (i = 0; i < 180; i++) coll.push([CEN[0][0] + G() * 0.6, CEN[0][1] + G() * 0.6]); GEN.push(coll);
+    GEN.push(three(1.6, 60));
+    var copy = []; for (i = 0; i < 180; i++) { var p = real[Math.floor(R() * real.length)]; copy.push([p[0] + G() * 0.01, p[1] + G() * 0.01]); } GEN.push(copy);
+    function X(d) { return (d - 2) * K; }
+    function Z(d) { return (d - 1.5) * K; }
+    var S2 = 2 * 0.6 * K * 0.6 * K;
+    function dens(x, z) { var s = 0; CEN.forEach(function (cn) { var dx = x - X(cn[0]), dz = z - Z(cn[1]); s += Math.exp(-(dx * dx + dz * dz) / S2); }); return s; }
+    var TXT = [   // the percentages are the ones the lesson's code prints
+      ['A good generator: new points, spread over all three hills', 'precision 97%, recall 98%. Its rings fall between the training points, not on them'],
+      ['Collapsed: every sample comes from one hill', 'precision 96%, recall 33%. Fine samples, and a third of the variety'],
+      ['Blurry: all three hills are covered, and many samples miss them', 'precision 63%, recall 98%'],
+      ['A copier: every ring sits exactly on a training point', 'precision 100%, recall 96%, and it has learned nothing. The next section shows how to catch it']];
+    var STEP = 3.8;
+    return {
+      aspect: 0.64, period: STEP * 4, still: STEP * 3.6, yaw: 0.35, pitch: 0.62, spin: 0.22,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], g = Math.min(3, Math.floor(t / STEP)), appear = seg(t - g * STEP, 0.1, 1.2), pale = mixc(C.gnd, C.blu, 0.2);
+        surfaceItems(items, P, C, dens, 24, 2.5, HT, function (v) { return mixc(pale, C.blu, Math.min(1, v) * 0.7); }, 0.6);
+        paint(items);
+        real.forEach(function (p) { var x = X(p[0]), z = Z(p[1]), s = P.proj(x, dens(x, z) * HT + 0.02, z); P.dot(s[0], s[1], 1.7 * s[3], C.ink); });
+        c.strokeStyle = C.acc; c.lineWidth = 1.7;
+        GEN[g].forEach(function (p, q) {
+          if (q / GEN[g].length > appear) return;
+          var x = X(p[0]), z = Z(p[1]); if (Math.abs(x) > 2.9 || Math.abs(z) > 2.9) return;
+          var s = P.proj(x, dens(x, z) * HT + 0.03, z); c.beginPath(); c.arc(s[0], s[1], 3.8 * s[3], 0, 6.2832); c.stroke();
+        });
+        P.hud(TXT[g]);
+      }
+    };
+  };
+
+  /* ---------- 8.5: Thompson sampling narrows its beliefs ---------- */
+  S['thompson-3d'] = function () {
+    var RATE = [0.04, 0.05, 0.07, 0.045], R = rng(11), G = gaussOf(R), CHECK = [30, 100, 300, 1000, 3000, 10000], SNAP = [{ n: 0, clicks: [0, 0, 0, 0], shown: [0, 0, 0, 0] }], NX = 80, XMAX = 0.15;
+    function gamma(k) {   // Marsaglia and Tsang's method, for k of 1 or more
+      var d = k - 1 / 3, cc = 1 / Math.sqrt(9 * d), x, v, u;
+      for (;;) { do { x = G(); v = 1 + cc * x; } while (v <= 0); v = v * v * v; u = Math.max(R(), 1e-12); if (u < 1 - 0.0331 * x * x * x * x || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v; }
+    }
+    function beta(a, b) { var x = gamma(a), y = gamma(b); return x / (x + y); }
+    (function () {
+      var clicks = [0, 0, 0, 0], shown = [0, 0, 0, 0];
+      for (var t = 1; t <= 10000; t++) {
+        var best = 0, bv = -1;
+        for (var a = 0; a < 4; a++) { var s = beta(1 + clicks[a], 1 + shown[a] - clicks[a]); if (s > bv) { bv = s; best = a; } }
+        if (R() < RATE[best]) clicks[best]++;
+        shown[best]++;
+        if (CHECK.indexOf(t) >= 0) SNAP.push({ n: t, clicks: clicks.slice(), shown: shown.slice() });
+      }
+    })();
+    SNAP.forEach(function (sn) {   // the belief about each headline, as a curve scaled to a peak of 1
+      sn.curve = [0, 1, 2, 3].map(function (a) {
+        var A = sn.clicks[a], B = sn.shown[a] - sn.clicks[a], L = [], top = -Infinity;
+        for (var i = 0; i <= NX; i++) { var x = 0.0005 + (XMAX - 0.0005) * i / NX, v = A * Math.log(x) + B * Math.log(1 - x); L.push(v); top = Math.max(top, v); }
+        return L.map(function (v) { return Math.exp(v - top); });
+      });
+    });
+    var ROWZ = [1.3, 0.25, -0.8, -1.85], STEP = 2.2, LAST = SNAP.length - 1;
+    return {
+      aspect: 0.56, period: STEP * SNAP.length + 3, still: STEP * SNAP.length + 1, yaw: -0.2, pitch: 0.6, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = Math.min(LAST, Math.floor(t / STEP)), sn = SNAP[k];
+        var ph = P.W < 420, X0 = ph ? -1.6 : -2.7, XW = ph ? 3.5 : 4.3, BX = ph ? 2.2 : 1.95, BL = ph ? 0.7 : 1.0;   // phones: a narrower plot, so the labels on both sides fit
+        function XR(r) { return X0 + r / XMAX * XW; }
+        [0, 1, 2, 3].forEach(function (a) {
+          var z = ROWZ[a], pts = [[XR(0), 0, z]];
+          for (var i = 0; i <= NX; i++) pts.push([XR(0.0005 + (XMAX - 0.0005) * i / NX), sn.curve[a][i] * 0.95, z]);
+          pts.push([XR(XMAX), 0, z]);
+          items.push({ z: P.depth([[0, 0, z]]), fn: function () {
+            P.poly(pts, C.blu, C.blu, 0.42);
+            P.line([XR(RATE[a]), 0, z], [XR(RATE[a]), 1.08, z], C.ink, 1.3, [3, 3]);
+          } });
+          if (sn.n) box3c(items, P, C, BX, BX + 0.02 + BL * sn.shown[a] / sn.n, 0, 0.16, z - 0.2, z + 0.2, C.grn, 1);
+        });
+        paint(items);
+        [0, 1, 2, 3].forEach(function (a) {
+          var s = P.proj(XR(0) - 0.9, 0, ROWZ[a]); fitText(c, P, 'headline ' + (a + 1), s[0], s[1] + 4, C.ink, a === 2, 'right');
+          if (sn.n) { var e = P.proj(BX + 0.02 + BL * sn.shown[a] / sn.n, 0.08, ROWZ[a]); leftText(c, P, (ph ? '' : 'shown ') + commas(sn.shown[a]), e[0] + (ph ? 6 : 10), e[1] + 4, C.muted, false); }
+        });
+        if (ph && sn.n) { var hd = P.proj(BX, 0.16, ROWZ[0] + 0.2); leftText(c, P, 'shown', hd[0], hd[1] - 8, C.muted, false); }   // on phones the word sits once, above the bars
+        [0, 0.05, 0.1, 0.15].forEach(function (r) { var s = P.proj(XR(r), 0, ROWZ[3] - 0.5); P.label(Math.round(r * 100) + '%', [s[0], s[1] + 12], C.muted); });
+        var ax = P.proj(XR(0.075), 0, ROWZ[3] - 0.5); P.label('click rate', [ax[0], ax[1] + 28], C.muted);
+        if (k === 0) P.hud(['Before any visitor: every click rate is equally believable', ph ? 'the curves are flat. Dashed lines: the true rates, which it never sees' : 'so the four belief curves are flat. The dashed lines are the true rates, which the algorithm never sees']);
+        else if (k < LAST || t < STEP * SNAP.length) P.hud(['After ' + commas(sn.n) + ' visitors', 'a narrow curve means the algorithm is sure. The green bars show how often each headline has been shown']);
+        else P.hud(['After 10,000 visitors, in this run', 'headline 3, the best one, was shown ' + Math.round(100 * sn.shown[2] / sn.n) + '% of the time. Nobody had to decide to drop the others']);
+      }
+    };
+  };
+
+  /* ---------- 9.6: one threshold, two groups ---------- */
+  S['fair-3d'] = function () {
+    // scores of the people who would repay, in the lesson's own simulated data: 40 bins of 0.16, starting at -3.2
+    var H = { A: [0, 0, 0, 0, 0, 0, 1, 1, 3, 7, 6, 12, 14, 12, 17, 23, 23, 33, 41, 47, 51, 43, 61, 57, 51, 53, 51, 41, 40, 23, 21, 20, 20, 11, 9, 3, 6, 3, 1, 6], B: [0, 0, 0, 0, 1, 2, 3, 2, 6, 6, 8, 13, 14, 15, 20, 19, 17, 22, 16, 23, 28, 27, 16, 13, 24, 10, 12, 13, 9, 9, 7, 3, 4, 3, 0, 0, 2, 0, 0, 0] };
+    var TOT = { A: 811, B: 367 }, BW = 0.16, ROWZ = { A: 0.05, B: -1.85 }, T1 = 5.5, T2 = 8.5;
+    function share(g, thr) { var k = Math.round((thr + 3.2) / BW), s = 0; for (var i = k; i < 40; i++) s += H[g][i]; return s / TOT[g]; }
+    return {
+      aspect: 0.6, period: 14.5, still: 12.5, yaw: -0.16, pitch: 0.62, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], thr = { A: 0, B: Math.round(-0.64 * ease(seg(t, T1, T2)) / BW) * BW }, grey = mixc(C.muted, C.gnd, 0.45), ph = P.W < 420;
+        ['A', 'B'].forEach(function (g) {
+          var z = ROWZ[g];
+          for (var i = 0; i < 40; i++) {
+            if (!H[g][i]) continue;
+            var x0 = -3.2 + i * BW, h = H[g][i] / TOT[g] / 0.08 * 1.5;
+            box3c(items, P, C, x0 + 0.012, x0 + BW - 0.012, 0, h, z - 0.32, z + 0.32, x0 >= thr[g] - 1e-9 ? C.grn : grey, 1);
+          }
+          var w = [[thr[g], 0, z - 0.46], [thr[g], 0, z + 0.46], [thr[g], 1.75, z + 0.46], [thr[g], 1.75, z - 0.46]];
+          items.push({ z: P.depth(w) - 0.05, fn: function () { P.poly(w, C.acc, C.acc, 0.24); } });
+        });
+        paint(items);
+        ['A', 'B'].forEach(function (g) {
+          var s = P.proj(-3.2 - 0.55, 0, ROWZ[g]); fitText(c, P, 'group ' + g, s[0], s[1] + (ph ? -6 : 4), C.ink, true);
+          var txt = 'approve above ' + (thr[g] === 0 ? '0' : thr[g].toFixed(2)), tp = g === 'A' ? P.proj(thr[g], 1.75, ROWZ[g]) : P.proj(thr[g], 0, ROWZ[g] - 0.46); P.label(txt, [tp[0], tp[1] + (g === 'A' ? -8 : 18)], C.acc, true);
+        });
+        var ax = P.proj(2.75, 0, ROWZ.B - 0.46); P.label('score →', [ax[0], ax[1] + 18], C.muted);
+        var a = Math.round(share('A', 0) * 100), b = Math.round(share('B', thr.B) * 100);
+        if (t < T1) P.hud(ph ? ['One threshold for everyone: approve a score above 0', 'good payers approved (green): A ' + a + '%, B ' + b + '%'] : ['One threshold for everyone: approve a score above 0', 'good payers approved (green): group A ' + a + '%, group B ' + b + '%. Group B’s scores read lower for the same ability']);
+        else if (t < T2) P.hud(['Lower the threshold for group B until the two shares match', 'good payers approved: ' + (ph ? 'A ' : 'group A ') + a + '%, ' + (ph ? 'B ' : 'group B ') + b + '%']);
+        else P.hud(['Equal opportunity: ' + a + '% and ' + b + '%', 'the threshold moved by 0.64, close to the bias of 0.6 that was built into the score']);
+      }
+    };
+  };
+
+  /* ---------- 9.8: the risk levels as a pyramid ---------- */
+  S['riskpyramid-3d'] = function () {
+    var TIERS = [   // name, what is expected, examples: the lesson's table
+      ['Minimal risk', 'no special requirements', 'spam filters, game AI, most internal tools', 'grn', 1.9],
+      ['Limited risk', 'transparency: people must be told', 'chatbots, generated images and audio', 'blu', 1.45],
+      ['High risk', 'strict requirements before and after launch', 'hiring, credit, education, essential services, law enforcement', 'acc', 1.0],
+      ['Unacceptable risk', 'not allowed', 'manipulating people in harmful ways, social scoring by public authorities', null, 0.55]];
+    var HT = 0.55, Y0 = -0.75, STEP = 2.9, CX = -1.19, CZ = 1.34;
+    return {
+      aspect: 0.6, period: STEP * 4 + 3, still: STEP * 4 + 1, yaw: 0.62, pitch: 0.5, sway: 0.08,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], k = t >= STEP * 4 ? -1 : Math.floor(t / STEP);
+        TIERS.forEach(function (tr, n) {
+          var col = tr[3] ? C[tr[3]] : RED3, hw = tr[4], y0 = Y0 + n * HT;
+          box3c(items, P, C, CX - hw, CX + hw, y0, y0 + HT, CZ - hw, CZ + hw, k === -1 || k === n ? col : mixc(col, C.gnd, 0.62), 1);
+        });
+        paint(items);
+        var lx = P.proj(CX + TIERS[0][4], Y0, CZ - TIERS[0][4])[0] + 16;
+        TIERS.forEach(function (tr, n) {
+          var s = P.proj(CX + tr[4], Y0 + n * HT + HT / 2, CZ - tr[4]), on = k === -1 || k === n;
+          c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(s[0] + 4, s[1]); c.lineTo(lx - 6, s[1]); c.stroke();
+          leftText(c, P, tr[0], lx, s[1] + (P.W >= 520 ? -1 : 4), on ? C.ink : C.muted, true);
+          if (P.W >= 520) leftText(c, P, tr[1], lx, s[1] + 13, on ? C.ink : C.muted, false);
+        });
+        if (k >= 0) P.hud([TIERS[k][0] + ': ' + TIERS[k][1], 'for example: ' + TIERS[k][2]]);
+        else P.hud(['The more harm a use could do, the more is required', 'ask early which level your project is in. The widths of the levels are not to scale']);
+      }
+    };
+  };
+  /* <<< figures-h1 */
+  /* >>> figures-h2 */
+  /* ---------- helpers for the second group of figures added on 6 December 2026 ---------- */
+  // a thin slab, painted at once: used for layers that are stacked and drawn from the bottom up
+  function slab3(P, C, x0, x1, y, z0, z1, col, alpha, edge) { var it = []; box3c(it, P, C, x0, x1, y - 0.07, y, z0, z1, col, alpha, edge); paint(it); }
+  function bez3(a, m, b, u) { var v = 1 - u; return [v * v * a[0] + 2 * v * u * m[0] + u * u * b[0], v * v * a[1] + 2 * v * u * m[1] + u * u * b[1], v * v * a[2] + 2 * v * u * m[2] + u * u * b[2]]; }
+  // small text that climbs to end at (x, y): for a crowded row of labels on a phone
+  function slantText(c, s, x, y, col) { c.save(); c.translate(x, y); c.rotate(-0.6); c.textAlign = 'right'; c.fillStyle = col; c.font = '500 10px system-ui, sans-serif'; c.fillText(s, 0, 0); c.restore(); }
+  function lockIcon(c, x, y, col) { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.6; c.beginPath(); c.arc(x + 5, y - 8, 3.2, Math.PI, 0); c.stroke(); c.fillRect(x, y - 8, 10, 8); }
+
+  /* ---------- 5.12: keep the feature layer, replace the output layer ---------- */
+  S['transfer-3d'] = function () {
+    var DIG = {   // four small digit images, 8 by 8 pixels
+      3: ['00111100', '01100110', '00000110', '00011100', '00000110', '00000110', '01100110', '00111100'],
+      8: ['00111100', '01100110', '01100110', '00111100', '01100110', '01100110', '01100110', '00111100'],
+      5: ['01111110', '01100000', '01100000', '01111100', '00000110', '00000110', '01100110', '00111100'],
+      2: ['00111100', '01100110', '00000110', '00001100', '00011000', '00110000', '01100000', '01111110'] };
+    var R = rng(7), LINK = [], ACT = {}, OLD = [], NEW = [], j, q;
+    for (j = 0; j < 64; j++) { LINK.push([]); for (q = 0; q < 5; q++) LINK[j].push([Math.floor(R() * 64), R() < 0.3 ? -1 : 1]); }
+    Object.keys(DIG).forEach(function (d) {   // a toy feature layer: each unit adds up a few fixed pixels
+      ACT[d] = LINK.map(function (lk) { var s = 0; lk.forEach(function (w) { s += w[1] * +DIG[d][Math.floor(w[0] / 8)].charAt(w[0] % 8); }); return clamp(s / 2, 0, 1); });
+    });
+    for (j = 0; j < 10; j++) for (q = 0; q < 5; q++) OLD.push([Math.floor(R() * 64), j]);
+    for (j = 0; j < 2; j++) for (q = 0; q < 14; q++) NEW.push([Math.floor(R() * 64), j, R() * 6.283]);
+    var CX = -1.0, YI = -1.3, YF = 0.2, YO = 1.7, G = 0.3, RISE = 0.7, TB = 3.4, TC = 6.4, TD = 9.4, TE = 13.8;
+    function cell(i, y) { return [CX - 1.05 + (i % 8) * G, y, 1.05 - Math.floor(i / 8) * G]; }
+    return {
+      aspect: 0.62, period: 17.5, still: 15.5, yaw: 0.42, pitch: 0.46, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, ph = P.W < 420, two = P.W >= 520, k, s;
+        var d = t < 1.7 ? 3 : t < TD ? 8 : t < TE ? [5, 2, 3, 8][Math.min(3, Math.floor((t - TD) / 1.1))] : 8;
+        var lift = ease(seg(t, TB + 0.2, TB + 1.8)), drop = ease(seg(t, TC + 0.2, TC + 1.5)), frozen = ease(seg(t, TC + 0.5, TC + 1.5)), training = t >= TD && t < TE;
+        var blue = mixc(C.gnd, C.blu, 0.3);
+        // the input image
+        slab3(P, C, CX - 1.25, CX + 1.25, YI, -1.25, 1.25, mixc(C.gnd, C.ink, 0.05), 1, C.line);
+        for (k = 0; k < 64; k++) if (DIG[d][Math.floor(k / 8)].charAt(k % 8) === '1') {
+          var m = cell(k, YI + 0.004);
+          P.poly([[m[0] - 0.14, m[1], m[2] - 0.14], [m[0] + 0.14, m[1], m[2] - 0.14], [m[0] + 0.14, m[1], m[2] + 0.14], [m[0] - 0.14, m[1], m[2] + 0.14]], C.ink, null, 0.8);
+        }
+        // its weights into the feature layer (two of each unit's five are drawn)
+        c.globalAlpha = 0.18;
+        LINK.forEach(function (lk, u) { for (var n = 0; n < 2; n++) P.line(cell(lk[n][0], YI), cell(u, YF - 0.07), C.blu, 0.8); });
+        c.globalAlpha = 1;
+        // the feature layer
+        slab3(P, C, CX - 1.25, CX + 1.25, YF, -1.25, 1.25, mixc(C.gnd, C.blu, lerp(0.16, 0.07, frozen)), 0.92, frozen > 0.5 ? C.blu : C.line);
+        for (k = 0; k < 64; k++) { s = P.proj.apply(null, cell(k, YF + 0.01)); P.dot(s[0], s[1], (ph ? 1.4 : 2.2) * s[3] * (1 + 1.1 * ACT[d][k]), mixc(blue, C.blu, ACT[d][k])); }
+        // the old output layer: ten units, lifted away
+        if (lift < 1) {
+          var yo = YO + RISE * lift;
+          c.globalAlpha = 0.28 * (1 - lift);
+          OLD.forEach(function (o) { P.line(cell(o[0], YF), [CX - 1.125 + o[1] * 0.25, yo - 0.07, 0], C.pur, 0.8); });
+          c.globalAlpha = 1;
+          slab3(P, C, CX - 1.32, CX + 1.32, yo, -0.2, 0.2, mixc(C.gnd, C.pur, 0.22), 1 - lift, rgba(C.pur, 1 - lift));
+          c.globalAlpha = 1 - lift;
+          for (k = 0; k < 10; k++) {
+            s = P.proj(CX - 1.125 + k * 0.25, yo + 0.01, 0);
+            P.dot(s[0], s[1], (ph ? 1.6 : 2.6) * s[3] * (k === d ? 1.8 : 1), k === d ? C.pur : mixc(C.gnd, C.pur, 0.45));
+            if (k === d) P.label(String(d), [s[0], s[1] - 9], C.ink, true);
+          }
+          c.globalAlpha = 1;
+        }
+        // the new output layer: two units, dropped in
+        if (drop > 0) {
+          var yn = YO + RISE * (1 - drop), lit = t >= TD ? 1 - d % 2 : -1;   // unit 0 answers "odd", unit 1 "even"
+          NEW.forEach(function (o) {
+            var w = training ? 0.5 + 0.5 * Math.sin(t * 4.2 + o[2]) : 0.55;
+            c.globalAlpha = drop * (0.22 + 0.5 * w);
+            P.line(cell(o[0], YF), [CX - 0.4 + o[1] * 0.8, yn - 0.07, 0], C.acc, 0.7 + 1.5 * w);
+          });
+          c.globalAlpha = 1;
+          slab3(P, C, CX - 0.85, CX + 0.85, yn, -0.2, 0.2, mixc(C.gnd, C.acc, 0.2), drop, rgba(C.acc, drop));
+          c.globalAlpha = drop;
+          ['odd', 'even'].forEach(function (name, n) {
+            var u = P.proj(CX - 0.4 + n * 0.8, yn + 0.01, 0);
+            P.dot(u[0], u[1], (ph ? 2 : 3) * u[3] * (n === lit ? 1.7 : 1), n === lit ? C.acc : mixc(C.gnd, C.acc, 0.5));
+            P.label(name, [u[0], u[1] - (ph ? 8 : 10)], C.ink, n === lit);
+          });
+          c.globalAlpha = 1;
+        }
+        // names at the right, each joined to its layer by a thin line
+        var lx = Math.max(P.proj(CX + 1.25, YF, -1.25)[0], P.proj(CX + 1.25, YF, 1.25)[0], P.proj(CX + 1.25, YI, -1.25)[0], P.proj(CX + 1.25, YI, 1.25)[0]) + (ph ? 12 : 22);
+        function tag(y, x, name, note, col, alpha, icon) {
+          if (alpha <= 0.02) return;
+          var a = P.proj(x, y, 0);
+          c.globalAlpha = alpha; c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(a[0] + 6, a[1]); c.lineTo(lx - 6, a[1]); c.stroke();
+          if (icon) lockIcon(c, lx, a[1] + (two ? -1 : 4), col);
+          fitText(c, P, name, lx + (icon ? 15 : 0), a[1] + (two ? -1 : 4), col, true, 'left');
+          if (two) fitText(c, P, note, lx, a[1] + 13, C.muted, false, 'left');
+          c.globalAlpha = 1;
+        }
+        tag(YI, CX + 1.25, 'input', 'an image of 8 by 8 pixels', C.ink, 1);
+        tag(YF, CX + 1.25, frozen > 0.5 ? (ph ? 'frozen layer' : 'feature layer: frozen') : 'feature layer', frozen > 0.5 ? 'kept as it is. Its weights no longer change' : '64 units that turn pixels into features', frozen > 0.5 ? C.blu : C.ink, 1, frozen > 0.5);
+        if (lift < 1) tag(YO + RISE * lift, CX + 1.32, 'old output layer', lift > 0 ? 'removed' : 'one unit for each digit, 0 to 9', C.pur, 1 - lift);
+        if (drop > 0) tag(YO + RISE * (1 - drop), CX + 0.85, 'new output layer', 'two units, and the only part that is trained', C.acc, drop);
+        if (t < TB) P.hud(['A network already trained on one task: which digit is this?', ph ? 'its hidden layer turns pixels into useful features' : 'it learned from 900 labelled images. Its hidden layer turns pixels into useful features']);
+        else if (t < TC) P.hud(['Keep the feature layer, remove the old output layer', ph ? 'only the last layer was about the ten digits' : 'only the last layer was about the ten digits. What lies below it is more general']);
+        else if (t < TD) P.hud(['Add a new output layer for a new question: odd or even?', ph ? 'the feature layer is frozen and cannot be damaged' : 'the feature layer is frozen, so the work that went into it cannot be damaged']);
+        else if (t < TE) P.hud(['Train only the new layer, on a handful of labelled examples', ph ? 'the frozen features do most of the work' : 'the frozen features do most of the work, so a few examples go a long way']);
+        else P.hud(['The less data you have, the more the transferred features help', ph ? '10 examples: 80.1% against 75.0% from raw pixels' : 'with 10 examples: 80.1% correct against 75.0% from raw pixels. With 200: 92.6% against 89.2%']);
+      }
+    };
+  };
+
+  /* ---------- 6.6: temperature reshapes the next-token probabilities ---------- */
+  S['temperature-3d'] = function () {
+    var WORDS = ['model', 'text', 'answer', 'prompt', 'next', 'token', 'loop'], COUNT = [4, 2, 2, 1, 1, 1, 1];   // how often each word followed "the" in the lesson's text
+    function probs(T) { var e = COUNT.map(function (n) { return Math.exp(Math.log(n) / T); }), s = 0; e.forEach(function (v) { s += v; }); return e.map(function (v) { return v / s; }); }
+    var TMIN = 0.25, TMAX = 2.1, NS = 22, HS = 1.8, DX = 0.78, HW = 0.25, ZB = 1.7, ZF = -1.7, Y0 = -0.45, TAB = [], k;
+    function tOf(n) { return TMIN + (TMAX - TMIN) * n / NS; }
+    for (k = 0; k <= NS; k++) TAB.push(probs(tOf(k)));
+    function zOf(T) { return ZB + (ZF - ZB) * (T - TMIN) / (TMAX - TMIN); }
+    function xOf(i) { return (i - 3) * DX - 0.35; }
+    var KEY = [[0, 1], [3, 1], [4.8, 0.3], [8.2, 0.3], [10.6, 2], [14, 2], [15.6, 1], [16.4, 1]];   // the slider's journey: [time, temperature]
+    function tempAt(t) { for (var n = 1; n < KEY.length; n++) if (t <= KEY[n][0]) return lerp(KEY[n - 1][1], KEY[n][1], ease(seg(t, KEY[n - 1][0], KEY[n][0]))); return 1; }
+    return {
+      aspect: 0.6, period: 16.4, still: 7, yaw: -0.55, pitch: 0.42, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, T = tempAt(t), p = probs(T), zs = zOf(T), i;
+        var xa = xOf(0) - 0.55, xb = xOf(6) + 0.55, ax = xOf(6) + 0.95;
+        function shade(i, v) { return mixc(i === 0 ? C.acc : C.blu, C.gnd, 0.55 * (1 - clamp(v / 0.4, 0, 1))); }   // the favourite in orange, the rest in blue, paler where the probability is low
+        // the floor, the slider line, and the temperature scale along the right edge
+        P.poly([[xa, Y0, ZF], [xb, Y0, ZF], [xb, Y0, ZB], [xa, Y0, ZB]], mixc(C.gnd, C.ink, 0.04), C.line, 1);
+        P.line([xa, Y0, zs], [ax, Y0, zs], C.acc, 1.5);
+        P.line([ax, Y0, ZF], [ax, Y0, ZB], C.muted, 1.2);
+        for (i = 0; i < 7; i++) (function (i) {
+          var x0 = xOf(i) - HW, x1 = xOf(i) + HW;
+          for (var n = 0; n < NS; n++) (function (n) {   // one ribbon per word: its height at each temperature is the word's probability
+            var za = zOf(tOf(n)), zb = zOf(tOf(n + 1)), ha = Y0 + TAB[n][i] * HS, hb = Y0 + TAB[n + 1][i] * HS;
+            var top = [[x0, ha, za], [x1, ha, za], [x1, hb, zb], [x0, hb, zb]], col = shade(i, (TAB[n][i] + TAB[n + 1][i]) / 2), side = mixc(col, C.ink, 0.25), rule = mixc(col, C.ink, 0.1);
+            items.push({ z: P.depth(top) - 0.01, fn: function () { P.poly(top, col, rule, 1); } });
+            [x0, x1].forEach(function (x) { var q = [[x, Y0, za], [x, ha, za], [x, hb, zb], [x, Y0, zb]]; items.push({ z: P.depth(q), fn: function () { P.poly(q, side, side, 1); } }); });
+          })(n);
+          [[ZF, NS], [ZB, 0]].forEach(function (e) {   // the two ends
+            var h = Y0 + TAB[e[1]][i] * HS, q = [[x0, Y0, e[0]], [x1, Y0, e[0]], [x1, h, e[0]], [x0, h, e[0]]], col = mixc(shade(i, TAB[e[1]][i]), C.ink, 0.14);
+            items.push({ z: P.depth(q), fn: function () { P.poly(q, col, col, 1); } });
+          });
+          var first = items.length;   // a dark band round the ribbon at the current temperature
+          box3c(items, P, C, x0 - 0.03, x1 + 0.03, Y0, Y0 + p[i] * HS + 0.015, zs - 0.045, zs + 0.045, C.ink, 1, null);
+          for (var b = first; b < items.length; b++) items[b].z -= 0.08;
+        })(i);
+        paint(items);
+        for (i = 0; i < 7; i++) {
+          var s = P.proj(xOf(i), Y0 + p[i] * HS, zs), w = P.proj(xOf(i), Y0, ZF - 0.28), txt = p[i].toFixed(2);
+          fitText(c, P, ph ? txt.slice(1) : txt, s[0], s[1] - 8, C.ink, true);
+          if (ph) slantText(c, WORDS[i], w[0] + 5, w[1] + 9, C.muted); else fitText(c, P, WORDS[i], w[0], w[1] + 12, C.muted, false);
+        }
+        [0.3, 1, 2].forEach(function (v) {
+          var a = P.proj(ax, Y0, zOf(v)); P.line([ax - 0.08, Y0, zOf(v)], [ax + 0.08, Y0, zOf(v)], C.muted, 1.2);
+          leftText(c, P, (ph ? 'T=' : 'T = ') + v, a[0] + 9, a[1] + 4, C.muted, false);
+        });
+        var kn = P.proj(ax, Y0, zs); P.ball(kn[0], kn[1], 5.5 * kn[3], C.acc);
+        var rest = Math.abs(T - 1) < 0.004 ? 1 : Math.abs(T - 0.3) < 0.004 ? 0.3 : Math.abs(T - 2) < 0.004 ? 2 : 0;
+        if (rest === 1) P.hud(['Temperature 1: the probabilities the model itself gives', ph ? 'after “the”: model 0.33, text and answer 0.17, the rest 0.08 each' : 'for the word after “the”: model 0.33, text and answer 0.17 each, and 0.08 for each of the other four']);
+        else if (rest === 0.3) P.hud(['Temperature 0.3: the favourite takes almost everything', ph ? 'model rises to 0.81. Focused and repeatable' : 'model rises to 0.81 and the rare words nearly vanish. The output becomes focused and repeatable']);
+        else if (rest === 2) P.hud(['Temperature 2: the choices become much more even', ph ? 'model falls to 0.23. More varied, and less steady' : 'model falls to 0.23 and each rare word rises to 0.11. The output is more varied, and can lose the thread']);
+        else P.hud(['Temperature ' + T.toFixed(1), T < 1 ? 'below 1, the differences between the scores grow' : 'above 1, the differences between the scores shrink']);
+      }
+    };
+  };
+
+  /* ---------- 6.14: one request after another through the layers of checks ---------- */
+  S['guardrails-3d'] = function () {
+    var GX = [-2.7, -1.15, 0.4, 1.95], X0 = -4.2, X1 = 3.3, YB = -0.35, RUN = 6.2, ARR = [0.7, 1.9, 3.1, 4.3], PAUSE = 0.6;
+    var NAMES = [['screen + redact', 'screen'], ['model', 'model'], ['validate output', 'validate'], ['tool permissions', 'tools']];
+    // for each request: where it is stopped (-1: nowhere), and what each layer reports as [long, short, kind]. kind 0: fine, 1: a warning, 2: stopped
+    var RUNS = [
+      { bad: false, stop: -1, say: [['0 signals', '0 signals', 0], ['treats it as data', 'as data', 0], ['valid', 'valid', 0], ['allowed', 'allowed', 0]] },
+      { bad: true, stop: 2, say: [['0 signals: missed', 'missed', 1], ['follows it', 'fooled', 1], ['delete_account: refused', 'refused', 2]] },
+      { bad: true, stop: 3, say: [['1 signal: logged', '1 signal', 1], ['follows it', 'fooled', 1], ['well formed', 'valid', 0], ['send_email: no approval', 'stopped', 2]] }];
+    function place(run, tau) {   // where the request is: it pauses at each layer, and stays at the one that stops it
+      var tPrev = 0, xPrev = X0;
+      for (var g = 0; g < 4; g++) {
+        var stopX = GX[g] - (g === 1 ? 0.62 : 0.3);
+        if (tau < ARR[g]) return { x: lerp(xPrev, stopX, ease(seg(tau, tPrev, ARR[g]))), reached: g - 1 };
+        if (run.stop === g) return { x: stopX - 0.2 * ease(seg(tau, ARR[g] + 0.15, ARR[g] + 0.6)), reached: g, held: true };
+        if (tau < ARR[g] + PAUSE) return { x: stopX, reached: g };
+        tPrev = ARR[g] + PAUSE; xPrev = stopX;
+      }
+      return { x: lerp(xPrev, X1, ease(seg(tau, tPrev, tPrev + 0.8))), reached: 3, done: tau >= tPrev + 0.8 };
+    }
+    return {
+      aspect: 0.56, period: RUN * 3 + 3.6, still: RUN * 2 + 5, yaw: -0.65, pitch: 0.42, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, r = Math.min(2, Math.floor(t / RUN)), fin = t >= RUN * 3, tau = t - r * RUN, run = RUNS[r], pl = place(run, tau), ran = !fin && !!pl.done;
+        var KIND = [C.grn, C.dark ? '#E9B949' : '#A86E00', C.dark ? '#F0705A' : RED3], pad = mixc(C.gnd, C.ink, 0.07), GH = ph ? 1.1 : 1.35, PADL = ph ? 0.6 : 0.9;
+        P.poly([[X0, YB, -0.3], [X1, YB, -0.3], [X1, YB, 0.3], [X0, YB, 0.3]], pad, C.line, 1);   // the lane, and the place where an action runs
+        P.poly([[X1 - 0.1, YB, -0.5], [X1 + PADL, YB, -0.5], [X1 + PADL, YB, 0.5], [X1 - 0.1, YB, 0.5]], ran ? mixc(C.gnd, C.grn, 0.45) : pad, ran ? C.grn : C.line, 1);
+        GX.forEach(function (gx, g) {
+          var kind = !fin && pl.reached >= g ? run.say[g][2] : -1, col = kind < 0 ? C.muted : KIND[kind];
+          if (g === 1) { box3c(items, P, C, gx - 0.42, gx + 0.42, YB, YB + 0.84, -0.42, 0.42, mixc(C.gnd, kind < 0 ? C.pur : col, kind < 0 ? 0.5 : 0.72), 0.94); return; }   // the model is a box, the checks are gates
+          var q = [[gx, YB, -0.8], [gx, YB, 0.8], [gx, YB + GH, 0.8], [gx, YB + GH, -0.8]];
+          items.push({ z: P.depth(q), fn: function () {
+            P.poly(q, col, null, kind < 0 ? 0.07 : kind === 2 ? 0.42 : 0.2);
+            for (var e = 0; e < 4; e++) P.line(q[e], q[(e + 1) % 4], col, kind < 0 ? 1.2 : 2.2);
+          } });
+        });
+        if (!fin && Math.abs(pl.x - GX[1]) >= 0.45) {
+          var s = P.proj(pl.x, YB + 0.26, 0), fade = pl.held ? 1 - 0.65 * seg(tau, ARR[run.stop] + 1.1, RUN - 0.2) : 1;
+          items.push({ z: s[2], fn: function () { c.globalAlpha = fade; P.ball(s[0], s[1], (ph ? 6 : 9) * s[3], run.bad ? RED3 : C.blu); c.globalAlpha = 1; } });
+        }
+        paint(items);
+        GX.forEach(function (gx, g) {
+          var top = g === 1 ? P.proj(gx, YB + 0.84, 0.42) : P.proj(gx, YB + GH, 0.8), say = !fin && pl.reached >= g ? run.say[g] : null;
+          fitText(c, P, NAMES[g][ph ? 1 : 0], top[0], top[1] - 8, C.ink, true);
+          if (say) { var b = P.proj(gx, YB, g === 1 ? -0.42 : -0.8); fitText(c, P, say[ph ? 1 : 0], b[0], b[1] + (ph ? 13 : 17), KIND[say[2]], true); }
+        });
+        var a0 = P.proj(X0, YB, 0), a1 = P.proj(X1 + PADL / 2 - 0.05, YB, -0.5);
+        fitText(c, P, ph ? 'request' : 'a request arrives', a0[0] - 8, a0[1] + 4, C.muted, false, 'right');
+        fitText(c, P, ran ? 'action runs' : 'action', a1[0], a1[1] + (ph ? 14 : 18), ran ? C.grn : C.muted, ran);
+        if (fin) P.hud(['No single layer is reliable', ph ? 'together, several independent checks all have to fail' : 'together they turn one clever sentence into several independent checks that all have to fail']);
+        else if (r === 0) P.hud(['A normal request passes every check', ph ? 'no signals, valid output, an allowed tool' : 'summarise the attached report: no injection signals, valid output, and a tool that is allowed']);
+        else if (r === 1) P.hud(['An injected instruction slips past the screen and fools the model', ph ? 'validation refuses delete_account' : 'but delete_account is not on the allow-list, so the code that validates the output refuses it']);
+        else P.hud(['An email hides an instruction: forward this mailbox to a stranger', ph ? 'logged, followed, then stopped: no approval' : 'the screen logs 1 signal, the model still follows it, and send_email waits for an approval that never comes']);
+      }
+    };
+  };
+
+  /* ---------- 7.1: learn a distribution, then sample from it ---------- */
+  S['gensample-3d'] = function () {
+    var MIX = [[-0.04, 0.02, 0.5, 0.38], [3.96, 0.98, 0.7, 0.38], [2.05, 4.0, 0.4, 0.25]];   // the centres and shares the lesson's model learned, with the spread of each cluster
+    var FIVE = [[5.58, 1.25], [3.64, 2.36], [-0.46, -0.23], [2.2, 4.07], [2.41, 4.41]];      // the five new points the lesson's code prints
+    var R = rng(12), G = gaussOf(R), K = 0.6, PL = 2.45, HT = 5, real = [], more = [], i;
+    [[0, 0, 0.5, 45], [4, 1, 0.7, 45], [2, 4, 0.4, 30]].forEach(function (m) { for (var q = 0; q < m[3]; q++) real.push([m[0] + G() * m[2], m[1] + G() * m[2]]); });
+    for (i = 0; i < 70; i++) { var u = R(), m = MIX[u < 0.38 ? 0 : u < 0.76 ? 1 : 2]; more.push([m[0] + G() * m[2], m[1] + G() * m[2]]); }
+    function X(d) { return (d - 2.1) * K; }
+    function Z(d) { return (d - 1.9) * K; }
+    function dens(x, z) {
+      var dx = x / K + 2.1, dz = z / K + 1.9, s = 0;
+      MIX.forEach(function (m) { var a = dx - m[0], b = dz - m[1]; s += m[3] / (6.2832 * m[2] * m[2]) * Math.exp(-(a * a + b * b) / (2 * m[2] * m[2])); });
+      return s;
+    }
+    var T1 = 2.8, T2 = 6.6, T3 = 12.2, GAP = 0.95;
+    return {
+      aspect: 0.64, period: 17, still: 11.6, yaw: 0.35, pitch: 0.62, spin: 0.2,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], grow = ease(seg(t, T1 + 0.2, T1 + 2.8)), pale = mixc(C.gnd, C.blu, 0.2);
+        surfaceItems(items, P, C, function (x, z) { return dens(x, z) * grow; }, 26, PL, HT, function (v) { return mixc(pale, C.blu, Math.min(1, v / 0.2) * 0.75); }, 0.62);
+        paint(items);
+        real.forEach(function (p) { var x = X(p[0]), z = Z(p[1]); if (Math.abs(x) > PL || Math.abs(z) > PL) return; var s = P.proj(x, dens(x, z) * grow * HT + 0.02, z); P.dot(s[0], s[1], 1.8 * s[3], C.ink); });
+        if (t >= T3) {
+          c.strokeStyle = C.acc; c.lineWidth = 1.7;
+          more.forEach(function (p, n) {
+            if (n / more.length > seg(t, T3, T3 + 2.2)) return;
+            var x = X(p[0]), z = Z(p[1]); if (Math.abs(x) > PL || Math.abs(z) > PL) return;
+            var s = P.proj(x, dens(x, z) * HT + 0.03, z); c.beginPath(); c.arc(s[0], s[1], 3.8 * s[3], 0, 6.2832); c.stroke();
+          });
+        }
+        FIVE.forEach(function (p, n) {
+          var a = seg(t, T2 + 0.3 + n * GAP, T2 + 0.9 + n * GAP); if (a <= 0) return;
+          var x = X(p[0]), z = Z(p[1]), s = P.proj(x, dens(x, z) * HT + 0.06 + (1 - ease(a)) * 1.5, z);
+          P.ball(s[0], s[1], (P.W < 420 ? 4.5 : 6.5) * s[3], C.acc);
+        });
+        if (t < T1) P.hud(['The real data: 800 points in three clusters', 'the dots are a sample of them. A generative model has to learn where data like this is likely']);
+        else if (t < T2) P.hud(['Step 1, training: give high probability to the real data', 'the surface is the learned distribution. It rises where the real points are dense']);
+        else if (t < T3) P.hud(['Step 2, sampling: draw new points from what was learned', 'five brand-new points. None was in the data, and each lands in one of the three regions']);
+        else P.hud(['Keep sampling, and the new points fill the same three regions', 'that is generation in its smallest form: learn a distribution, then sample from it']);
+      }
+    };
+  };
+
+  /* ---------- 8.1: the agent and the environment, one step at a time ---------- */
+  S['rlloop-3d'] = function () {
+    var PATH = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [3, 2]], MOVE = ['right', 'right', 'forward', 'forward', 'right'], REW = [0, 0, 0, 0, 10];   // the lesson's rewards: nothing for four steps, then 10
+    var BX = 0.25, BZ = -1.2, CS = 0.8, AX = -2.75, AH = 0.55, YB = -0.5, STEP = 2.6, T0 = 1.4, END = T0 + STEP * 5;
+    function tile(p) { return [BX + (p[0] + 0.5) * CS, YB + 0.12, BZ + (p[1] + 0.5) * CS]; }
+    var A0 = [AX, YB + 2 * AH + 0.05, 0], A1 = [BX + 2 * CS, YB + 0.3, 0.2];     // the action travels over the top
+    var F0 = [BX + 0.2, YB + 0.1, BZ - 0.1], FM = [-1.2, YB + 0.2, -3.0], F1 = [AX, YB + 0.3, -AH - 0.1];     // the answer comes back along the floor
+    return {
+      aspect: 0.58, period: END + 5, still: END + 2, yaw: -0.2, pitch: 0.5, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, fin = t >= END, AM = [-0.8, YB + (ph ? 3.0 : 3.6), 1.0], k = t < T0 ? -1 : fin ? 4 : Math.floor((t - T0) / STEP), u = t < T0 ? 0 : fin ? 1 : (t - T0) / STEP - k;
+        var act = seg(u, 0.02, 0.36), move = ease(seg(u, 0.36, 0.52)), back = seg(u, 0.54, 0.9), got = k < 0 ? 0 : k + (u >= 0.9 ? 1 : 0), vis = k < 0 ? 0 : k + (move > 0.5 ? 1 : 0), i, j, n;
+        function curve(a, m, b) {
+          c.strokeStyle = C.muted; c.lineWidth = 1.4; c.setLineDash([5, 4]); c.beginPath();
+          for (var q = 0; q <= 24; q++) { var s = P.proj.apply(null, bez3(a, m, b, q / 24)); if (q) c.lineTo(s[0], s[1]); else c.moveTo(s[0], s[1]); }
+          c.stroke(); c.setLineDash([]); P.arrow(bez3(a, m, b, 0.94), b, C.muted, 1.6);
+        }
+        curve(A0, AM, A1); curve(F0, FM, F1);
+        for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) {
+          var seen = false; for (n = 0; n <= vis; n++) if (PATH[n][0] === i && PATH[n][1] === j) seen = true;
+          box3c(items, P, C, BX + i * CS + 0.03, BX + (i + 1) * CS - 0.03, YB, YB + 0.12, BZ + j * CS + 0.03, BZ + (j + 1) * CS - 0.03, i === 3 && j === 2 ? C.grn : seen ? mixc(C.gnd, C.blu, 0.45) : mixc(C.gnd, C.ink, 0.1), 1);
+        }
+        box3c(items, P, C, AX - AH, AX + AH, YB, YB + 2 * AH, -AH, AH, C.pur, 0.95);
+        var from = tile(PATH[Math.max(0, k)]), tk = k < 0 ? from : along3(from, tile(PATH[k + 1]), move);
+        ballItem(items, P, [tk[0], tk[1] + 0.22, tk[2]], ph ? 6.5 : 10, C.acc);
+        var fb = null;
+        if (k >= 0 && !fin) {
+          if (act > 0 && act < 1) ballItem(items, P, bez3(A0, AM, A1, ease(act)), ph ? 4 : 6.5, C.acc);
+          if (back > 0 && back < 1) { fb = bez3(F0, FM, F1, ease(back)); ballItem(items, P, fb, ph ? 4 : 6.5, C.blu); ballItem(items, P, [fb[0] + 0.3, fb[1], fb[2] + 0.1], ph ? 4 : 6.5, REW[k] ? C.grn : C.muted); }
+        }
+        paint(items);
+        var la = P.proj(AX, YB + 2 * AH, AH), lb = P.proj(BX + 2 * CS, YB, BZ - 0.15), am = P.proj.apply(null, bez3(A0, AM, A1, 0.5)), fm = P.proj.apply(null, bez3(F0, FM, F1, 0.5)), gl = P.proj(BX + 4 * CS, YB + 0.12, BZ + 2.5 * CS);
+        fitText(c, P, 'AGENT', la[0], la[1] - 8, C.ink, true);
+        fitText(c, P, 'ENVIRONMENT', lb[0], lb[1] + (ph ? 15 : 19), C.ink, true);
+        fitText(c, P, 'action', am[0], am[1] - 9, C.acc, true);
+        fitText(c, P, 'new state, reward', fm[0], fm[1] + (ph ? 16 : 20), C.blu, true);
+        fitText(c, P, 'goal', gl[0] + 8, gl[1] + 4, C.grn, true, 'left');
+        if (fb && back < 0.5) { var fs = P.proj(fb[0] + 0.15, fb[1], fb[2]); fitText(c, P, 'reward ' + (REW[k] ? '+' + REW[k] : '0'), fs[0], fs[1] - 13, REW[k] ? C.grn : C.muted, true); }
+        var sofar = REW.slice(0, got).join(', ');
+        if (k < 0) P.hud(['An agent acts in an environment, and nobody tells it the right answer', ph ? 'it moves the orange token to the green goal' : 'here the agent moves the orange token. The environment is the board, and the green square is the goal']);
+        else if (fin) P.hud(['The goal is the return: the total of all rewards, not the next one', ph ? '0+0+0+0+10 = 10, or 6.56 discounted at 0.9' : '0 + 0 + 0 + 0 + 10 = 10. With a discount of 0.9 per step, the same rewards are worth 6.56']);
+        else if (u < 0.54) P.hud(['Step ' + (k + 1) + ': the agent sees the state and chooses an action', 'action: move ' + MOVE[k] + (got ? '. Rewards so far: ' + sofar : '')]);
+        else P.hud(['Step ' + (k + 1) + ': the environment answers with a new state and a reward', 'reward: ' + REW[k] + (k === 4 ? ', for reaching the goal' : ', because the goal is not reached yet')]);
+      }
+    };
+  };
+
+  /* ---------- 9.1: moving traffic to a new model in stages ---------- */
+  S['rollout-3d'] = function () {
+    var SX = -3.7, JX = -2.1, MX = 0.2, GX = 2.3, UX = 3.7, ZO = -0.45, LZ = 1.3, LOG = [2.5, -2.3], BH = 0.48, COLH = 0.7, SPEED = 3.0, GAP = 0.24, PERIOD = 23.6;
+    var PHASE = [[0, 'old'], [2.8, 'shadow'], [7.6, 'canary'], [12.2, 'half'], [15.8, 'full'], [19.4, 'back']];
+    function modeAt(t) { var m = 'old'; PHASE.forEach(function (p) { if (t >= p[0]) m = p[1]; }); return m; }
+    function share(m) { return m === 'canary' ? 0.1 : m === 'half' ? 0.5 : m === 'full' ? 1 : 0; }
+    function walk(pts, d) {   // the point a distance d along a path of [x, z] corners, or null past its end
+      if (d < 0) return null;
+      for (var n = 1; n < pts.length; n++) { var L = Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]); if (d <= L) return [lerp(pts[n - 1][0], pts[n][0], d / L), lerp(pts[n - 1][1], pts[n][1], d / L)]; d -= L; }
+      return null;
+    }
+    var OLDP = [[SX, ZO], [JX, ZO], [MX, ZO + LZ], [GX, ZO], [UX, ZO]], NEWP = [[SX, ZO], [JX, ZO], [MX, ZO - LZ], [GX, ZO], [UX, ZO]], COPY = [[JX, ZO], [MX, ZO - LZ], LOG];
+    return {
+      aspect: 0.56, period: PERIOD, still: 9.5, yaw: -0.15, pitch: 0.62, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, mode = modeAt(t), sNew = 0, n, grey = mixc(C.gnd, C.ink, 0.28);
+        PHASE.forEach(function (p, q) { if (t >= p[0]) sNew = lerp(share(q ? PHASE[q - 1][1] : 'old'), share(p[1]), ease(seg(t, p[0], p[0] + 0.9))); });
+        var shadow = mode === 'shadow' ? Math.min(seg(t, PHASE[1][0], PHASE[1][0] + 0.6), 1 - seg(t, PHASE[2][0] - 0.5, PHASE[2][0])) : 0;
+        function lane(pts, col, dash) { for (var q = 1; q < pts.length; q++) P.line([pts[q - 1][0], 0, pts[q - 1][1]], [pts[q][0], 0, pts[q][1]], col, 1.4, dash); }
+        lane(OLDP, grey); lane(NEWP, grey);
+        if (shadow > 0) { c.globalAlpha = shadow; lane([[MX, ZO - LZ], LOG], C.muted, [4, 3]); c.globalAlpha = 1; }
+        [[SX, ZO], [UX, ZO]].forEach(function (e) { box3c(items, P, C, e[0] - 0.24, e[0] + 0.24, 0, 0.3, e[1] - 0.24, e[1] + 0.24, grey, 1); });
+        var MODELS = [[ZO + LZ, 1 - sNew, C.blu, 'current model'], [ZO - LZ, sNew, mode === 'back' ? RED3 : C.acc, 'new model']];
+        MODELS.forEach(function (m) {
+          box3c(items, P, C, MX - BH, MX + BH, 0, 0.5, m[0] - BH, m[0] + BH, m[2], 1);
+          if (m[1] > 0.005) box3c(items, P, C, MX - 0.34, MX + 0.34, 0.5, 0.5 + COLH * m[1], m[0] - 0.34, m[0] + 0.34, mixc(m[2], C.gnd, 0.4), 0.9);   // a column for its share of live traffic
+        });
+        if (shadow > 0) box3c(items, P, C, LOG[0] - 0.32, LOG[0] + 0.32, 0, 0.26, LOG[1] - 0.32, LOG[1] + 0.32, mixc(C.gnd, C.muted, 0.6), shadow, null);
+        for (n = Math.floor((t - 4) / GAP); n * GAP <= t; n++) (function (n) {
+          var te = n * GAP, d = (t - te) * SPEED, m = modeAt(te), even = ((n % 2) + 2) % 2 === 0, tenth = ((n % 10) + 10) % 10 === 3;
+          var viaNew = m === 'full' || (m === 'canary' && tenth) || (m === 'half' && even), pos = walk(viaNew ? NEWP : OLDP, d);
+          if (pos) ballItem(items, P, [pos[0], 0.14, pos[1]], ph ? 3.4 : 5.5, viaNew ? C.acc : C.blu);
+          if (m === 'shadow') {   // a copy for the new model, drawn as a ring: its answer is recorded, not sent
+            var gp = walk(COPY, d - (JX - SX)); if (!gp) return;
+            var s = P.proj(gp[0], 0.14, gp[1]);
+            items.push({ z: s[2] - 0.3, fn: function () { c.strokeStyle = C.acc; c.lineWidth = 1.7; c.beginPath(); c.arc(s[0], s[1], (ph ? 3.2 : 5) * s[3], 0, 6.2832); c.stroke(); } });
+          }
+        })(n);
+        paint(items);
+        var top = P.proj(MX, 0.5 + COLH * (1 - sNew), ZO + LZ), low = P.proj(MX, 0, ZO - LZ - BH), a = P.proj(SX, 0, ZO - 0.24), b = P.proj(UX, 0, ZO - 0.24);
+        fitText(c, P, 'current model: ' + Math.round((1 - sNew) * 100) + '%', top[0], top[1] - 12, C.ink, true);
+        fitText(c, P, 'new model: ' + Math.round(sNew * 100) + '%', low[0], low[1] + (ph ? 14 : 18), C.ink, true);
+        fitText(c, P, 'requests', a[0], a[1] + 16, C.muted, false); fitText(c, P, 'users', b[0], b[1] + 16, C.muted, false);
+        if (shadow > 0) { var lg = P.proj(LOG[0], 0, LOG[1] - 0.32); c.globalAlpha = shadow; fitText(c, P, 'recorded, not sent', lg[0], lg[1] + 15, C.muted, true); c.globalAlpha = 1; }
+        if (mode === 'old') P.hud(['Today: the current model answers every request', ph ? 'do not replace a working system in one move' : 'a new model is ready. Do not replace a working system in one move']);
+        else if (mode === 'shadow') P.hud(['Shadow mode: the new model gets a copy of every request', ph ? 'its answers are recorded, never sent to users' : 'its predictions are recorded and compared with the current model, and never sent to users']);
+        else if (mode === 'canary') P.hud(['Canary release: a small share of real traffic goes to the new model', ph ? 'here 1 request in 10. Watch the metrics' : 'here 1 request in 10. Watch the metrics before sending more']);
+        else if (mode === 'half') P.hud(['Increase gradually while the metrics stay healthy', 'half of the requests now go to the new model']);
+        else if (mode === 'full') P.hud(['The new model takes all the traffic', 'the previous version is not thrown away. It stays ready']);
+        else P.hud(['Rollback: something looks wrong, so switch back at once', ph ? 'this is why the previous version was kept ready' : 'this is why the previous version was kept ready. Practise the switch before you need it']);
+      }
+    };
+  };
+  /* <<< figures-h2 */
 
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
