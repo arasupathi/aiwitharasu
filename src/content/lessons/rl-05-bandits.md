@@ -161,6 +161,8 @@ compare([("Thompson sampling", thompson)])
 
 It has no setting to tune, it explores in proportion to real uncertainty, and here it loses the fewest clicks of all the strategies.
 
+<figure class="anim3d" data-anim3d="thompson-3d" aria-label="Four curves in a row, one for each headline, over a click-rate scale from 0 to 15 percent, with a dashed line on each at its true rate. At first all four curves are flat. As the number of visitors grows from 30 to 10,000, the curves narrow around their dashed lines, the third most of all, and a green bar beside each curve shows how often that headline has been shown. The bar of the third headline grows to most of the total."><figcaption>Thompson sampling learning, in one simulated run. Drag to turn it. Each curve is what the algorithm currently believes about the click rate of one headline, scaled to the same height, so its width shows how unsure the algorithm is. The dashed lines are the true rates. The best headline is shown more and more, so its curve narrows fastest. This run uses the same click rates as the code above with a different random sequence, so its counts are not the printed ones.</figcaption></figure>
+
 ## Side by side
 
 | Strategy | Idea | Strength | Weakness |

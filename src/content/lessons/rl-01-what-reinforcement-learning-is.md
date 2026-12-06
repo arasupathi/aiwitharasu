@@ -60,6 +60,8 @@ for gamma in (1.0, 0.9, 0.5):
 
 With $\gamma$ near 1 the agent is patient. With a small $\gamma$ it cares mostly about the immediate future. Discounting also keeps the total finite when a task never ends.
 
+<figure class="anim3d" data-anim3d="rlloop-3d" aria-label="A purple box labelled agent on the left and a board of twelve squares labelled environment on the right, with an orange token on the board and a green goal square. A dashed arrow labelled action arcs from the agent to the board, and a dashed arrow labelled new state, reward returns along the floor. Five times in a row a ball travels along the action arrow, the token moves one square, and two balls travel back. The reward is 0 four times and 10 when the token reaches the goal."><figcaption>The loop, played for five steps. Drag to turn it. The agent sends an action, the environment moves the token, and it answers with the new state and a reward. The rewards are the ones in the code above: nothing for four steps, then 10 at the goal.</figcaption></figure>
+
 ## How RL differs from supervised learning
 
 | | Supervised learning | Reinforcement learning |

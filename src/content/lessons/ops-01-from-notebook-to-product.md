@@ -195,6 +195,8 @@ Do not replace a working system in one move.
 - **A/B test:** split users at random between versions and compare the outcome that matters to the business (Stage 3, statistics).
 - **Rollback:** keep the previous version ready, and practise switching back.
 
+<figure class="anim3d" data-anim3d="rollout-3d" aria-label="Requests drawn as small balls flow from left to right through one of two boxes, the current model and the new model, and on to the users. At first all go through the current model. In shadow mode a ring, a copy of each request, also goes to the new model and ends in a tray marked recorded, not sent. Then one request in ten goes through the new model, then half, then all of them. At the end the new model turns red and all requests go through the current model again. A column on each box shows its share of the traffic."><figcaption>Step 5 as traffic moving between two versions. Drag to turn it. Blue requests are answered by the current model and orange ones by the new model. In shadow mode the new model only receives copies, drawn as rings. In a canary release it answers a small share of real requests, and the share grows while the metrics stay healthy. The column on each model is its share of live traffic. The shares shown are examples, not recommended values.</figcaption></figure>
+
 ## Tests for machine learning systems
 
 Ordinary software tests still apply, and a few are specific to models:

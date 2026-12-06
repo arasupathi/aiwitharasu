@@ -72,6 +72,8 @@ for index in (5, 30, 55):
 
 Twelve thousand samples became a grid of 73 frames, and the three notes are plainly visible as the strongest frequency steps up. A spectrogram is literally a picture, and it can be read by the same kinds of network that read images.
 
+<figure class="anim3d" data-anim3d="spectro-3d" aria-label="A surface over a grid: time along one edge, frequency along the other, and height showing loudness. As a marker sweeps across in time, a ridge appears at 440 hertz, then a second ridge at 880 hertz, then a third at 1760 hertz."><figcaption>The spectrogram computed above, drawn as a surface. Drag to turn it. Each of the three notes is a ridge at its own frequency, one after another in time. Only frequencies up to 2,400 Hz are drawn. Laid flat and coloured by height, this is the picture a speech model reads.</figcaption></figure>
+
 Two refinements are almost universal in speech:
 
 - The **mel scale**. Human hearing tells low pitches apart much more finely than high ones. A **mel spectrogram** squeezes the frequency axis to match, usually down to about 80 bands, keeping what matters for speech and discarding detail we cannot hear.

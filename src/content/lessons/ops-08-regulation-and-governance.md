@@ -37,6 +37,8 @@ Nearly every framework sorts AI uses by how much harm they could do, and asks fo
 
 The useful habit for an engineer is to ask the question early: **which box is this project in?** The answer changes how much evidence you will need to keep.
 
+<figure class="anim3d" data-anim3d="riskpyramid-3d" aria-label="A stepped pyramid of four levels. From the wide base to the small top they are labelled minimal risk, limited risk, high risk and unacceptable risk. Each level lights up in turn while the text gives what is expected and some examples."><figcaption>The risk levels as they are usually drawn. Drag to turn it. The higher the level, the stricter the rules, up to uses that are not allowed at all. The widths are not to scale.</figcaption></figure>
+
 ## The European Union's AI Act
 
 The EU AI Act is the most detailed AI law so far, and it applies to anyone offering AI systems in the EU, wherever they are based. It follows the risk pyramid above and adds rules for **general-purpose AI models**, the large models that other products are built on.

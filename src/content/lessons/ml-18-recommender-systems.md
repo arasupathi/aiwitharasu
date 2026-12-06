@@ -148,6 +148,8 @@ for u, i in missing:
 
 The predictions tell the same story as before, and they are less extreme: where the neighbour method copied two ratings, this model blends everything it knows about the person and the film.
 
+<figure class="anim3d" data-anim3d="ratings-3d" aria-label="A six by six grid of columns: six people along one side, six films along the other. The height of each column is a rating from 1 to 5. Nine cells have no column, only a flat green square. One by one a green column rises in each empty cell with a number on top, the predicted rating."><figcaption>The ratings grid from this lesson. Drag to turn it. Each column is one known rating. The nine flat squares are films a person has not rated, and the green columns that rise there are the predictions of the matrix factorisation above. People who love the space films get low predictions for romances and high ones for space films, and the other way round.</figcaption></figure>
+
 Now look at what it learned about the films.
 
 ```python

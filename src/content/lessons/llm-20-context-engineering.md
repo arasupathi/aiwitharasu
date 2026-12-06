@@ -45,6 +45,8 @@ print(f"{'total':20} {used + RESERVED_FOR_REPLY:4} of {WINDOW}")
 
 The request does not fit, and nothing in it is unreasonable. Something has to give. Note the last line of the budget: the **reply** needs room too. A window filled to the brim with input leaves the model no space to answer.
 
+<figure class="anim3d" data-anim3d="window-3d" aria-label="A glass container marked 400 tokens. Five blocks drop in and stack up: system prompt 48, tool descriptions 56, retrieved documents 144, conversation so far 108, and reserved for the reply 80. The last block sticks out above the rim, and the part above the rim is red. Then the documents block shrinks to half its height and everything fits below the rim."><figcaption>The budget above as a container. Drag to turn it. The height of each block is its share of the 400-token window. With the reserve for the reply added, the stack passes the rim by 36 tokens. Halving the retrieved documents, from 144 tokens to 72, brings the total down to 364.</figcaption></figure>
+
 Real windows hold hundreds of thousands of tokens or more, so why budget at all? There are three reasons.
 
 - **Cost.** You pay for every input token on every call. A 50-turn conversation resends turn 1 fifty times.

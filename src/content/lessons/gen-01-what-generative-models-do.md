@@ -72,6 +72,8 @@ print(new.round(2))
 
 The five new points were never in the data. They are drawn from what the model learned, and they land in the same three regions. That is generation, in its smallest form.
 
+<figure class="anim3d" data-anim3d="gensample-3d" aria-label="Dark dots on a flat grid, gathered in three clusters. The grid rises into three hills, one under each cluster. Five orange balls then drop onto the hills one at a time, and after them many orange rings appear, all on or near the three hills."><figcaption>The two steps, on the data above. Drag to turn it. The dark dots are a sample of the 800 real points. In training, the surface rises into three hills at the centres the model learned, one over each cluster. In sampling, the five orange balls are the five new points printed above, and the rings that follow are more samples drawn the same way.</figcaption></figure>
+
 A model that can generate can also **score**: it gives a probability to any point. Points far from all three clusters score low, which is one way to detect anomalies.
 
 ```python

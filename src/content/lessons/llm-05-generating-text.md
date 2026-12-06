@@ -83,6 +83,8 @@ for T in (0.3, 1.0, 2.0):
 
 At $T = 0.3$ nearly all the probability is on "model". At $T = 2$ the choices are much more even.
 
+<figure class="anim3d" data-anim3d="temperature-3d" aria-label="Seven ribbons side by side, one for each word that can follow the word the. Each ribbon runs from low temperature at the back to high temperature at the front, and its height is the probability of that word. At the back the ribbon for model is tall and the others are almost flat. Towards the front the ribbons become nearly equal. A dark band slides along the ribbons to temperature 0.3, then to 2, and the probabilities at the band are written above it."><figcaption>The probabilities for the word after "the", at every temperature. Drag to turn it. Each ribbon is one candidate word, and its height is that word's probability. Temperature runs from 0.25 at the back to 2.1 at the front. The dark band marks the current temperature, and the numbers on it at 0.3, 1 and 2 are the ones the code above prints.</figcaption></figure>
+
 ## Cutting off the tail: top-k and top-p
 
 A model's vocabulary has tens of thousands of tokens, and most have tiny but non-zero probability. Sampling from all of them now and then picks something absurd. Two common filters remove the long tail **before** sampling:

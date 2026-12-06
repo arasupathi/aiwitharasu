@@ -88,6 +88,8 @@ for n in (10, 20, 50, 200):
 
 The transferred features win at every size. The network was never told about odd and even. But in learning to tell digits apart it built features that describe strokes and shapes, and those make the new question easier than raw pixels do.
 
+<figure class="anim3d" data-anim3d="transfer-3d" aria-label="A small network drawn as three layers stacked one above another: an input image of a digit at the bottom, a feature layer of 64 units in the middle, and an output layer of ten units on top. The top layer lifts away and fades. A new output layer with two units, odd and even, drops into its place. The feature layer is marked as frozen while the lines into the new layer pulse as it is trained on a few digit images."><figcaption>Feature extraction, as in the experiment above. Drag to turn it. The network that learned to name digits keeps its feature layer, which is frozen. Its old output layer of ten units is replaced by a new one that answers odd or even, and only that new layer is trained. The digit images and the lines between the layers are a simplified drawing, not the real weights.</figcaption></figure>
+
 Two honest notes about this experiment:
 
 - The gap **narrows** as the target data grows (compare the first and last rows). With enough labelled data, learning directly from the raw input catches up. The less data you have for your task, the more you gain from a good pre-trained model.

@@ -120,6 +120,8 @@ This is the same pair of ideas as precision and recall for a classifier (lesson 
 
 The copier still looks perfect.
 
+<figure class="anim3d" data-anim3d="gencloud-3d" aria-label="A surface with three hills, which stand for the three kinds of real data, with small dark dots for the real samples. Orange rings appear for each of four generators in turn. The first set covers all three hills. The second sits on one hill only. The third is spread widely, with many rings on the flat ground between and beyond the hills. In the fourth every ring surrounds a dark dot exactly."><figcaption>The four generators against the real data. Drag to turn it. The hills show where real data is dense, and the dark dots are real samples. The orange rings are generated samples. The percentages in the heading are the ones printed by the code above. The rings are a smaller sample drawn the same way.</figcaption></figure>
+
 ## Catching a copier
 
 To detect memorisation, look at each generated sample's distance to its **nearest training example**. A model that has learned the pattern produces new points, typically about as far from the training points as fresh real data would be. A model that copies produces points sitting almost on top of them.

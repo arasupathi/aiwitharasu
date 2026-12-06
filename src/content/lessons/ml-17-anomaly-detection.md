@@ -117,6 +117,8 @@ An **isolation forest** makes no such assumption. Its idea is simple and a littl
 
 A point in a dense crowd needs many cuts before it is alone. A point out on its own is cut off after very few. Build many such random trees and average the number of cuts each point needed: **few cuts means anomalous**. It reuses the tree idea from lesson 4.5 with random splits and no labels.
 
+<figure class="anim3d" data-anim3d="isolate-3d" aria-label="Points on a flat plane: two crowded groups and eight scattered strays. One stray is highlighted. Orange walls rise one at a time, each at a random position, and after every cut the points on the far side fade. The stray is alone after a few cuts. Then the same is done for a point inside one of the groups, and many more walls are needed before it is alone."><figcaption>Isolating one point with random cuts. Drag to turn it. Each wall is one random cut, and only the side holding the highlighted point is kept. A stray is alone after a few cuts. A point inside a crowd needs many more. The cut counts come from running this on the points shown, and the last line gives the average over 200 random trees.</figcaption></figure>
+
 Here are two normal groups and eight planted anomalies scattered around and between them.
 
 ```python

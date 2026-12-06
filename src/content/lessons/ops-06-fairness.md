@@ -118,6 +118,8 @@ report(adjusted)
 
 The true positive rates now match. The threshold found for group B is close to the size of the measurement bias that was built into the simulation, which is the point: the adjustment undoes a distortion in the score. Precision is now about the same for both groups as well, because here the groups really were equally able.
 
+<figure class="anim3d" data-anim3d="fair-3d" aria-label="Two rows of bars, one for group A and one for group B, showing the scores of the people who would repay. An orange wall across each row marks the approval threshold at zero. Bars to the right of the wall are green and bars to the left are grey. The bars of group B sit further left, so less of that row is green. Then the wall for group B slides left to minus 0.64 and more of its bars turn green."><figcaption>The scores of the good payers in the data of this lesson, by group. Drag to turn it. Green bars are approved and grey bars are refused. With one threshold, 70% of the good payers in group A are approved and 49% of those in group B, because the scores of group B sit lower. Moving the threshold for group B to −0.64 makes the two shares equal.</figcaption></figure>
+
 This fix is not always available or appropriate. Using a sensitive attribute in a decision is itself restricted by law in many settings, even when the aim is to correct a bias, so this is a choice to make with legal advice. The broader set of options:
 
 | Stage | Method | Idea |

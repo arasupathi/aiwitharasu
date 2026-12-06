@@ -201,6 +201,8 @@ print(run_tool("delete_mailbox", {}))
 
 No single layer is reliable. Together they turn "one clever sentence takes over the system" into "several independent checks all have to fail".
 
+<figure class="anim3d" data-anim3d="guardrails-3d" aria-label="A lane with four stations in a row: a gate for screening and redaction, a box for the model, a gate for validating the output, and a gate for tool permissions. A blue ball, a normal request, rolls through all four and an action runs. A red ball passes the first gate unnoticed and goes through the model, and the validation gate turns red and stops it. A second red ball is flagged at the first gate, passes the model and the validation gate, and is stopped at the last gate."><figcaption>Three requests going through the layers. Drag to turn it. The blue one is a normal request and passes every check. The first red one gets past the screen and fools the model, and is refused when its output is validated. The second is the email from this lesson: the screen logs it, the model follows it, and it is stopped at the last layer because sending email needs an approval.</figcaption></figure>
+
 ## Test your guardrails
 
 Keep a set of attack examples next to your normal evaluation set (lesson 6.10): direct injections, documents with hidden instructions, requests for data the user should not see. Run it on every change. This practice is called **red teaming**. Track two numbers: how many attacks succeed, and how many normal requests are wrongly blocked.

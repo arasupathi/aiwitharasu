@@ -107,7 +107,9 @@ for box, label, confidence in nms(detections):
 # ball  0.70 (150, 150, 260, 250)
 ```
 
-Six raw detections become three: two dogs and a ball. The ball's box overlaps the first dog's, and it survives because it is a different class.
+Six raw detections become three: two dogs and a ball. The ball's box overlaps the first dog's only slightly (an IoU of 0.14), so it would survive on that alone. It is also a different class, and this function never removes a box because of a box of another class.
+
+<figure class="anim3d" data-anim3d="nms-3d" aria-label="A flat image area with four green outlines marking the real objects. Six translucent boxes stand on it, each as tall as its confidence. In order of confidence each box is examined: the first is kept, three that overlap a kept box of the same class sink away, and three boxes remain."><figcaption>Non-maximum suppression on the six detections above. Drag to turn it. The height of a box is its confidence. Working from the tallest down, a box is kept unless it overlaps an already kept box of the same class by more than 0.5. The dashed green outline is the small ball that no detection covered.</figcaption></figure>
 
 NMS has a known weakness: in a crowd, two real objects of the same class can overlap by more than the threshold, and one is deleted. That is one reason newer detectors are designed to avoid NMS altogether.
 
