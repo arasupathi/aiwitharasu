@@ -62,7 +62,7 @@ print(len(messages), "messages:", spam, "spam and", len(messages) - spam, "ham")
 
 ## Step 2: split into training and test sets
 
-To know whether the filter really works, we must test it on messages it did **not** learn from ([lesson 1.6](/learn/ai-06-training-testing-overfitting/)). We shuffle with a fixed seed, so you get the same split every time, and keep a quarter of the messages aside.
+To know whether the filter really works, we must test it on messages it did **not** learn from ([lesson 1.8](/learn/ai-06-training-testing-overfitting/)). We shuffle with a fixed seed, so you get the same split every time, and keep a quarter of the messages aside.
 
 ```python
 import random
