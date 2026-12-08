@@ -72,7 +72,7 @@ Every AI system in use today is **narrow AI** (also called **weak AI**): it is b
 
 <figure class="anim" data-anim="narrow-general" aria-label="Left: six separate boxes, each doing one task, with blinking lights. Right: a single dashed circle with a question mark."><figcaption>Narrow AI: many separate systems, each strong at one job. General AI: one system for any job, still a research goal.</figcaption></figure>
 
-Large language models blur this line a little: one model can write, summarise, translate, explain and write code. They are much more *general* than earlier systems, but they still have clear limits (lesson 1.8), so most researchers do not consider them AGI.
+Large language models blur this line a little: one model can write, summarise, translate, explain and write code. They are much more *general* than earlier systems, but they still have clear limits (lesson 1.10), so most researchers do not consider them AGI.
 
 ## What AI is not
 

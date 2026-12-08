@@ -1,7 +1,7 @@
 ---
 title: "Data, features and labels: how a machine learns"
 description: "What a machine-learning model actually learns from: examples, features and labels. Then the training loop at the heart of all machine learning — predict, measure the error, adjust — shown step by step as a line learning to fit some points."
-number: 3
+number: 4
 stage: 1
 date: 2026-11-28
 ---
@@ -89,4 +89,4 @@ That is all "training" means: **repeatedly adjusting parameters to reduce the er
 2. Why can a column that "secretly contains the answer" make a model look great in testing but fail in real use?
 3. What would happen in the line-fitting animation if the learning rate were far too large?
 
-Next: **Three ways machines learn** — supervised, unsupervised and reinforcement learning.
+Next: **Train a model by hand** — the training loop with real numbers, small enough to check with a pencil.

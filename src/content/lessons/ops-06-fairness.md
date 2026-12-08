@@ -6,7 +6,7 @@ stage: 9
 date: 2026-12-05
 ---
 
-Lesson 1.8 said that models learn whatever the data shows, including its unfairness. This lesson makes that measurable. When a model helps decide who gets a loan, an interview, a medical referral or a fraud check, "92% accurate" is not enough of an answer. The question is: **accurate for whom, and wrong for whom?**
+Lesson 1.10 said that models learn whatever the data shows, including its unfairness. This lesson makes that measurable. When a model helps decide who gets a loan, an interview, a medical referral or a fraud check, "92% accurate" is not enough of an answer. The question is: **accurate for whom, and wrong for whom?**
 
 The Python on this page runs in your browser. The data is simulated, so that the true situation is known and the measurements can be checked against it.
 

@@ -19,7 +19,7 @@ Rules about AI answer problems you have already met in this course:
 - a model can be **wrong in ways nobody notices** until people are harmed (stage 4);
 - it can **treat groups differently** (lesson 9.6);
 - it is built from **personal data** (lesson 9.7);
-- its output can be **mistaken for human work or for fact** (lesson 1.8);
+- its output can be **mistaken for human work or for fact** (lesson 1.10);
 - when something goes wrong, it must be clear **who is responsible**.
 
 Most rules therefore ask for the same handful of things: know what your system is for, assess its risks, test it, document it, keep a person in control, and tell people when they are dealing with AI.

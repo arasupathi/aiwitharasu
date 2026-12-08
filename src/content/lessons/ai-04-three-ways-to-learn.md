@@ -1,7 +1,7 @@
 ---
 title: "Three ways machines learn: supervised, unsupervised and reinforcement"
 description: "Supervised learning learns from labelled answers, unsupervised learning finds structure without labels, and reinforcement learning learns by trial, error and reward. See each one in action, plus self-supervised learning, the trick behind large language models."
-number: 4
+number: 6
 stage: 1
 date: 2026-11-28
 ---
@@ -10,7 +10,7 @@ Machine-learning methods fall into a few families, depending on **what kind of f
 
 ## Supervised learning: learning from answers
 
-In **supervised learning**, every training example comes with the right answer (a label), as in lesson 1.3. The model learns to map inputs to answers, and is then used on new inputs. It is called "supervised" because the labels act like a teacher marking each answer.
+In **supervised learning**, every training example comes with the right answer (a label), as in lesson 1.4. The model learns to map inputs to answers, and is then used on new inputs. It is called "supervised" because the labels act like a teacher marking each answer.
 
 <figure class="anim" data-anim="supervised" aria-label="Blue and orange labelled points appear, a dividing line is drawn between them, then new grey points appear and are coloured according to which side of the line they fall on."><figcaption>Supervised learning: learn a boundary from labelled examples, then use it to label new ones.</figcaption></figure>
 
@@ -47,7 +47,7 @@ RL has beaten world champions at Go and video games, controls robots, and tunes 
 
 Labels are expensive, but some data contains its own labels. Take any sentence, hide the next word, and ask the model to predict it: the hidden word *is* the label. This is **self-supervised learning**. Because every sentence ever written becomes a free training example, a model can learn from enormous amounts of text without anyone labelling anything.
 
-This is exactly how large language models are **pre-trained** (lesson 1.7), and image models use similar tricks, such as hiding part of a picture and predicting it.
+This is exactly how large language models are **pre-trained** (lesson 1.9), and image models use similar tricks, such as hiding part of a picture and predicting it.
 
 ## Which one fits my problem?
 

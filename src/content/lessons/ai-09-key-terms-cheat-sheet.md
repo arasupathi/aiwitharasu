@@ -1,7 +1,7 @@
 ---
 title: "Key terms cheat sheet, and the life of an AI project"
 description: "Every important term from Stage 1 in one place, grouped by topic and explained in one line each, plus the six steps every AI project goes through, from defining the problem to monitoring the model in use."
-number: 9
+number: 13
 stage: 1
 date: 2026-11-28
 ---
@@ -15,9 +15,9 @@ Every AI project, from a small spam filter to a large language model, goes round
 <figure class="anim" data-anim="ai-lifecycle" aria-label="Six steps around a circle — define the problem, collect and clean data, train, evaluate, deploy, monitor — with a dot travelling round and a description of the current step beside it."><figcaption>The AI project cycle. Monitoring shows where the model falls short, which leads to better data and a new round of training.</figcaption></figure>
 
 1. **Define the problem.** What decision or task will the model help with? How will you measure success, in business terms as well as accuracy? Is AI even the right tool, or would a simple rule do?
-2. **Collect and clean the data.** Enough examples, correct labels, representative of real use, and allowed to be used (lessons 1.3 and 1.8).
-3. **Train.** Choose a kind of model and let it learn its parameters (lessons 1.3–1.5). Often the best first step is to adapt an existing **pre-trained** model rather than start from nothing.
-4. **Evaluate.** Test on data the model has never seen, with the right measures, and check results for different groups (lesson 1.6).
+2. **Collect and clean the data.** Enough examples, correct labels, representative of real use, and allowed to be used (lessons 1.4 and 1.10).
+3. **Train.** Choose a kind of model and let it learn its parameters (lessons 1.4–1.5). Often the best first step is to adapt an existing **pre-trained** model rather than start from nothing.
+4. **Evaluate.** Test on data the model has never seen, with the right measures, and check results for different groups (lesson 1.8).
 5. **Deploy.** Put the model into a product or process where it does inference for real users.
 6. **Monitor.** Watch accuracy, drift, cost, speed and complaints. Collect the cases it gets wrong. They become new data for the next round.
 

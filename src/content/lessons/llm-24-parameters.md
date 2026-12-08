@@ -14,7 +14,7 @@ The Python on this page runs in your browser.
 
 You have met the idea three times already.
 
-- In lesson 1.3 a model was "a mathematical function with adjustable numbers inside it".
+- In lesson 1.4 a model was "a mathematical function with adjustable numbers inside it".
 - In lesson 4.2 a house-price model had exactly two: `price = w × size + b`. Training found the values of `w` and `b` that fit the data.
 - In lesson 5.3 a neural network layer was a grid of **weights** and a list of **biases**, and all of them together were the network's parameters.
 
@@ -149,7 +149,7 @@ The count also drives **speed and cost**. Producing each token means using every
 
 More parameters give a model more **capacity**: room to represent more patterns. All else equal, a larger model in the same family, trained the same way, is usually more capable. But all else is rarely equal.
 
-- **Data and training matter as much.** A model with huge capacity and too little or poor data does not learn well (the overfitting idea from lesson 1.6 at a larger scale).
+- **Data and training matter as much.** A model with huge capacity and too little or poor data does not learn well (the overfitting idea from lesson 1.8 at a larger scale).
 - **Newer small models often beat older large ones.** Better training data and methods have repeatedly let a model match a predecessor many times its size.
 - **Size has a price.** Every request to a larger model is slower and costs more. For many tasks, such as sorting support tickets or extracting a date, a small model is the right choice.
 - **The count is not always published.** For many hosted models the number of parameters is not disclosed, and comparing two models from different families by size alone tells you little.

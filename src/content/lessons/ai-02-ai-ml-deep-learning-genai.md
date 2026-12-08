@@ -33,13 +33,13 @@ The [Labs](/labs/) on this site have a full course on each of these.
 
 ## Deep learning: neural networks with many layers
 
-**Deep learning** is the part of machine learning that uses **neural networks** with many **layers**. Each layer turns its input into a slightly more useful description, and stacking many layers lets the network learn very complex patterns directly from raw data such as pixels, sound waves or text (lesson 1.5 shows how).
+**Deep learning** is the part of machine learning that uses **neural networks** with many **layers**. Each layer turns its input into a slightly more useful description, and stacking many layers lets the network learn very complex patterns directly from raw data such as pixels, sound waves or text (lesson 1.7 shows how).
 
 Deep learning is behind face recognition, speech recognition, translation, self-driving perception and every large language model. Its strengths come at a price: it usually needs a lot of data and a lot of computing power, and it is harder to explain than a decision tree.
 
 ## Generative AI: creating new content
 
-**Generative AI** is the part of deep learning that **creates** new content: text, images, audio, video or code. Chat assistants, image generators and code assistants are all generative AI. **Large language models (LLMs)** are the generative models for text (lesson 1.7).
+**Generative AI** is the part of deep learning that **creates** new content: text, images, audio, video or code. Chat assistants, image generators and code assistants are all generative AI. **Large language models (LLMs)** are the generative models for text (lesson 1.9).
 
 ## Predictive AI versus generative AI
 
@@ -71,4 +71,4 @@ Many real products combine both. A support system might use a predictive model t
 2. Give one example of predictive AI and one of generative AI that you have used.
 3. Why might a bank prefer a decision tree to a deep neural network for deciding loans?
 
-Next: **Data, features and labels** — what machines actually learn from, and how the learning works.
+Next: **How a computer sees data** — pictures, sound, text and tables all have to become numbers first.

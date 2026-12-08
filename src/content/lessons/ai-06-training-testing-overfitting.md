@@ -1,7 +1,7 @@
 ---
 title: "Training, testing and overfitting: is the model any good?"
 description: "The difference between training and inference, why data is split into training, validation and test sets, what overfitting and underfitting look like, and the everyday measures used to judge a model: accuracy, precision and recall."
-number: 6
+number: 8
 stage: 1
 date: 2026-11-28
 ---
@@ -12,7 +12,7 @@ A model that scores perfectly on the examples it learned from may still be usele
 
 A model's life has two very different phases.
 
-- **Training** is when the model learns: the loop from lesson 1.3, run over the whole dataset, many times. It is slow and can be very expensive. A large language model may train for weeks on thousands of specialised chips.
+- **Training** is when the model learns: the loop from lesson 1.4, run over the whole dataset, many times. It is slow and can be very expensive. A large language model may train for weeks on thousands of specialised chips.
 - **Inference** is when the trained model is *used*: one input goes in, one answer comes out. Each answer is fast and cheap, but it happens millions of times a day.
 
 <figure class="anim" data-anim="train-inference" aria-label="Top lane: many examples flow repeatedly into a learning model while a long progress bar fills. Bottom lane: single inputs pass quickly through the trained model to give answers, over and over."><figcaption>Training happens once (and is repeated now and then to update the model). Inference happens every time someone uses it.</figcaption></figure>
@@ -70,7 +70,7 @@ A **confusion matrix** lays this out as a small table:
 
 ## After launch: drift
 
-The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.9).
+The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.13).
 
 ## Key terms from this lesson
 

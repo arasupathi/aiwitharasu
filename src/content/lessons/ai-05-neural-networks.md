@@ -1,7 +1,7 @@
 ---
 title: "Neural networks and deep learning, without the maths"
 description: "What an artificial neuron does, how neurons are wired into layers, how a signal flows through a network to make a prediction, how the network learns from its mistakes, and why stacking many layers lets it recognise complex things like faces and speech."
-number: 5
+number: 7
 stage: 1
 date: 2026-11-28
 ---
@@ -38,7 +38,7 @@ A network is "deep" when it has many hidden layers, which is where **deep learni
 
 ## How the network learns: backpropagation
 
-The weights start as random numbers, so at first the outputs are nonsense. Training uses the same loop as lesson 1.3:
+The weights start as random numbers, so at first the outputs are nonsense. Training uses the same loop as lesson 1.4:
 
 1. Run a forward pass on some training examples.
 2. Measure the error with a **loss** function.

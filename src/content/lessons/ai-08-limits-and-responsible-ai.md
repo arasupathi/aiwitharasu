@@ -1,7 +1,7 @@
 ---
 title: "Limits, risks and using AI responsibly"
 description: "Where AI goes wrong and why: bias from unrepresentative data, confident made-up answers, privacy and security risks, lack of explanation, and the environmental and social costs. Plus practical habits for using AI wisely, and how rules such as the EU AI Act approach it."
-number: 8
+number: 10
 stage: 1
 date: 2026-11-28
 ---
@@ -25,7 +25,7 @@ What helps:
 
 ## Hallucination: confident and wrong
 
-Generative models choose likely-sounding text (lesson 1.7). When the model does not really know an answer, the likely-sounding text can be **made up**: a wrong date, an invented reference, a function that does not exist. This is called **hallucination** (or "confabulation"), and the answer usually sounds just as confident as a correct one.
+Generative models choose likely-sounding text (lesson 1.9). When the model does not really know an answer, the likely-sounding text can be **made up**: a wrong date, an invented reference, a function that does not exist. This is called **hallucination** (or "confabulation"), and the answer usually sounds just as confident as a correct one.
 
 <figure class="anim" data-anim="hallucination" aria-label="A question about when an office opened. On its own the model confidently writes a wrong year. Given the right document, it writes the correct date and cites the document."><figcaption>Without the facts, a model may invent a plausible answer. Given a reliable source (retrieval), it can answer from that source and show where the answer came from.</figcaption></figure>
 
@@ -82,4 +82,4 @@ Stage 9 returns to these topics in depth: measuring fairness (lesson 9.6), priva
 2. Give two ways to reduce the chance of hallucination when you use a chat assistant.
 3. Why is giving an AI tool permission to send emails riskier than giving it permission to read them?
 
-Next: **Key terms cheat sheet** — every important term from this stage in one place.
+Next: **Using AI tools well** — how to ask clearly, and what to check before you rely on an answer.

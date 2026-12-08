@@ -188,7 +188,7 @@ Models for implicit data therefore treat each unseen item as a *probable* negati
 
 **Offline scores mislead.** Holding out some ratings and predicting them tells you whether the model fits the past. Whether people are better served is only answered by an **A/B test**: show the old and the new recommender to different random groups and compare what they do.
 
-**It affects people.** A recommender decides what is seen: which jobs, which news, which sellers. That deserves the same care as any other consequential model (lesson 1.8).
+**It affects people.** A recommender decides what is seen: which jobs, which news, which sellers. That deserves the same care as any other consequential model (lesson 1.10).
 
 ## How large systems are built
 

@@ -1,7 +1,7 @@
 ---
 title: "Generative AI and large language models"
 description: "How a chat assistant actually produces an answer: text becomes tokens, the model predicts the next token over and over, everything it knows about your conversation sits in its context window, and a few settings shape the result. The key ideas before Stage 6 goes deeper."
-number: 7
+number: 9
 stage: 1
 date: 2026-11-28
 ---
@@ -10,7 +10,7 @@ Chat assistants, writing tools and coding assistants are built on **large langua
 
 ## What is a large language model?
 
-An LLM is a deep neural network (a **transformer**, lesson 1.5) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.
+An LLM is a deep neural network (a **transformer**, lesson 1.7) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.
 
 From that single skill, predicting the next piece of text very well, come all the abilities you see: answering questions, summarising, translating, writing code and following instructions.
 
@@ -32,7 +32,7 @@ This explains several things you may have noticed:
 
 - Answers appear word by word: they really are being produced that way.
 - Asking the same question twice can give different answers, because the next token is **sampled** from the probabilities, not always the single top choice. A setting called **temperature** controls how adventurous that choice is.
-- The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.8).
+- The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.10).
 
 ## Step 3: the context window
 
@@ -57,7 +57,7 @@ The model then generates the reply. Some assistants can also call **tools**, suc
 
 ## How an LLM is made, in three stages
 
-1. **Pre-training**: next-token prediction on a huge amount of text (self-supervised learning, lesson 1.4). The result knows a great deal about language and the world but is not yet a helpful assistant.
+1. **Pre-training**: next-token prediction on a huge amount of text (self-supervised learning, lesson 1.6). The result knows a great deal about language and the world but is not yet a helpful assistant.
 2. **Fine-tuning**: more training on example conversations showing good answers to instructions.
 3. **Alignment**: further training, often with **reinforcement learning from human feedback (RLHF)**, so that the model's answers become more helpful, honest and safe according to people's judgements.
 
