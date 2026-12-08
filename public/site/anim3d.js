@@ -2726,6 +2726,200 @@
     };
   };
   /* <<< figures-h2 */
+  /* >>> figures-h3 */
+  /* ---------- Stage 1 additions, 8 December 2026 ---------- */
+
+  /* 1.3: an image is a grid of numbers */
+  S['pixels-3d'] = function () {
+    var ROWS = ['00379400', '05900950', '00000970', '00069600', '00000980', '00000890', '06800970', '00599500'], G = 0.46, T1 = 2.6, T2 = 8.2;
+    function val(r, q) { return +ROWS[r].charAt(q) * 28; }
+    return {
+      aspect: 0.6, period: 14, still: 6.5, yaw: 0.28, pitch: 0.66, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, rise = ease(seg(t, T1, T1 + 2.2)), rgb = ease(seg(t, T2, T2 + 1.4)), r, q;
+        for (r = 0; r < 8; r++) for (q = 0; q < 8; q++) {
+          var v = val(r, q), x = (q - 4) * G, z = (3 - r) * G, g = 'rgb(' + v + ',' + v + ',' + v + ')';
+          box3c(items, P, C, x + 0.02, x + G - 0.02, -0.6, -0.58 + rise * v / 255 * 1.1, z + 0.02, z + G - 0.02, g, 1, C.line);
+        }
+        paint(items);
+        if (rise > 0.95 && rgb < 0.05) for (q = 0; q < 8; q++) { var v2 = val(3, q), s = P.proj((q - 3.5) * G, -0.58 + v2 / 255 * 1.1, 0.23); if (!ph || q % 2 === 0) fitText(c, P, String(v2), s[0], s[1] - 6, C.acc, true); }
+        if (rgb > 0) [['#D0453A', 'red'], ['#2F9E62', 'green'], ['#2F7DD1', 'blue']].forEach(function (k, n) {
+          var y = 0.8 + n * 0.32, a = P.proj(1.84, y, -1.38);
+          P.poly([[-1.84, y, -1.38], [1.84, y, -1.38], [1.84, y, 1.84], [-1.84, y, 1.84]], k[0], k[0], 0.3 * rgb);
+          c.globalAlpha = rgb; fitText(c, P, k[1], a[0] + 8, a[1] + 4, k[0], true, 'left'); c.globalAlpha = 1;
+        });
+        if (t < T1) P.hud(['To you this is a picture of a 3', 'to the computer it is 64 small squares called pixels']);
+        else if (t < T2) P.hud(['Each pixel is one number: its brightness', ph ? '0 is black, 255 is white' : '0 is black, 255 is white. The height of a column is that number. One row is written out']);
+        else P.hud(['A colour picture is three such grids', ph ? 'one each for red, green and blue' : 'one for red, one for green and one for blue. A 12-megapixel photo is 36 million numbers']);
+      }
+    };
+  };
+
+  /* 1.3: sound is a list of measurements */
+  S['sound-3d'] = function () {
+    function wave(x) { return 0.85 * Math.sin(1.7 * x) + 0.33 * Math.sin(4.1 * x + 1); }
+    var X0 = -3.3, X1 = 3.3, T1 = 3, T2 = 8;
+    return {
+      aspect: 0.56, period: 13.5, still: 6, yaw: -0.25, pitch: 0.4, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, shown = seg(t, 0.3, 2.6), fine = t >= T2, step = fine ? 0.165 : 0.44, n, x;
+        P.line([X0, 0, 0], [X1, 0, 0], C.line, 1.2);
+        for (n = 0; n < 110; n++) {   // the wave, as a ribbon
+          var xa = X0 + (X1 - X0) * n / 110, xb = X0 + (X1 - X0) * (n + 1) / 110; if (n / 110 > shown) break;
+          (function (xa, xb) { var q = [[xa, wave(xa), -0.4], [xb, wave(xb), -0.4], [xb, wave(xb), 0.4], [xa, wave(xa), 0.4]]; items.push({ z: P.depth(q), fn: function () { P.poly(q, mixc(C.gnd, C.blu, 0.55), mixc(C.gnd, C.blu, 0.7), 0.85); } }); })(xa, xb);
+        }
+        if (t >= T1) for (n = 0, x = X0 + 0.11; x <= X1; x += step, n++) {
+          var a = seg(t, (fine ? T2 : T1) + n * (fine ? 0.03 : 0.12), (fine ? T2 : T1) + n * (fine ? 0.03 : 0.12) + 0.3); if (a <= 0) continue;
+          box3c(items, P, C, x - 0.035, x + 0.035, Math.min(0, wave(x) * a), Math.max(0, wave(x) * a), 0.42, 0.5, C.acc, 1, null);
+          ballItem(items, P, [x, wave(x) * a, 0.46], ph ? 2.6 : 4, C.acc);
+        }
+        paint(items);
+        if (t >= T1 && !fine && !ph) for (n = 0, x = X0 + 0.11; n < 5; x += step, n++) { var s = P.proj(x, wave(x), 0.46); fitText(c, P, wave(x).toFixed(2), s[0], s[1] + (wave(x) > 0 ? -10 : 18), C.ink, true); }
+        var e = P.proj(X1, 0, 0); fitText(c, P, 'time', e[0], e[1] + 16, C.muted, false, 'right');
+        if (t < T1) P.hud(['Sound is air pressure rising and falling', 'a microphone turns it into a smooth wave like this one']);
+        else if (!fine) P.hud(['The computer measures the wave at regular moments', 'each measurement, called a sample, is one number. The sound becomes a list of numbers']);
+        else P.hud(['More samples each second follow the wave more closely', ph ? 'a music CD keeps 44,100 samples every second' : 'a music CD keeps 44,100 samples every second. Speech for a phone call needs far fewer']);
+      }
+    };
+  };
+
+  /* 1.3: categories need a column each */
+  S['onehot-3d'] = function () {
+    var NAMES = ['Chennai', 'Delhi', 'Mumbai'], COL, T1 = 4.6;
+    return {
+      aspect: 0.6, period: 13, still: 9, yaw: 0.62, pitch: 0.42, spin: 0.25,
+      draw: function (c, t, P) {
+        var C = P.col, ph = P.W < 420, u = ease(seg(t, T1, T1 + 2)), L = 2.1, O = [0, -0.6, 0], pts = [], n;
+        COL = [C.acc, C.blu, C.grn];
+        var line = [[-1.6, -0.6, 0], [0, -0.6, 0], [1.6, -0.6, 0]], unit = [[L, -0.6, 0], [0, L - 0.6, 0], [0, -0.6, L]];
+        c.globalAlpha = u; P.arrow(O, [L + 0.5, -0.6, 0], C.muted, 1.4); P.arrow(O, [0, L - 0.1, 0], C.muted, 1.4); P.arrow(O, [0, -0.6, L + 0.5], C.muted, 1.4); c.globalAlpha = 1;
+        if (u < 1) { c.globalAlpha = 1 - u; P.line([-2.4, -0.6, 0], [2.4, -0.6, 0], C.muted, 1.4); c.globalAlpha = 1; }
+        for (n = 0; n < 3; n++) pts.push(along3(line[n], unit[n], u));
+        if (u > 0.98) { P.poly(pts, C.pur, C.pur, 0.14); for (n = 0; n < 3; n++) P.line(pts[n], pts[(n + 1) % 3], C.pur, 1.4, [5, 4]); }
+        for (n = 0; n < 3; n++) {
+          var s = P.proj.apply(null, pts[n]); P.ball(s[0], s[1], (ph ? 6 : 9) * s[3], COL[n]);
+          fitText(c, P, NAMES[n], s[0], s[1] - (ph ? 12 : 16), C.ink, true);
+          fitText(c, P, u < 0.5 ? String(n + 1) : ['1, 0, 0', '0, 1, 0', '0, 0, 1'][n], s[0], s[1] + (ph ? 18 : 24), COL[n], true);
+        }
+        if (t < T1) P.hud(['Three cities, numbered 1, 2 and 3', ph ? 'this wrongly says Delhi lies between the other two' : 'the numbers claim things that are false: that Delhi lies between the others, and Mumbai is three times Chennai']);
+        else P.hud(['Better: one column for each city, holding 1 or 0', ph ? 'now every city is equally far from the others' : 'now every city is equally far from every other, and no order is implied. This is called one-hot encoding']);
+      }
+    };
+  };
+
+  /* 1.5: gradient descent on three points, with the lesson's numbers */
+  S['byhand-3d'] = function () {
+    var XS = [1, 2, 3], YS = [3, 5, 8], RUNS = [[0.1, [1]], [0.25, [1]]], STEP = 2.2, WA = -0.8, WB = 5.4, LMAX = 42;
+    function loss(w) { var s = 0; XS.forEach(function (x, i) { var e = YS[i] - w * x; s += e * e; }); return s / 3; }
+    function grad(w) { var s = 0; XS.forEach(function (x, i) { s += x * (YS[i] - w * x); }); return -2 * s / 3; }
+    RUNS.forEach(function (r) { for (var k = 0; k < 3; k++) r[1].push(r[1][k] - r[0] * grad(r[1][k])); });
+    function PX(x) { return -3.7 + x / 3.4 * 2.9; }           // the left panel: the data and the line
+    function PY(y) { return -1.2 + y / 10 * 2.6; }
+    function LX(w) { return 0.5 + (w - WA) / (WB - WA) * 3.1; }   // the right panel: the loss for each w
+    function LY(l) { return -1.2 + Math.min(l, LMAX) / LMAX * 2.6; }
+    var TA = 0.8, TB = TA + 3 * STEP + 2.2, END = TB + 2 * STEP + 2.6;
+    return {
+      aspect: 0.6, period: END, still: TA + 3 * STEP + 1, yaw: -0.12, pitch: 0.22, sway: 0.14,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, second = t >= TB, run = RUNS[second ? 1 : 0], tl = t - (second ? TB : TA), k = clamp(Math.floor(tl / STEP), 0, second ? 2 : 3), u = tl < 0 ? 0 : ease(seg(tl - k * STEP, 0.5, 1.5));
+        if (k >= (second ? 2 : 3)) u = 0;
+        var w = lerp(run[1][k], run[1][Math.min(k + 1, 3)], u), n;
+        // left panel
+        P.line([PX(0), PY(0), 0], [PX(3.4), PY(0), 0], C.muted, 1.2); P.line([PX(0), PY(0), 0], [PX(0), PY(10), 0], C.muted, 1.2);
+        var x1 = Math.min(3.4, w > 0 ? 10 / w : 3.4), x0 = 0, y1 = w * x1; if (y1 < 0) { y1 = 0; x1 = 0; }
+        P.line([PX(x0), PY(0), 0], [PX(x1), PY(clamp(y1, 0, 10)), 0], C.blu, 2.4);
+        XS.forEach(function (x, i) { var p = clamp(w * x, 0, 10); P.line([PX(x), PY(YS[i]), 0], [PX(x), PY(p), 0], C.acc, 2); var s = P.proj(PX(x), PY(YS[i]), 0); P.ball(s[0], s[1], (ph ? 4 : 6) * s[3], C.ink); });
+        // right panel: the valley
+        for (n = 0; n < 60; n++) (function (n) {
+          var wa = WA + (WB - WA) * n / 60, wb = WA + (WB - WA) * (n + 1) / 60, q = [[LX(wa), LY(loss(wa)), -0.5], [LX(wb), LY(loss(wb)), -0.5], [LX(wb), LY(loss(wb)), 0.5], [LX(wa), LY(loss(wa)), 0.5]];
+          items.push({ z: P.depth(q), fn: function () { P.poly(q, mixc(C.gnd, C.pur, 0.4), mixc(C.gnd, C.pur, 0.55), 0.9); } });
+        })(n);
+        ballItem(items, P, [LX(clamp(w, WA, WB)), LY(loss(w)) + 0.12, 0], ph ? 5 : 8, C.acc);
+        paint(items);
+        for (n = 0; n <= k; n++) { var d = P.proj(LX(clamp(run[1][n], WA, WB)), LY(loss(run[1][n])) + 0.12, 0); P.dot(d[0], d[1], 3, C.acc); }
+        var a = P.proj(PX(1.7), PY(0), 0), b = P.proj(LX(2.3), -1.2, 0.5), e = P.proj(PX(0), PY(10), 0), f = P.proj(LX(WA), LY(LMAX), 0);
+        fitText(c, P, 'rooms', a[0], a[1] + 16, C.muted, false); fitText(c, P, 'rent', e[0], e[1] - 8, C.muted, false);
+        fitText(c, P, ph ? 'w' : 'the number w', b[0], b[1] + 18, C.muted, false); fitText(c, P, 'error', f[0], f[1] - 8, C.muted, false);
+        var info = 'w = ' + w.toFixed(2) + ', error ' + loss(w).toFixed(2);
+        if (!second) P.hud([k >= 3 ? 'After three steps the line fits: rent is about 2.64 per room' : 'Step size 0.1: each step moves w downhill on the error', info + (ph ? '' : '. Left: the line and its three errors. Right: the error for every possible w')]);
+        else P.hud([k >= 2 ? 'Each step lands further from the bottom than the last' : 'Step size 0.25: the steps are too big', info + (ph ? '' : '. The ball jumps across the valley instead of settling in it')]);
+      }
+    };
+  };
+
+  /* 1.11: each part of a prompt narrows what the answer can be */
+  S['focus-3d'] = function () {
+    var R = rng(31), DOTS = [], n, PARTS = [['the task', 'Write about dogs'], ['who it is for', '… for a school magazine read by ten-year-olds'], ['the format', '… in 120 words, as three short paragraphs'], ['an example', '… in the same tone as this sample paragraph']], RAD = [9, 2.3, 1.45, 0.8, 0.42], STEP = 3;
+    for (n = 0; n < 220; n++) { var a = R() * 6.283, b = Math.acos(2 * R() - 1), r = 2.6 * Math.pow(R(), 0.42); DOTS.push([r * Math.sin(b) * Math.cos(a), r * Math.cos(b) * 0.75, r * Math.sin(b) * Math.sin(a)]); }
+    return {
+      aspect: 0.6, period: STEP * 4 + 3.5, still: STEP * 4 + 1, yaw: 0.3, pitch: 0.3, spin: 0.35,
+      draw: function (c, t, P) {
+        var C = P.col, ph = P.W < 420, k = Math.min(3, Math.floor(t / STEP)), u = ease(seg(t - k * STEP, 0.4, 1.6)), rad = lerp(RAD[k], RAD[k + 1], u), CX = 0.9;
+        DOTS.forEach(function (d) {
+          var dist = Math.sqrt(d[0] * d[0] + d[1] * d[1] / 0.5625 + d[2] * d[2]), keep = dist <= rad, s = P.proj(d[0] + CX, d[1], d[2]);
+          c.globalAlpha = keep ? 1 : 0.13; P.dot(s[0], s[1], (keep ? 3.1 : 2.2) * s[3] * (ph ? 0.7 : 1), keep ? C.acc : C.muted);
+        });
+        c.globalAlpha = 1;
+        var kept = DOTS.filter(function (d) { return Math.sqrt(d[0] * d[0] + d[1] * d[1] / 0.5625 + d[2] * d[2]) <= rad; }).length;
+        PARTS.forEach(function (p, i) {   // the prompt, growing on the left as a stack of cards
+          if (i > k) return; var y = (ph ? 96 : 110) + i * (ph ? 22 : 30), x = ph ? 8 : 20, wd = ph ? 92 : 132, h = ph ? 18 : 24;
+          c.fillStyle = i === k ? C.acc : mixc(C.gnd, C.blu, 0.35); c.globalAlpha = i === k ? 0.2 : 0.6; c.fillRect(x, y, wd, h); c.globalAlpha = 1; c.strokeStyle = i === k ? C.acc : C.blu; c.lineWidth = 1.2; c.strokeRect(x, y, wd, h);
+          leftText(c, P, (i ? '+ ' : '') + p[0], x + 7, y + h / 2 + 4, C.ink, i === k);
+        });
+        P.hud([k === 0 ? 'A bare request leaves the answer wide open' : 'Add ' + PARTS[k][0] + ', and fewer answers still fit', '“' + PARTS[k][1] + '”' + (ph ? '' : '. Answers that still fit the request: ' + kept + ' of ' + DOTS.length + ' dots')]);
+      }
+    };
+  };
+
+  /* 1.12: a test that is right 9 times in 10 can still be wrong about most of the people it flags */
+  S['basecase-3d'] = function () {
+    var NX = 40, NZ = 25, G = 0.165, R = rng(5), order = [], n, kind = [], T1 = 2.6, T2 = 6, T3 = 10;
+    for (n = 0; n < 1000; n++) order.push(n);
+    for (n = 999; n > 0; n--) { var j = Math.floor(R() * (n + 1)), tmp = order[n]; order[n] = order[j]; order[j] = tmp; }
+    for (n = 0; n < 1000; n++) kind.push(0);
+    order.slice(0, 18).forEach(function (i) { kind[i] = 1; });       // ill and caught by the test
+    order.slice(18, 20).forEach(function (i) { kind[i] = 2; });      // ill and missed
+    order.slice(20, 69).forEach(function (i) { kind[i] = 3; });      // healthy but flagged: 5% of 980
+    return {
+      aspect: 0.56, period: 16, still: 13, yaw: -0.3, pitch: 0.7, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ill = ease(seg(t, T1, T1 + 1.2)), flag = ease(seg(t, T2, T2 + 1.4)), rest = ease(seg(t, T3, T3 + 1.4));
+        var red = C.dark ? '#F0705A' : RED3, amber = C.dark ? '#E9B949' : '#C98A00', grey = mixc(C.gnd, C.ink, 0.16);
+        for (n = 0; n < 1000; n++) (function (n) {
+          var x = (n % NX - NX / 2) * G, z = (Math.floor(n / NX) - NZ / 2) * G, kd = kind[n], sick = kd === 1 || kd === 2, flagged = kd === 1 || kd === 3;
+          var h = (sick ? 0.5 * ill : 0) + (flagged ? 0.35 * flag : 0), col = sick && ill > 0.02 ? red : flagged && flag > 0.02 ? amber : grey;
+          if (h > 0.01) { box3c(items, P, C, x + 0.012, x + G - 0.012, -0.5, -0.5 + h, z + 0.012, z + G - 0.012, col, 1, null); if (sick && flagged && flag > 0.02) box3c(items, P, C, x + 0.012, x + G - 0.012, -0.5 + h, -0.5 + h + 0.06, z + 0.012, z + G - 0.012, amber, 1, null); }
+          else { var q = [[x + 0.012, -0.5, z + 0.012], [x + G - 0.012, -0.5, z + 0.012], [x + G - 0.012, -0.5, z + G - 0.012], [x + 0.012, -0.5, z + G - 0.012]]; items.push({ z: P.depth(q) + 2, fn: function () { P.poly(q, col, null, 1 - 0.7 * rest); } }); }
+        })(n);
+        paint(items);
+        if (t < T1) P.hud(['1,000 people take a test for an illness', 'each square is one person']);
+        else if (t < T2) P.hud(['20 of them have the illness: 2 in every 100', 'they are the red columns. The other 980 are healthy']);
+        else if (t < T3) P.hud(['The test is right about 90% of the ill and 95% of the healthy', 'it flags 18 of the 20 ill people. It also flags 49 of the 980 healthy ones, in amber']);
+        else P.hud(['67 people are flagged, and only 18 of them are ill: 27%', 'a rare condition plus a small error rate on a large healthy group gives mostly false alarms']);
+      }
+    };
+  };
+
+  /* 1.12: a demo shows the best run, not the typical one */
+  S['cherry-3d'] = function () {
+    var R = rng(44), H = [], n, best = 0, sum = 0, N = 24, T1 = 4.4;
+    for (n = 0; n < N; n++) { H.push(0.12 + 0.88 * Math.pow(R(), 2.6)); sum += H[n]; if (H[n] > H[best]) best = n; }
+    var avg = sum / N;
+    return {
+      aspect: 0.52, period: 12.5, still: 9, yaw: -0.3, pitch: 0.45, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, show = seg(t, T1, T1 + 2.4), DXB = 0.27;
+        P.poly([[-3.5, -0.8, -0.5], [3.5, -0.8, -0.5], [3.5, -0.8, 0.5], [-3.5, -0.8, 0.5]], mixc(C.gnd, C.ink, 0.05), C.line, 1);
+        for (n = 0; n < N; n++) { var on = n === best || n / N < show; if (!on) continue; var x = (n - N / 2 + 0.5) * DXB; box3c(items, P, C, x - 0.1, x + 0.1, -0.8, -0.8 + H[n] * 2.2, -0.14, 0.14, n === best ? C.acc : mixc(C.gnd, C.blu, 0.7), 1); }
+        paint(items);
+        var b = P.proj((best - N / 2 + 0.5) * DXB, -0.8 + H[best] * 2.2, 0); fitText(c, P, t < T1 ? 'the run in the demo' : 'the demo', b[0], b[1] - 9, C.acc, true);
+        if (show >= 1) { var y = -0.8 + avg * 2.2; P.line([-3.4, y, 0.16], [3.4, y, 0.16], C.ink, 1.6, [6, 4]); var a = P.proj(-3.4, y, 0.16); fitText(c, P, ph ? 'typical' : 'the typical run', a[0], a[1] - 8, C.ink, true, 'right'); }
+        if (t < T1) P.hud(['A demo: one prompt, one impressive result', 'the height of the bar is how good the result was']);
+        else P.hud(['The same prompt, run 24 times', ph ? 'the demo was the best one. Ask for the typical result' : 'the demo was the best of them. Before trusting a claim, ask what the typical result looks like']);
+      }
+    };
+  };
+  /* <<< figures-h3 */
 
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
