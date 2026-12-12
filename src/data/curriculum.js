@@ -14,10 +14,10 @@ export const curriculum = [
       'Spot the main risks and use AI tools sensibly',
     ],
     sections: [
-      { title: 'The big picture', lessons: ['01-basics-of-ai', 'ai-02-ai-ml-deep-learning-genai'] },
+      { title: 'The big picture', lessons: ['01-basics-of-ai', 'ai-02-ai-ml-deep-learning-genai', 'ai-14-a-short-history-of-ai'] },
       { title: 'How machines learn', lessons: ['ai-10-how-a-computer-sees-data', 'ai-03-data-and-learning', 'ai-11-a-model-by-hand', 'ai-04-three-ways-to-learn', 'ai-05-neural-networks', 'ai-06-training-testing-overfitting'] },
-      { title: "Today's AI", lessons: ['ai-07-generative-ai-and-llms', 'ai-08-limits-and-responsible-ai'] },
-      { title: 'Using AI well', lessons: ['ai-12-using-ai-tools-well', 'ai-13-how-to-judge-an-ai-claim'] },
+      { title: "Today's AI", lessons: ['ai-07-generative-ai-and-llms', 'ai-15-the-ai-landscape-today', 'ai-08-limits-and-responsible-ai'] },
+      { title: 'Using AI well', lessons: ['ai-12-using-ai-tools-well', 'ai-13-how-to-judge-an-ai-claim', 'ai-16-ai-at-work'] },
       { title: 'Review', lessons: ['ai-09-key-terms-cheat-sheet'] },
     ],
     courses: [],
