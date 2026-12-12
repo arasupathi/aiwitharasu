@@ -1,7 +1,7 @@
 ---
 title: "Neural networks and deep learning, without the maths"
 description: "What an artificial neuron does, how neurons are wired into layers, how a signal flows through a network to make a prediction, how the network learns from its mistakes, and why stacking many layers lets it recognise complex things like faces and speech."
-number: 7
+number: 8
 stage: 1
 date: 2026-11-28
 ---
@@ -38,7 +38,7 @@ A network is "deep" when it has many hidden layers, which is where **deep learni
 
 ## How the network learns: backpropagation
 
-The weights start as random numbers, so at first the outputs are nonsense. Training uses the same loop as lesson 1.4:
+The weights start as random numbers, so at first the outputs are nonsense. Training uses the same loop as lesson 1.5:
 
 1. Run a forward pass on some training examples.
 2. Measure the error with a **loss** function.
@@ -76,6 +76,51 @@ Nobody programs this hierarchy; it emerges from training. Language models build 
 
 **Weaknesses:** they need lots of data and computing power, they are hard to explain (millions of weights have no simple meaning), and they can fail strangely on inputs unlike their training data. For a small table of business data, a simpler model such as gradient-boosted trees is often just as accurate and much easier to explain.
 
+## A worked example: one neuron, by hand
+
+A single neuron decides whether to water a plant. It has two inputs:
+
+- soil dryness, from 0 (soaked) to 1 (bone dry);
+- hours since the last watering, divided by 24.
+
+Suppose training has given it these values:
+
+| | Value |
+|---|---|
+| Weight for dryness | 4 |
+| Weight for time | 1 |
+| Bias | −3 |
+
+The neuron multiplies each input by its weight, adds them up with the bias, and then applies its activation. Here the activation is the simplest one: output 1 ("water") if the total is above zero, otherwise 0.
+
+**Case A: dry soil (0.8), watered 12 hours ago (0.5).**
+
+$$
+4 \times 0.8 + 1 \times 0.5 - 3 = 3.2 + 0.5 - 3 = 0.7
+$$
+
+The total is above zero, so the output is 1: water the plant.
+
+**Case B: moist soil (0.3), watered 36 hours ago (1.5).**
+
+$$
+4 \times 0.3 + 1 \times 1.5 - 3 = 1.2 + 1.5 - 3 = -0.3
+$$
+
+Below zero, so the output is 0: leave it.
+
+Read the weights as the neuron's opinion. Dryness has weight 4 and time has weight 1, so it trusts the soil four times as much as the clock. The bias of −3 is its reluctance: the evidence has to add up to more than 3 before it acts. **Training is nothing more than finding good values for those three numbers.** A large network has the same arithmetic in every neuron, with billions of such numbers.
+
+## Common misunderstandings
+
+**"A neural network works like a brain."** The name is borrowed and the resemblance is loose. An artificial neuron is one line of arithmetic.
+
+**"Someone programs what each neuron looks for."** Nobody does. Each neuron's role emerges from training, and for most of them nobody can say exactly what it is.
+
+**"More layers always means a better model."** Deeper networks need more data and more care to train. Past a point, extra layers add cost without adding accuracy.
+
+**"We can read a network to see why it decided."** The weights are visible, but billions of numbers do not explain themselves. Understanding why a network gave an answer is an open research problem.
+
 ## Key terms from this lesson
 
 | Term | Plain meaning |
@@ -95,5 +140,7 @@ Nobody programs this hierarchy; it emerges from training. Language models build 
 1. In the neuron animation, why does the output become 0 when the weighted sum is negative?
 2. What does "deep" mean in deep learning?
 3. Why is a neural network hard to explain, compared with a decision tree?
+4. With the same weights and bias, what does the watering neuron output for dryness 0.6 and 24 hours since watering?
+5. If the bias were changed from −3 to −5, would the neuron water more often or less often? Why?
 
 Next: **Training, testing and overfitting** — how we know whether a model is actually any good.

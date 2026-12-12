@@ -64,6 +64,8 @@ AI is not new. The ideas go back more than seventy years; what changed recently 
 - **2017:** researchers at Google publish the **transformer**, the design that every large language model now uses.
 - **2022:** ChatGPT puts a capable AI chat assistant in front of millions of people, and **generative AI** becomes part of everyday life.
 
+Lesson 1.3 tells this history properly, with its two "AI winters" and the reasons deep learning took off when it did.
+
 ## Narrow AI and general AI
 
 Every AI system in use today is **narrow AI** (also called **weak AI**): it is built for a specific task or family of tasks. A chess program cannot drive a car, and a face-unlock model cannot write an email.
@@ -72,7 +74,7 @@ Every AI system in use today is **narrow AI** (also called **weak AI**): it is b
 
 <figure class="anim" data-anim="narrow-general" aria-label="Left: six separate boxes, each doing one task, with blinking lights. Right: a single dashed circle with a question mark."><figcaption>Narrow AI: many separate systems, each strong at one job. General AI: one system for any job, still a research goal.</figcaption></figure>
 
-Large language models blur this line a little: one model can write, summarise, translate, explain and write code. They are much more *general* than earlier systems, but they still have clear limits (lesson 1.10), so most researchers do not consider them AGI.
+Large language models blur this line a little: one model can write, summarise, translate, explain and write code. They are much more *general* than earlier systems, but they still have clear limits (lesson 1.12), so most researchers do not consider them AGI.
 
 ## What AI is not
 
@@ -82,6 +84,28 @@ A few common misunderstandings are worth clearing up early:
 - **AI is not always right.** Every model makes mistakes. Good AI products measure how often, and design around it.
 - **AI is not one thing.** A spam filter, a self-driving car and a chatbot are very different systems that happen to share the name.
 - **AI is not magic.** It is mathematics, data and a lot of computing power. By the end of this site you will be able to see exactly how it works.
+
+## A worked example: sorting mangoes
+
+A fruit seller wants a machine to separate ripe mangoes from unripe ones. Follow both approaches through.
+
+**Writing rules.** A programmer asks the seller how she decides, and writes it down: "if the skin is more than half yellow, and the fruit gives slightly when pressed, it is ripe." It works for the variety on the stall that day. Then a variety arrives that stays green when ripe, and the rule fails on every fruit. Each new variety, each change of lighting, needs a new rule, and the rules begin to contradict each other.
+
+**Learning from examples.** Instead, the seller sorts 2,000 mangoes by hand while a camera and a pressure sensor record each one. That gives 2,000 examples, each with measurements and the correct answer. A learning program finds the combination of colour, firmness and size that best separates the two piles. When the green variety arrives, nobody rewrites anything: the seller sorts a few hundred of the new fruit, and the program learns again.
+
+Notice what moved. The human effort went from **explaining how to decide** to **showing decisions**. That is the change at the heart of modern AI, and it is why data matters so much in everything that follows.
+
+## Common misunderstandings
+
+**"AI understands what it is doing."** It finds patterns in numbers. The mango sorter has no idea what a mango is, or that anyone will eat it.
+
+**"A system that learns keeps learning by itself."** Most do not. A model is trained, then used as it is. It changes only when someone trains it again.
+
+**"More data always fixes it."** Only if the new data contains what was missing. Two thousand more photos of yellow mangoes teach nothing about green ones.
+
+**"AI is objective because it is a machine."** It repeats whatever is in its examples, including the mistakes and habits of the people who made them. Lesson 1.12 returns to this.
+
+**"If it can do a hard thing, it can do the easy things too."** A system that beats champions at chess cannot tell a cat from a dog. Each one is narrow.
 
 ## Key terms from this lesson
 
@@ -100,5 +124,7 @@ A few common misunderstandings are worth clearing up early:
 1. In your own words, what is the difference between traditional programming and machine learning?
 2. Pick one app on your phone that uses AI. What examples do you think it learned from?
 3. Why does "the examples were one-sided" matter so much for a machine-learning system?
+4. In the mango example, what exactly did the seller have to provide in the second approach that she did not in the first?
+5. A shop's system for spotting stolen cards worked well for years and then began to miss new kinds of fraud. Which misunderstanding above does this illustrate?
 
 Next: **AI, machine learning, deep learning and generative AI** — how these four terms fit inside each other.

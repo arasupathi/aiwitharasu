@@ -1,7 +1,7 @@
 ---
 title: "Train a model by hand: three points, one number"
 description: "Follow a complete, tiny example of machine learning with nothing but arithmetic: three data points, a model with a single adjustable number, and three steps of gradient descent. Then see what happens when the step size is too large."
-number: 5
+number: 6
 stage: 1
 date: 2026-12-08
 ---
@@ -99,7 +99,7 @@ The answer is $w \approx 2.64$: about 2,640 in rent for each room. For a flat wi
 
 Notice what the loss settled at: 0.07, not zero. The model is still slightly wrong on every flat.
 
-That is not a failure of training. No single value of $w$ fits all three points exactly, because the three points do not lie on one straight line through zero. Training found the **best available** value. A richer model, say one with a starting amount added, $w \times \text{rooms} + b$, could fit better. Choosing how rich to make the model is a subject of its own, in lesson 1.8.
+That is not a failure of training. No single value of $w$ fits all three points exactly, because the three points do not lie on one straight line through zero. Training found the **best available** value. A richer model, say one with a starting amount added, $w \times \text{rooms} + b$, could fit better. Choosing how rich to make the model is a subject of its own, in lesson 1.9.
 
 ## When the step is too big
 
@@ -128,7 +128,7 @@ Everything a large model does in training is on this page. Only the amounts chan
 | Number of steps | 3 | hundreds of thousands or more |
 | The loop | predict, measure, adjust | predict, measure, adjust |
 
-There is one gradient for each parameter, and all of them are computed and applied together in each step. The method for working them all out efficiently is called backpropagation, which lesson 1.7 introduces.
+There is one gradient for each parameter, and all of them are computed and applied together in each step. The method for working them all out efficiently is called backpropagation, which lesson 1.8 introduces.
 
 ## Key terms from this lesson
 

@@ -1,7 +1,7 @@
 ---
 title: "How a computer sees data: everything becomes numbers"
 description: "A model cannot look at a photo, hear a song or read a sentence. It can only work with numbers. This lesson shows how pictures, sound, text and tables are turned into numbers, and why the way you do it changes what the model can learn."
-number: 3
+number: 4
 stage: 1
 date: 2026-12-08
 ---
@@ -46,7 +46,28 @@ Language models take a different route, in two steps:
 1. **Split the text into pieces called tokens.** A token is a whole short word, or a part of a longer one. "Unbelievable" might become "un", "believ" and "able".
 2. **Give each token a number**: its position in a fixed list of all the tokens the model knows, called the **vocabulary**.
 
-So the sentence becomes a list of whole numbers, one per token. Lesson 6.2 goes through this in detail.
+So the sentence becomes a list of whole numbers, one per token.
+
+<figure class="anim3d" data-anim3d="tokens-3d" aria-label="The word lowest as six letter blocks in a row. The letters slide together into two groups, low and est. Each group then flies to a shelf of numbered slots, the vocabulary, and lands in slot 6 and slot 3, which light up."><figcaption>The word "lowest" becomes two tokens, and each token becomes the number of its slot in the vocabulary. Drag to turn it. (The 15-piece vocabulary is the one built in lesson 6.2.)</figcaption></figure>
+
+### Who decides where to cut?
+
+Nobody chooses the pieces by hand. A program called a **tokenizer** does the cutting, and the people who build a model create it once, before training starts. They do it by counting:
+
+1. Start with every single character as its own token.
+2. Look through a very large amount of text and find the two neighbouring tokens that occur together most often, for example `e` and `s`.
+3. Join that pair into one new token, `es`, and add it to the list.
+4. Repeat, tens of thousands of times. `es` and `t` become `est`. `l` and `o` become `lo`, and then `low`.
+
+When the counting stops, the list holds single characters, common word parts and whole common words. A typical vocabulary has between 30,000 and 200,000 entries. **A token's number is simply its position in that list.**
+
+Three consequences are worth knowing:
+
+- **Common words are one token, rare words are several.** A word the tokenizer has never seen is cut into smaller known pieces, down to single characters if need be, so nothing is ever "unknown".
+- **You never do this yourself.** When you type a message, the tokenizer runs first, and the model only ever receives the numbers. Its reply comes back as numbers too, and the tokenizer turns them into text again.
+- **A model and its tokenizer belong together.** The model learned what each number stands for during training, so it must always be used with the same list. Different models have different lists, which is why the same sentence can be 12 tokens for one model and 15 for another.
+
+Lesson 6.2 builds a small tokenizer step by step.
 
 Those numbers are still only labels: token 4,117 is not "bigger" than token 212 in any useful sense. So the model's first step is to swap each one for a list of a few hundred or a few thousand numbers that it learns during training, called an **embedding**. In an embedding, words used in similar ways end up with similar numbers. That is where meaning starts to appear, and lesson 6.3 is about it.
 

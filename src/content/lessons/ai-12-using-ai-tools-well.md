@@ -1,7 +1,7 @@
 ---
 title: "Using AI tools well: ask clearly, check the answer"
 description: "How to get useful work out of a chat assistant: what to put in a request, how to improve a weak answer, what to check before you rely on it, and what never to paste in."
-number: 11
+number: 13
 stage: 1
 date: 2026-12-08
 ---
@@ -12,7 +12,7 @@ This lesson is about habits, not tricks. The products change every few months; t
 
 ## Why the wording of a request matters
 
-Recall from lesson 1.9 what a language model does: it continues text with what is likely to come next. Your request is the start of that text. A vague start can be continued in thousands of reasonable ways, and the model has to pick one without knowing which you wanted.
+Recall from lesson 1.10 what a language model does: it continues text with what is likely to come next. Your request is the start of that text. A vague start can be continued in thousands of reasonable ways, and the model has to pick one without knowing which you wanted.
 
 Each detail you add rules out some of those continuations.
 
@@ -57,7 +57,7 @@ If a conversation has gone badly wrong, start a new one with a better first requ
 
 ## What to check before you rely on it
 
-A language model produces text that sounds right. Sounding right and being right are different things, and the model has no built-in way to tell them apart. Lesson 1.10 calls the failure **hallucination**.
+A language model produces text that sounds right. Sounding right and being right are different things, and the model has no built-in way to tell them apart. Lesson 1.12 calls the failure **hallucination**.
 
 How much to check depends on what goes wrong if it is false:
 

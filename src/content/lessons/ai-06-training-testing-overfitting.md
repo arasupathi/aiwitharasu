@@ -1,7 +1,7 @@
 ---
 title: "Training, testing and overfitting: is the model any good?"
 description: "The difference between training and inference, why data is split into training, validation and test sets, what overfitting and underfitting look like, and the everyday measures used to judge a model: accuracy, precision and recall."
-number: 8
+number: 9
 stage: 1
 date: 2026-11-28
 ---
@@ -12,7 +12,7 @@ A model that scores perfectly on the examples it learned from may still be usele
 
 A model's life has two very different phases.
 
-- **Training** is when the model learns: the loop from lesson 1.4, run over the whole dataset, many times. It is slow and can be very expensive. A large language model may train for weeks on thousands of specialised chips.
+- **Training** is when the model learns: the loop from lesson 1.5, run over the whole dataset, many times. It is slow and can be very expensive. A large language model may train for weeks on thousands of specialised chips.
 - **Inference** is when the trained model is *used*: one input goes in, one answer comes out. Each answer is fast and cheap, but it happens millions of times a day.
 
 <figure class="anim" data-anim="train-inference" aria-label="Top lane: many examples flow repeatedly into a learning model while a long progress bar fills. Bottom lane: single inputs pass quickly through the trained model to give answers, over and over."><figcaption>Training happens once (and is repeated now and then to update the model). Inference happens every time someone uses it.</figcaption></figure>
@@ -70,7 +70,50 @@ A **confusion matrix** lays this out as a small table:
 
 ## After launch: drift
 
-The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.13).
+The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.16).
+
+## A worked example: scoring a spam filter
+
+A spam filter is tested on 100 emails it has never seen. Twenty are spam and eighty are not. Here is what it did:
+
+| | Filter said "spam" | Filter said "not spam" |
+|---|---|---|
+| **Really spam (20)** | 18 | 2 |
+| **Really not spam (80)** | 5 | 75 |
+
+This table is called a **confusion matrix**. Three scores come out of it.
+
+**Accuracy**: how many of all 100 did it get right?
+
+$$
+\frac{18 + 75}{100} = 93\%
+$$
+
+**Recall**: of the 20 real spam emails, how many did it catch?
+
+$$
+\frac{18}{20} = 90\%
+$$
+
+**Precision**: of the 23 emails it called spam, how many really were?
+
+$$
+\frac{18}{18 + 5} = 78\%
+$$
+
+<figure class="anim3d" data-anim3d="confusion-3d" aria-label="Four columns on a two by two floor. The rows are marked really spam and really not spam, the columns filter said spam and filter said not spam. The columns have heights 18, 2, 5 and 75. The two columns where the filter was right are green and the two where it was wrong are red. Then the columns for recall and for precision are outlined in turn."><figcaption>The table above as four columns. Drag to turn it. Green columns are emails the filter got right, red ones are its two kinds of mistake. Recall looks along the row of real spam. Precision looks down the column the filter called spam.</figcaption></figure>
+
+The three numbers tell different stories. 93% sounds excellent. But 5 genuine emails went to the spam folder, and one of those could be a job offer. Whether the filter is good enough depends on which mistake hurts more, and that is a decision for people, not for the model.
+
+## Common misunderstandings
+
+**"High accuracy on the training data means a good model."** That is the one score that tells you least. A model can memorise its training data and fail on anything new.
+
+**"The test set can be used to improve the model."** Once you adjust a model because of its test score, the test is no longer a fair exam. That is why a separate validation set exists.
+
+**"Overfitting means the model is too powerful."** It means the model is too flexible **for the amount of data**. The same model with far more data may fit well.
+
+**"A model that passed its test is finished."** The world changes after launch. A model tested on last year's data is being used on this year's.
 
 ## Key terms from this lesson
 
@@ -92,5 +135,7 @@ The world changes. Prices rise, customers behave differently, new kinds of fraud
 1. Why must the test set be used only once, at the end?
 2. A model scores 99% on training data and 70% on test data. What is probably happening, and what would you try?
 3. For a cancer-screening model, would you rather have higher precision or higher recall? Why?
+4. In the spam example, suppose the filter is changed and now catches all 20 spam emails but wrongly flags 15 genuine ones. Work out the new accuracy, recall and precision.
+5. For a filter on a doctor's inbox, which matters more, precision or recall? Explain your choice.
 
 Next: **Generative AI and large language models** — how chat assistants produce their answers.

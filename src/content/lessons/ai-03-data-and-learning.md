@@ -1,7 +1,7 @@
 ---
 title: "Data, features and labels: how a machine learns"
 description: "What a machine-learning model actually learns from: examples, features and labels. Then the training loop at the heart of all machine learning — predict, measure the error, adjust — shown step by step as a line learning to fit some points."
-number: 4
+number: 5
 stage: 1
 date: 2026-11-28
 ---
@@ -69,6 +69,38 @@ Here the model is a straight line (two parameters: slope and starting height), a
 
 That is all "training" means: **repeatedly adjusting parameters to reduce the error on the examples.** Training a large language model is the same loop, with far more parameters, far more data, and thousands of computer chips running for weeks.
 
+## A worked example: reading a small dataset
+
+A school wants to predict which students will need extra help in mathematics. Here are five of its records:
+
+| Hours of homework a week | Attendance | Last test | Favourite colour | Needed help? |
+|---|---|---|---|---|
+| 2 | 70% | 41 | blue | yes |
+| 6 | 95% | 78 | red | no |
+| 1 | 60% | 35 | blue | yes |
+| 5 | 90% | 66 | green | no |
+| 3 | 85% | 52 | red | ? |
+
+Go through it the way a practitioner would.
+
+- **Examples:** each row is one student. The first four are complete, so they can be used for training. The fifth is the one we want a prediction for.
+- **Label:** "Needed help?" is what we want to predict.
+- **Features:** the other columns. Three of them plausibly relate to the label. Favourite colour almost certainly does not.
+- **A trap:** in these four rows, both students who needed help like blue. A model given this column may "learn" that blue predicts trouble. With four rows, coincidences like this are everywhere. With four thousand, they mostly wash out.
+- **What is missing:** nothing here records whether a student changed school, was ill, or has trouble seeing the board. If those are the real causes, no model can find them in this table.
+
+So before any training, three decisions have already shaped the result: which examples were collected, which columns were recorded, and which column was chosen as the answer.
+
+## Common misunderstandings
+
+**"The model finds the truth in the data."** It finds whatever pattern best predicts the label in these examples, true cause or coincidence alike.
+
+**"More features are always better."** Irrelevant columns give a model more ways to latch onto coincidences, as with the favourite colour.
+
+**"A big dataset is a good dataset."** A million examples of the wrong people, or with wrong labels, train a confidently wrong model.
+
+**"Cleaning data is a minor chore."** In real projects it is usually most of the work, and it has the largest effect on the result.
+
 ## Key terms from this lesson
 
 | Term | Plain meaning |
@@ -88,5 +120,7 @@ That is all "training" means: **repeatedly adjusting parameters to reduce the er
 1. For a model that predicts whether an email is spam, what are the examples, a few possible features, and the label?
 2. Why can a column that "secretly contains the answer" make a model look great in testing but fail in real use?
 3. What would happen in the line-fitting animation if the learning rate were far too large?
+4. In the school table, name one feature you would remove before training and say why.
+5. The school only has records for students who stayed the whole year. How could that distort what a model learns?
 
 Next: **Train a model by hand** — the training loop with real numbers, small enough to check with a pencil.

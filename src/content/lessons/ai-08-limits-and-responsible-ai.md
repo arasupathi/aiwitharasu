@@ -1,7 +1,7 @@
 ---
 title: "Limits, risks and using AI responsibly"
 description: "Where AI goes wrong and why: bias from unrepresentative data, confident made-up answers, privacy and security risks, lack of explanation, and the environmental and social costs. Plus practical habits for using AI wisely, and how rules such as the EU AI Act approach it."
-number: 10
+number: 12
 stage: 1
 date: 2026-11-28
 ---
@@ -25,7 +25,7 @@ What helps:
 
 ## Hallucination: confident and wrong
 
-Generative models choose likely-sounding text (lesson 1.9). When the model does not really know an answer, the likely-sounding text can be **made up**: a wrong date, an invented reference, a function that does not exist. This is called **hallucination** (or "confabulation"), and the answer usually sounds just as confident as a correct one.
+Generative models choose likely-sounding text (lesson 1.10). When the model does not really know an answer, the likely-sounding text can be **made up**: a wrong date, an invented reference, a function that does not exist. This is called **hallucination** (or "confabulation"), and the answer usually sounds just as confident as a correct one.
 
 <figure class="anim" data-anim="hallucination" aria-label="A question about when an office opened. On its own the model confidently writes a wrong year. Given the right document, it writes the correct date and cites the document."><figcaption>Without the facts, a model may invent a plausible answer. Given a reliable source (retrieval), it can answer from that source and show where the answer came from.</figcaption></figure>
 
@@ -63,6 +63,30 @@ Stage 9 returns to these topics in depth: measuring fairness (lesson 9.6), priva
 4. **Have I checked the important parts?** Facts, numbers, names, sources, code.
 5. **Would I be comfortable explaining how this result was produced?** You remain responsible for what you use and publish.
 
+## A worked example: a hiring tool that learned the wrong thing
+
+A company with ten years of hiring records trains a model to rank new applicants. The idea seems sound: learn from past decisions what a successful applicant looks like. Follow what happens.
+
+1. **The data.** In those ten years, most people hired into engineering were men, because most applicants were, and because of who was doing the hiring.
+2. **The training.** The model is rewarded for predicting who was hired. It finds every signal that helps, including ones that track gender: the name of a college, a gap in employment, certain hobbies.
+3. **The result.** The model ranks women lower. Nobody told it to. It has faithfully learned the pattern in the examples.
+4. **The quick fix that fails.** The team removes the "gender" column. The ranking barely changes, because the other columns carry the same information. This is called a **proxy**.
+5. **What helps.** Measure the outcomes for each group separately. Ask whether "who we hired before" is the right thing to predict at all. Keep a person responsible for each decision. And be ready to conclude that this is a task the tool should not do.
+
+The lesson generalises. The model did its job perfectly. The fault lay in the question it was asked, "who would we have hired?", when the company wanted to know "who would do the job well?". Those are not the same question, and no amount of training turns one into the other.
+
+## Common misunderstandings
+
+**"Bias is a bug that engineers can remove."** It usually comes from the data and from the choice of what to predict. It can be measured and reduced, rarely deleted.
+
+**"Removing the sensitive column makes a model fair."** Other columns often carry the same information, as in the example.
+
+**"Hallucinations will soon be fixed."** They have become rarer, but they follow from how language models produce text. Checking remains necessary.
+
+**"If the AI made the decision, nobody is to blame."** A person or an organisation chose to use it, and they answer for the result.
+
+**"Responsible AI is a matter for big companies."** Anyone who pastes data into a tool or acts on its answer is making these decisions on a small scale.
+
 ## Key terms from this lesson
 
 | Term | Plain meaning |
@@ -81,5 +105,7 @@ Stage 9 returns to these topics in depth: measuring fairness (lesson 9.6), priva
 1. A model is 95% accurate overall. Why is that not enough to know whether it is fair?
 2. Give two ways to reduce the chance of hallucination when you use a chat assistant.
 3. Why is giving an AI tool permission to send emails riskier than giving it permission to read them?
+4. In the hiring example, why did removing the gender column not solve the problem?
+5. The company wanted to predict who would do the job well, but trained on who had been hired. Suggest a label that would be closer to what it wanted, and one difficulty in collecting it.
 
 Next: **Using AI tools well** — how to ask clearly, and what to check before you rely on an answer.

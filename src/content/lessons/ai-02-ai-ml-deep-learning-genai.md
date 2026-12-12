@@ -33,13 +33,13 @@ The [Labs](/labs/) on this site have a full course on each of these.
 
 ## Deep learning: neural networks with many layers
 
-**Deep learning** is the part of machine learning that uses **neural networks** with many **layers**. Each layer turns its input into a slightly more useful description, and stacking many layers lets the network learn very complex patterns directly from raw data such as pixels, sound waves or text (lesson 1.7 shows how).
+**Deep learning** is the part of machine learning that uses **neural networks** with many **layers**. Each layer turns its input into a slightly more useful description, and stacking many layers lets the network learn very complex patterns directly from raw data such as pixels, sound waves or text (lesson 1.8 shows how).
 
 Deep learning is behind face recognition, speech recognition, translation, self-driving perception and every large language model. Its strengths come at a price: it usually needs a lot of data and a lot of computing power, and it is harder to explain than a decision tree.
 
 ## Generative AI: creating new content
 
-**Generative AI** is the part of deep learning that **creates** new content: text, images, audio, video or code. Chat assistants, image generators and code assistants are all generative AI. **Large language models (LLMs)** are the generative models for text (lesson 1.9).
+**Generative AI** is the part of deep learning that **creates** new content: text, images, audio, video or code. Chat assistants, image generators and code assistants are all generative AI. **Large language models (LLMs)** are the generative models for text (lesson 1.10).
 
 ## Predictive AI versus generative AI
 
@@ -65,10 +65,35 @@ Many real products combine both. A support system might use a predictive model t
 - **Foundation model**: a very large model trained on broad data that can be adapted to many tasks. LLMs are the best-known examples.
 - **Multimodal model**: a model that handles more than one kind of input or output, for example text and images together.
 
+## A worked example: one company, four labels
+
+A bank uses several systems. Place each one.
+
+| System | What it does | Where it sits |
+|---|---|---|
+| A fixed list of checks before a transfer: "is the account open, is the amount under the limit" | Follows rules a person wrote | Ordinary software. Some would call it AI, but nothing is learned. |
+| A score for each loan application, learned from past loans | Learns from a table of examples | **Machine learning** (and so AI), but not deep learning |
+| Reading the handwriting on a paper cheque | A neural network with many layers, trained on images | **Deep learning** (and so machine learning, and AI) |
+| A chat assistant that drafts replies to customers | Produces new text | **Generative AI** (and so deep learning, machine learning, and AI) |
+
+Two points come out of the table. Each label **includes** the ones inside it: the chat assistant is all four at once. And the most advanced label is not the best choice for every job. The loan score works well with a simple method that can be inspected, which matters when a customer asks why they were refused.
+
+## Common misunderstandings
+
+**"AI and machine learning are the same thing."** Machine learning is the part of AI that learns from data. Rule-based systems are AI too, and were most of the field for decades.
+
+**"Deep learning is always better than older machine learning."** On tables of numbers with a few thousand rows, simpler methods often do as well or better, train in seconds, and are easier to explain.
+
+**"Generative AI has replaced predictive AI."** Most AI in daily use still predicts: a price, a risk, a category. Generative AI is the newest part, not the whole.
+
+**"ChatGPT is AI, so AI is ChatGPT."** A chat assistant is one product, built on one kind of model, in one corner of the field.
+
 ## Check yourself
 
 1. Is a spam filter that learned from examples "AI", "machine learning", or both? Why?
 2. Give one example of predictive AI and one of generative AI that you have used.
 3. Why might a bank prefer a decision tree to a deep neural network for deciding loans?
+4. A weather service predicts tomorrow's rainfall from thirty years of records using a method with no neural network. Which of the four labels apply?
+5. Give one reason a bank might prefer a simple machine learning method to deep learning for scoring loans.
 
-Next: **How a computer sees data** — pictures, sound, text and tables all have to become numbers first.
+Next: **A short history of AI** — seventy years, two winters, and why it all came together now.

@@ -1,7 +1,7 @@
 ---
 title: "Generative AI and large language models"
 description: "How a chat assistant actually produces an answer: text becomes tokens, the model predicts the next token over and over, everything it knows about your conversation sits in its context window, and a few settings shape the result. The key ideas before Stage 6 goes deeper."
-number: 9
+number: 10
 stage: 1
 date: 2026-11-28
 ---
@@ -10,7 +10,7 @@ Chat assistants, writing tools and coding assistants are built on **large langua
 
 ## What is a large language model?
 
-An LLM is a deep neural network (a **transformer**, lesson 1.7) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.
+An LLM is a deep neural network (a **transformer**, lesson 1.8) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.
 
 From that single skill, predicting the next piece of text very well, come all the abilities you see: answering questions, summarising, translating, writing code and following instructions.
 
@@ -32,7 +32,7 @@ This explains several things you may have noticed:
 
 - Answers appear word by word: they really are being produced that way.
 - Asking the same question twice can give different answers, because the next token is **sampled** from the probabilities, not always the single top choice. A setting called **temperature** controls how adventurous that choice is.
-- The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.10).
+- The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.12).
 
 ## Step 3: the context window
 
@@ -57,7 +57,7 @@ The model then generates the reply. Some assistants can also call **tools**, suc
 
 ## How an LLM is made, in three stages
 
-1. **Pre-training**: next-token prediction on a huge amount of text (self-supervised learning, lesson 1.6). The result knows a great deal about language and the world but is not yet a helpful assistant.
+1. **Pre-training**: next-token prediction on a huge amount of text (self-supervised learning, lesson 1.7). The result knows a great deal about language and the world but is not yet a helpful assistant.
 2. **Fine-tuning**: more training on example conversations showing good answers to instructions.
 3. **Alignment**: further training, often with **reinforcement learning from human feedback (RLHF)**, so that the model's answers become more helpful, honest and safe according to people's judgements.
 
@@ -70,6 +70,41 @@ The same ideas extend to other kinds of content:
 - **Image generators** usually use **diffusion models**, which learn to turn random noise into a picture step by step, guided by your text.
 - **Multimodal models** take text, images and sometimes audio as input, so you can ask questions about a photo or a chart.
 - **Speech models** turn speech into text and text into natural-sounding speech.
+
+## A worked example: one sentence, token by token
+
+Follow a model as it answers "What is the capital of France?". The numbers are invented to show the idea.
+
+**Step 1.** The question becomes tokens, and the model produces a probability for every token in its vocabulary. The top of the list might read:
+
+| Next token | Probability |
+|---|---|
+| The | 62% |
+| Paris | 30% |
+| France | 3% |
+| everything else | 5% |
+
+**Step 2.** One token is picked, usually a likely one. Say it is "The". It is added to the text, and the whole text is fed in again.
+
+**Step 3.** Given "... The", the list is different: "capital" is now far ahead. It is picked. The text is fed in again.
+
+**Step 4.** The same happens for "of", "France", "is" and then "Paris", where the model's probability for the right city is very high, because that sentence appears in countless places in what it learned from.
+
+**Step 5.** After "Paris" and a full stop, the most likely next token is a special one meaning "stop". The answer is complete: "The capital of France is Paris."
+
+Three things are worth noticing. The model never looked anything up: it produced the sentence one piece at a time. It did not plan the sentence in advance: each token was chosen knowing only the text so far. And it would follow exactly the same procedure for a capital it has rarely seen, producing an equally fluent sentence that may be wrong.
+
+## Common misunderstandings
+
+**"It searches the internet for the answer."** A plain language model searches nothing. It generates from what its parameters hold. Some products add a search step, and those show their sources.
+
+**"It remembers our earlier conversations."** By default it sees only what is in its context window now. Products that "remember" do it by putting saved notes back into that window.
+
+**"It knows when it is unsure."** Its fluency is the same whether the content is right or wrong. Confident wording is not evidence.
+
+**"It gives the same answer to the same question."** Because a token is sampled at each step, answers vary from one run to the next.
+
+**"A bigger context window means it has learned more."** The window is how much it can read at once. What it learned in training is a separate thing, fixed when training ended.
 
 ## Key terms from this lesson
 
@@ -92,5 +127,7 @@ The same ideas extend to other kinds of content:
 1. Why can the same question get a different answer the second time?
 2. You paste a 300-page report into a chat and ask about page 1, but the answer is wrong. What might have happened?
 3. Why does a chat app re-send the whole conversation every time?
+4. In the worked example, why does the model have to run again for every single token?
+5. Someone says, "The assistant told me it checked three websites." What would you want to know before believing that?
 
-Next: **Limits, risks and responsible AI** — what can go wrong, and how to use AI wisely.
+Next: **The AI landscape today** — who builds the chips, the models and the products.

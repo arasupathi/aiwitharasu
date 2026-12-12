@@ -1,7 +1,7 @@
 ---
 title: "How to judge an AI claim: accuracy, benchmarks and demos"
 description: "Product pages and headlines are full of numbers about AI: 95% accurate, top of the leaderboard, twice as good. This lesson shows what such claims usually leave out, with one worked example that surprises most people, and gives a short list of questions to ask."
-number: 12
+number: 14
 stage: 1
 date: 2026-12-08
 ---
@@ -110,4 +110,4 @@ A claim that survives these is worth taking seriously. Many do. The point of ask
 3. Two models score 81.2% and 81.9% on a benchmark of 400 questions. Is the second one better?
 4. A product video shows an assistant booking a holiday perfectly. Name two things you would want to know before believing it does this reliably.
 
-Next: **Key terms and the life of an AI project**, the review of this stage.
+Next: **AI at work**: which tasks these tools change, and what stays with people.
