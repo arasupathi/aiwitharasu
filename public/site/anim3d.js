@@ -2920,6 +2920,115 @@
     };
   };
   /* <<< figures-h3 */
+  /* >>> figures-h4 */
+  /* ---------- Stage 1 additions, 12 December 2026 ---------- */
+
+  /* 1.3: the history of AI as a line of milestones and two winters */
+  S['timeline-3d'] = function () {
+    var EV = [[1950, 'Turing asks: can machines think?', 0.25], [1956, 'the field gets its name: artificial intelligence', 0.55], [1958, 'the perceptron, a first learning machine', 0.8], [1974, 'the first AI winter: promises unmet, funding cut', 0.25],
+      [1980, 'expert systems: rules written down by specialists', 0.7], [1986, 'backpropagation makes deeper networks trainable', 0.75], [1987, 'the second AI winter', 0.3], [1997, 'Deep Blue beats the world chess champion', 0.5],
+      [2012, 'a deep network wins the ImageNet contest by a wide margin', 0.85], [2016, 'AlphaGo beats a top Go player', 1.05], [2017, 'the transformer is published', 1.15], [2022, 'ChatGPT brings language models to the public', 1.5]];
+    var STEP = 1.9, WINTER = [[1974, 1980], [1987, 1993]];
+    function X(y) { return -3.7 + (y - 1948) / (2026 - 1948) * 7.4; }
+    function level(y) { var a = EV[0], b = EV[EV.length - 1], n; if (y <= a[0]) return a[2]; if (y >= b[0]) return b[2]; for (n = 1; n < EV.length; n++) if (y <= EV[n][0]) { a = EV[n - 1]; b = EV[n]; break; } return lerp(a[2], b[2], ease((y - a[0]) / (b[0] - a[0]))); }
+    return {
+      aspect: 0.52, period: STEP * EV.length + 3.5, still: STEP * EV.length + 1, yaw: -0.18, pitch: 0.42, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, k = Math.min(EV.length - 1, Math.floor(t / STEP)), fin = t >= STEP * EV.length, upto = fin ? 2026 : lerp(k ? EV[k - 1][0] : 1948, EV[k][0], ease(seg(t - k * STEP, 0, 0.9))), n, Y0 = -0.8;
+        P.poly([[-3.8, Y0, -0.55], [3.8, Y0, -0.55], [3.8, Y0, 0.55], [-3.8, Y0, 0.55]], mixc(C.gnd, C.ink, 0.05), C.line, 1);
+        WINTER.forEach(function (w) { if (upto < w[0]) return; var x1 = X(Math.min(w[1], upto)); P.poly([[X(w[0]), Y0 + 0.004, -0.55], [x1, Y0 + 0.004, -0.55], [x1, Y0 + 0.004, 0.55], [X(w[0]), Y0 + 0.004, 0.55]], C.blu, null, 0.28); });
+        for (n = 0; n < 78; n++) (function (n) {   // a ribbon whose height sketches how much interest and money the field had
+          var ya = 1948 + n, yb = ya + 1; if (ya >= upto) return; yb = Math.min(yb, upto);
+          var q = [[X(ya), Y0 + level(ya) * 1.5, -0.3], [X(yb), Y0 + level(yb) * 1.5, -0.3], [X(yb), Y0 + level(yb) * 1.5, 0.3], [X(ya), Y0 + level(ya) * 1.5, 0.3]], f = [[X(ya), Y0, -0.3], [X(yb), Y0, -0.3], [X(yb), Y0 + level(yb) * 1.5, -0.3], [X(ya), Y0 + level(ya) * 1.5, -0.3]];
+          items.push({ z: P.depth(q), fn: function () { P.poly(q, mixc(C.gnd, C.acc, 0.55), mixc(C.gnd, C.acc, 0.7), 0.95); } }); items.push({ z: P.depth(f) - 0.05, fn: function () { P.poly(f, mixc(C.gnd, C.acc, 0.8), null, 0.95); } });
+        })(n);
+        EV.forEach(function (e, i) { if (e[0] > upto + 0.01) return; ballItem(items, P, [X(e[0]), Y0 + e[2] * 1.5 + 0.1, 0], (i === k && !fin ? 1.5 : 1) * (ph ? 3.4 : 5), i === k && !fin ? C.ink : C.acc); });
+        paint(items);
+        [1950, 1970, 1990, 2010].concat(ph ? [] : [1960, 1980, 2000, 2020]).forEach(function (y) { var s = P.proj(X(y), Y0, -0.55); fitText(c, P, String(y), s[0], s[1] + 15, C.muted, false); });
+        if (!fin) { var s = P.proj(X(EV[k][0]), Y0 + EV[k][2] * 1.5 + 0.1, 0); if (EV[k][0] <= upto + 0.01) fitText(c, P, String(EV[k][0]), s[0], s[1] - 12, C.ink, true); }
+        if (fin) P.hud(['Seventy years, two winters, and three ideas that kept returning', ph ? 'rules, learning from data, and more computing power' : 'write the rules, learn from data, and wait for enough computing power. The blue bands are the two winters']);
+        else P.hud([EV[k][0] + ': ' + EV[k][1], k === 3 || k === 6 ? 'the blue band on the floor marks the winter' : 'the height of the ribbon is a rough sketch of interest in the field, not a measurement']);
+      }
+    };
+  };
+
+  /* 1.11: the layers between you and the chips */
+  S['stack-3d'] = function () {
+    var L = [['chips', 'processors built for the arithmetic of neural networks'], ['data centres', 'thousands of those chips, with power and cooling'], ['models', 'trained once at great cost, then used many times'], ['applications', 'assistants, coding tools, search'], ['you', 'a question typed into a box']];
+    var STEP = 1.7, T1 = STEP * 5 + 0.6, GAP = 0.62, Y0 = -0.95;
+    return {
+      aspect: 0.6, period: T1 + 7, still: T1 + 5.5, yaw: 0.5, pitch: 0.4, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, ph = P.W < 420, two = P.W >= 520, COLS = [C.pur, C.blu, C.acc, C.grn, C.ink], CX = -1.1, n, lx = P.proj(CX + 1.5, Y0, -1.1)[0] + (ph ? 12 : 24);
+        var trip = seg(t, T1, T1 + 5), ball = trip <= 0 ? -1 : trip < 0.45 ? 4 - 4 * ease(trip / 0.45) : trip < 0.55 ? 0 : 4 * ease((trip - 0.55) / 0.45);
+        for (n = 0; n < 5; n++) {
+          var a = ease(seg(t, n * STEP, n * STEP + 0.9)); if (a <= 0) continue;
+          var y = Y0 + n * GAP + (1 - a) * 1.2, w = 1.5 - n * 0.2, hot = ball >= 0 && Math.abs(ball - n) < 0.5;
+          slab3(P, C, CX - w, CX + w, y, -w * 0.72, w * 0.72, mixc(C.gnd, COLS[n], hot ? 0.75 : 0.38), a, rgba(COLS[n], a));
+          var s = P.proj(CX + w, y - 0.03, 0); c.globalAlpha = a; c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(s[0] + 5, s[1]); c.lineTo(lx - 6, s[1]); c.stroke();
+          fitText(c, P, L[n][0], lx, s[1] + (two ? -1 : 4), C.ink, true, 'left'); if (two) fitText(c, P, L[n][1], lx, s[1] + 13, C.muted, false, 'left'); c.globalAlpha = 1;
+        }
+        if (ball >= 0) { var b = P.proj(CX - 1.75, Y0 + ball * GAP + 0.05, 0); P.ball(b[0], b[1], (ph ? 5 : 8) * b[3], trip < 0.5 ? C.blu : C.acc); }
+        var k = Math.min(4, Math.floor(t / STEP));
+        if (t < T1) P.hud(['Layer ' + (k + 1) + ' of 5: ' + L[k][0], L[k][1]]);
+        else if (trip < 0.5) P.hud(['Your question travels down the stack', ph ? 'app, model, data centre, chips' : 'the application passes it to a model, which runs in a data centre, on those chips']);
+        else P.hud(['The answer travels back up', ph ? 'each layer is often a different company' : 'each layer is often a different company, and each one adds to the cost of an answer']);
+      }
+    };
+  };
+
+  /* 1.15: which tasks suit an AI tool */
+  S['taskmap-3d'] = function () {
+    var TASKS = [['draft an email', 0.85, 0.12], ['summarise a long report', 0.8, 0.3], ['translate a menu', 0.9, 0.18], ['write routine code', 0.75, 0.42], ['read a medical scan', 0.7, 0.9], ['decide whom to hire', 0.45, 0.85], ['judge a legal case', 0.4, 0.95], ['calm an upset customer', 0.3, 0.6], ['know your office’s unwritten rules', 0.1, 0.45]];
+    var STEP = 1.5, T1 = STEP * TASKS.length + 0.5, W = 3.1, D = 1.9, Y0 = -0.7;
+    function at(k) { return [-W + TASKS[k][1] * 2 * W, Y0, -D + TASKS[k][2] * 2 * D]; }
+    return {
+      aspect: 0.6, period: T1 + 5, still: T1 + 3, yaw: -0.16, pitch: 0.7, sway: 0.1,
+      draw: function (c, t, P) {
+        var C = P.col, ph = P.W < 420, k = Math.min(TASKS.length - 1, Math.floor(t / STEP)), fin = t >= T1, z = ease(seg(t, T1, T1 + 1.2)), n, amber = C.dark ? '#E9B949' : '#C98A00';
+        P.poly([[-W, Y0, -D], [W, Y0, -D], [W, Y0, D], [-W, Y0, D]], mixc(C.gnd, C.ink, 0.05), C.line, 1);
+        if (z > 0) {
+          P.poly([[0.3, Y0 + 0.003, -D], [W, Y0 + 0.003, -D], [W, Y0 + 0.003, 0.1], [0.3, Y0 + 0.003, 0.1]], C.grn, null, 0.22 * z);
+          P.poly([[0.3, Y0 + 0.003, 0.1], [W, Y0 + 0.003, 0.1], [W, Y0 + 0.003, D], [0.3, Y0 + 0.003, D]], amber, null, 0.25 * z);
+          P.poly([[-W, Y0 + 0.003, -D], [0.3, Y0 + 0.003, -D], [0.3, Y0 + 0.003, D], [-W, Y0 + 0.003, D]], C.pur, null, 0.16 * z);
+          c.globalAlpha = z; var g = P.proj(1.7, Y0, -1.0), a = P.proj(1.7, Y0, 1.1), p = P.proj(-1.4, Y0, 0.3);
+          fitText(c, P, ph ? 'hand over, check' : 'hand over, then check', g[0], g[1], C.grn, true); fitText(c, P, ph ? 'AI helps, you decide' : 'AI helps, a person decides', a[0], a[1], amber, true); fitText(c, P, 'stays with people', p[0], p[1], C.pur, true); c.globalAlpha = 1;
+        }
+        for (n = 0; n <= k; n++) { var u = fin ? 1 : ease(seg(t - n * STEP, 0, 0.7)), q = at(n), s = P.proj(q[0], q[1] + 0.12 + (1 - u) * 1.6, q[2]); P.ball(s[0], s[1], (ph ? 4 : 6.5) * s[3], n === k && !fin ? C.acc : C.blu); if (n === k && !fin && u > 0.4) fitText(c, P, TASKS[n][0], s[0], s[1] - 12, C.ink, true); }
+        var xa = P.proj(0, Y0, -D), za = P.proj(-W, Y0, 0);
+        fitText(c, P, ph ? 'few examples  →  many' : 'few examples to learn from  →  many', xa[0], xa[1] + 17, C.muted, false);
+        c.save(); c.translate(za[0] - 10, za[1]); c.rotate(-1.15); c.textAlign = 'center'; c.fillStyle = C.muted; c.font = '500 ' + (ph ? '10px' : '12px') + ' system-ui, sans-serif'; c.fillText(ph ? 'cost of a mistake →' : 'cost of a mistake  →', 0, 0); c.restore();
+        if (fin) P.hud(['Two questions sort most tasks', ph ? 'are there many examples, and what does a mistake cost?' : 'has the tool seen many examples like this, and what does a mistake cost? (A rough map, not a measurement)']);
+        else P.hud(['Where does each task sit?', '“' + TASKS[k][0] + '”: ' + (TASKS[k][1] > 0.6 ? 'many examples exist' : TASKS[k][1] > 0.35 ? 'some examples exist' : 'few written examples exist') + ', and a mistake is ' + (TASKS[k][2] > 0.7 ? 'costly' : TASKS[k][2] > 0.35 ? 'awkward' : 'cheap to fix')]);
+      }
+    };
+  };
+
+  /* 1.9: a confusion matrix as four columns */
+  S['confusion-3d'] = function () {
+    var V = [[18, 2], [5, 75]], G = 1.25, HS = 2.3 / 75, Y0 = -0.9, T1 = 3.2, T2 = 7.2, T3 = 11.2;
+    return {
+      aspect: 0.6, period: 15.5, still: 5.5, yaw: -0.45, pitch: 0.55, sway: 0.12,
+      draw: function (c, t, P) {
+        var C = P.col, items = [], ph = P.W < 420, grow = ease(seg(t, 0.4, 2.2)), red = C.dark ? '#F0705A' : RED3, r, q, mode = t < T1 ? 0 : t < T2 ? 1 : t < T3 ? 2 : 3;
+        P.poly([[-G, Y0, -G], [G, Y0, -G], [G, Y0, G], [-G, Y0, G]], mixc(C.gnd, C.ink, 0.05), C.line, 1); P.line([0, Y0, -G], [0, Y0, G], C.line, 1); P.line([-G, Y0, 0], [G, Y0, 0], C.line, 1);
+        for (r = 0; r < 2; r++) for (q = 0; q < 2; q++) {
+          var x = (q - 0.5) * G, z = (r - 0.5) * G, ok = r === q, dim = (mode === 2 && r !== 0) || (mode === 3 && q !== 0);
+          box3c(items, P, C, x - 0.34, x + 0.34, Y0, Y0 + 0.03 + V[r][q] * HS * grow, z - 0.34, z + 0.34, ok ? C.grn : red, dim ? 0.22 : 1);
+        }
+        paint(items);
+        for (r = 0; r < 2; r++) for (q = 0; q < 2; q++) { var s = P.proj((q - 0.5) * G, Y0 + 0.03 + V[r][q] * HS * grow, (r - 0.5) * G); fitText(c, P, String(V[r][q]), s[0], s[1] - 8, C.ink, true); }
+        var a = P.proj(-0.5 * G, Y0, -G), b = P.proj(0.5 * G, Y0, -G - (ph ? 0 : 0.3)), d = P.proj(G, Y0, -0.5 * G), e = P.proj(G, Y0, 0.5 * G);
+        fitText(c, P, ph ? 'said spam' : 'filter said spam', a[0], a[1] + 17, C.muted, false); fitText(c, P, ph ? 'said not' : 'filter said not spam', b[0], b[1] + 17, C.muted, false);
+        fitText(c, P, ph ? 'spam' : 'really spam', d[0] + 8, d[1] + 4, C.muted, false, 'left'); fitText(c, P, ph ? 'not spam' : 'really not spam', e[0] + 8, e[1] + 4, C.muted, false, 'left');
+        if (mode === 0) P.hud(['100 emails, sorted by what they were and what the filter said', 'green: the filter was right. Red: its two kinds of mistake']);
+        else if (mode === 1) P.hud(['Accuracy: 18 + 75 right out of 100 = 93%', 'the two green columns, against all four']);
+        else if (mode === 2) P.hud(['Recall: 18 of the 20 real spam emails were caught = 90%', 'look only at the row of real spam']);
+        else P.hud(['Precision: 18 of the 23 emails called spam were spam = 78%', ph ? 'look only at the column called spam' : 'look only at the column the filter called spam. Five genuine emails are in it']);
+      }
+    };
+  };
+  /* <<< figures-h4 */
 
   /* ---------- runner ---------- */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
