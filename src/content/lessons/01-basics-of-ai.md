@@ -8,6 +8,13 @@ date: 2026-11-28
 
 This first stage gives you the words and ideas that everything else on this site builds on. No maths and no code yet: just clear explanations, each with a small animation. Press **Replay** on any animation to watch it again.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/what-is-ai.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#f6f7f9">
+<source src="/video/what-is-ai.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: what AI is, in under four minutes, with one example carried all the way through. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## What is artificial intelligence?
 
 **Artificial intelligence (AI)** is software that does tasks we usually connect with human thinking: recognising faces, understanding speech, translating a language, recommending a film, answering a question, or deciding the next move in a game.
