@@ -8,6 +8,13 @@ date: 2026-11-28
 
 News articles use "AI", "machine learning", "deep learning" and "generative AI" as if they meant the same thing. They don't. Each one is a smaller part of the one before, like circles inside circles.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/ai-ml-dl-genai.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/ai-ml-dl-genai.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: the four terms in about seven minutes, with simple examples. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 <figure class="anim" data-anim="nested" aria-label="Four nested ellipses: artificial intelligence on the outside, then machine learning, then deep learning, then generative AI in the centre, with an example placed in each."><figcaption>Every generative AI system is deep learning, all deep learning is machine learning, and all machine learning is AI. The reverse is not true.</figcaption></figure>
 
 ## Artificial intelligence: the whole field
