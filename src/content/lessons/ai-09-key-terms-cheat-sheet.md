@@ -6,7 +6,7 @@ stage: 1
 date: 2026-11-28
 ---
 
-This page pulls Stage 1 together. First, the life cycle that connects all the ideas; then a cheat sheet of the terms, grouped by topic, to come back to whenever a word is unfamiliar. For even more terms, see the full [glossary](/glossary/).
+This page pulls the first fifteen lessons of Stage 1 together. First, the life cycle that connects all the ideas; then a cheat sheet of the terms, grouped by topic, to come back to whenever a word is unfamiliar. For even more terms, see the full [glossary](/glossary/).
 
 <figure class="lesson-video" style="margin:1.5rem 0">
 <video controls preload="none" playsinline poster="/video/life-of-an-ai-project.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
@@ -136,8 +136,28 @@ You now have the vocabulary and the big ideas. From here, the roadmap goes:
 - **Stages 4 and 5: machine learning and deep learning** in depth, with the [Labs](/labs/) courses;
 - **[Stage 6: LLMs and agents](/learn/how-llms-are-trained/)**, building with today's models.
 
+### Inside today's AI products
+
+These terms come from the lessons after this one, 1.17 to 1.24.
+
+| Term | One-line meaning |
+|---|---|
+| Embedding | a list of numbers standing for a piece of content, placed so that similar content is close |
+| Semantic search | search by meaning, not by matching exact words |
+| RAG | find relevant passages, add them to the prompt, then answer |
+| Chunk | a passage of a document stored as one unit for retrieval |
+| AI agent | a language model in a loop with tools, working towards a goal over several steps |
+| Tool use | the model asking the application to run a piece of software |
+| Fine-tuning | further training on your own examples, producing a changed model |
+| System prompt | standing instructions from the product maker, sent with every request |
+| Multimodal model | a model that works with more than one kind of content |
+| Deepfake | realistic fake media of a real person |
+
+
 ## Check yourself
 
 1. In which step of the project cycle would you discover that a model works worse for one group of customers?
 2. What is the difference between a parameter and a hyperparameter?
 3. Pick five terms from the cheat sheet and explain each one to a friend in a single sentence, without looking.
+
+Next: **AI in everyday life**: where AI already works, mostly out of sight.
