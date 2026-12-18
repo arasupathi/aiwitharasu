@@ -61,7 +61,7 @@ A **benchmark** is a fixed set of test questions with known answers. Everyone ru
 
 ## A demo is the best run
 
-Generative models do not give the same output twice. Ask for the same picture or the same essay twenty times and you get twenty results, some excellent and some poor.
+Generative models rarely give the same output twice. Ask for the same picture or the same essay twenty times and you get twenty results, some excellent and some poor.
 
 A demonstration, a launch video or an example on a product page shows one of them, and nobody chooses the worst.
 

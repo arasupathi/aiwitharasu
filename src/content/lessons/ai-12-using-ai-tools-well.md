@@ -64,7 +64,7 @@ If a conversation has gone badly wrong, start a new one with a better first requ
 
 ## What to check before you rely on it
 
-A language model produces text that sounds right. Sounding right and being right are different things, and the model has no built-in way to tell them apart. Lesson 1.12 calls the failure **hallucination**.
+A language model produces text that sounds right. Sounding right and being right are different things, and the model has no reliable way to tell them apart. Lesson 1.12 calls the failure **hallucination**.
 
 How much to check depends on what goes wrong if it is false:
 

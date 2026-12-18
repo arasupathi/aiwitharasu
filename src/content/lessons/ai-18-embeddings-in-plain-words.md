@@ -64,10 +64,11 @@ How far is "papaya" from each of the others? Take the difference in each number,
 - **They do not hold facts.** An embedding says "these are related". It does not say what is true about them. "Hot" and "cold" often sit close together, because they are used in the same sentences.
 - **They copy the patterns of their training text**, including its biases (lesson 1.12).
 - **They are tied to the model that made them.** Numbers from two different embedding models cannot be compared with each other.
+- **They do not hide the text.** You cannot read an embedding the way you read a sentence, but it is not a lock either. Researchers have shown that short passages can often be reconstructed from their embeddings, sometimes word for word. Embeddings made from confidential documents need the same protection as the documents.
 
 ## Common misunderstandings
 
-**"An embedding is a kind of compression of the text."** You cannot get the original text back from it. It keeps the gist and loses the wording.
+**"An embedding is a kind of compression of the text."** It is not a copy you can open again: much of the detail is gone, and the numbers cannot simply be read back. That does not make it safe to share. Short passages have been reconstructed from their embeddings, so treat the embeddings of private text as private.
 
 **"Each number has a meaning, like 'fruitiness'."** In the hand example, yes. In real models the meaning is spread across all the numbers and no single one can be read.
 
@@ -92,5 +93,6 @@ How far is "papaya" from each of the others? Take the difference in each number,
 2. In the worked example, work out the distance from "mango" to "banana".
 3. A shop's search returns nothing for "sofa" although it sells many "couches". Which idea from this lesson would fix that?
 4. Why can "hot" and "cold" end up close together, and why does that matter if you use embeddings to check facts?
+5. A colleague says the embeddings of customer letters can be shared freely, because they are only numbers. What would you tell them?
 
 Next: **Answering from your own documents**: how a chat assistant uses your files.

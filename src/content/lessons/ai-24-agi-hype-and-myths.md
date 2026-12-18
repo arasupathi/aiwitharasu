@@ -10,11 +10,13 @@ You now know how these systems are built, trained and used. That makes this a go
 
 Neither holds up. This lesson separates what is known, what is disputed, and what is simply said loudly.
 
-## Narrow and general
+## Narrow, general-purpose and general
 
-Lesson 1.1 drew the line. Every AI system in use today is **narrow**: built and tested for particular kinds of task. A model that plays chess does not drive. A model that writes fluent text cannot be trusted with arithmetic unless it is given a calculator.
+Lesson 1.1 drew the line. Most AI systems in use are **narrow**: built and tested for one kind of task. A model that plays chess does not drive. A model that scores payments for fraud cannot write an email.
 
-Language models have made the word "narrow" feel less comfortable, because one model can now draft, translate, summarise, write code and discuss a photograph. That is a real change. But breadth is not the same as generality. The same model still fails at tasks a child manages, forgets everything between conversations unless software reminds it, and has no goals of its own.
+Large language models no longer fit that word. One model can draft, translate, summarise, write code and discuss a photograph. The usual name for such a model is **general-purpose AI**, and it is the term the EU AI Act uses (lesson 1.12). That is a real change from the systems of ten years ago.
+
+But general-purpose is not the same as general intelligence. The same model still fails at tasks a child manages, cannot be trusted with long arithmetic unless it is given a calculator, forgets everything between conversations unless software reminds it, and has no goals of its own.
 
 <figure class="anim" data-anim="narrow-general" aria-label="Left: six separate boxes, each doing one task, with blinking lights. Right: a single dashed circle with a question mark."><figcaption>The picture from lesson 1.1, worth a second look. Narrow AI is many systems, each good at some things. General AI, one system for any task, is still a goal and not a product.</figcaption></figure>
 
@@ -44,7 +46,7 @@ So the words alone are not evidence. Beyond that, honesty requires admitting a l
 
 ## Six myths, and what is happening
 
-<figure class="anim" data-anim="myth-reality" aria-label="Two panels, what people say on the left and what is happening on the right. Four pairs appear in turn. It understands me the way a person does: it predicts likely text, often useful, sometimes wrong. It is learning from our conversation: its numbers are fixed, only the text it reads changes. It looked that up for me: only if a search tool is attached, otherwise it writes from training. One AI can now do everything: every system today is narrow, built and tested for certain tasks."><figcaption>Four common beliefs, each set against what the system is doing.</figcaption></figure>
+<figure class="anim" data-anim="myth-reality" aria-label="Two panels, what people say on the left and what is happening on the right. Four pairs appear in turn. It understands me the way a person does: it predicts likely text, often useful, sometimes wrong. It is learning from our conversation: its numbers are fixed, only the text it reads changes. It looked that up for me: only if a search tool is attached, otherwise it writes from training. One AI can now do everything: one model can do many tasks, and still fails at some easy ones."><figcaption>Four common beliefs, each set against what the system is doing.</figcaption></figure>
 
 | The myth | What is happening |
 |---|---|
@@ -81,7 +83,8 @@ What survives is still interesting: a model can now answer written medical quest
 
 | Term | Plain meaning |
 |---|---|
-| **Narrow AI** | AI built for particular tasks; every system in use today |
+| **Narrow AI** | AI built for one kind of task; most systems in use today |
+| **General-purpose AI** | one model that handles many kinds of task, such as a large language model; it exists today and is not AGI |
 | **AGI** | artificial general intelligence: a hypothetical system able to do any intellectual task a person can |
 | **Hype** | claims that run ahead of the evidence |
 | **Anthropomorphism** | treating a machine as if it had human thoughts and feelings |

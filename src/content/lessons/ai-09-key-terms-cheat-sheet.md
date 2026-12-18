@@ -39,7 +39,8 @@ Every AI project, from a small spam filter to a large language model, goes round
 | Deep learning | machine learning with many-layered neural networks |
 | Generative AI | AI that creates new text, images, audio, video or code |
 | Predictive AI | AI that outputs a label, number or ranking |
-| Narrow AI | AI built for specific tasks; all AI today |
+| Narrow AI | AI built for one task or a family of tasks; most AI in use today |
+| General-purpose AI | one model that handles many kinds of task, such as an LLM; not AGI |
 | AGI | hypothetical AI able to do any intellectual task a person can |
 | Algorithm | a step-by-step method; in ML, the method used to learn |
 | Model | what learning produces: a function with learned parameters |
@@ -55,6 +56,7 @@ Every AI project, from a small spam filter to a large language model, goes round
 | Training / validation / test set | data to learn from / to tune with / to check once at the end |
 | Data leakage | information about the answer sneaking into the inputs |
 | Representative data | data that matches what the model will meet in real use |
+| Correlation / causation | two things going together / one thing producing another |
 
 ### Learning
 
@@ -85,6 +87,7 @@ Every AI project, from a small spam filter to a large language model, goes round
 | Backpropagation | working out how much each weight contributed to the error |
 | CNN | network suited to images, using small sliding filters |
 | Transformer | network built on attention; the basis of LLMs |
+| Attention | how a transformer lets each token draw on the other tokens that matter to it |
 | Diffusion model | generates images by removing noise step by step |
 
 ### Judging a model

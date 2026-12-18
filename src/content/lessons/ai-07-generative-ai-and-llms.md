@@ -29,6 +29,8 @@ A model does not read letters or whole words. It reads **tokens**: common words,
 
 As a rough guide, one token is about three quarters of an English word. Tokens matter in practice because **AI services charge per token** and **limit how many tokens** fit in one conversation.
 
+That guide is for English. Text in Tamil, Hindi and many other languages is usually cut into more tokens for the same meaning, so it costs more and uses up the limit sooner. Models have also learned from far less text in most languages than in English, so their answers in those languages tend to be weaker. Check them with a little more care.
+
 ## Step 2: predict the next token, again and again
 
 Given the tokens so far, the model calculates a probability for every possible next token. One token is chosen, added to the text, and the whole thing repeats. An answer is written **one token at a time**.
@@ -41,6 +43,22 @@ This explains several things you may have noticed:
 - Asking the same question twice can give different answers, because the next token is **sampled** from the probabilities, not always the single top choice. A setting called **temperature** controls how adventurous that choice is.
 - The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.12).
 - The model knows nothing about events after its training ended. That date is its **knowledge cutoff**. Ask about something more recent and it can only guess, unless the product gives it a search tool or you paste the information in.
+
+### How the model weighs the words: attention
+
+How does the model work out those probabilities? The central idea in a transformer is called **attention**.
+
+Take the sentence "The cat sat because it was tired." To continue it sensibly, the model has to work out what "it" refers to. Attention is how it does that. For each token, the model asks which of the other tokens matter for understanding this one, and how much. It then draws information from those tokens, most from the ones that matter most. Here the token "it" draws most from "cat".
+
+<figure class="anim3d" data-anim3d="attention-3d" aria-label="The seven words of the sentence &quot;The cat sat because it was tired&quot; in two rows, one row per attention head. One word at a time is marked as the word that is looking. Bars over each word show how much attention it receives, and arcs join the looking word to the others. In the first row the word &quot;it&quot; sends most of its attention to &quot;cat&quot;. In the second row each word attends mostly to the word before it."><figcaption>Attention on one sentence, shown for two heads. Drag to turn it. A taller bar and a thicker arc mean more attention. The weights are chosen by hand to show the idea; a trained model learns its own.</figcaption></figure>
+
+Three points are worth keeping.
+
+- **Nobody writes these links.** How much each token attends to each other one is learned in training, like every other number in the model (lesson 1.8).
+- **Many run side by side.** A model has many attention calculations, called **heads**, and each can follow a different kind of link: what a pronoun refers to, which word came just before, what the subject of the sentence is. Layer after layer of them builds up the meaning of the whole text.
+- **It works only inside the context window.** Attention can connect two tokens only if both are in the text the model is given. That is the next step.
+
+One detail the picture leaves out: while a chat model is writing, a token can look only at the tokens before it, because the later ones do not exist yet. You do not need the calculation here. [Lesson 6.4](/learn/llm-04-attention-and-transformers/) builds it step by step.
 
 ## Step 3: the context window
 
@@ -126,6 +144,7 @@ Three things are worth noticing. The model never looked anything up: it produced
 |---|---|
 | **LLM** | a large neural network trained to predict the next token of text |
 | **Token** | a piece of text (word, part of a word, punctuation) the model reads and writes |
+| **Attention** | how a transformer lets each token draw on the other tokens that matter to it |
 | **Prompt** | the text you give the model |
 | **System prompt** | instructions from the app maker that come before your messages |
 | **Context window** | how many tokens the model can take into account at once |

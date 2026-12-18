@@ -1,6 +1,6 @@
 ---
 title: "What AI is, and how it differs from normal software"
-description: "Artificial intelligence explained from scratch: the difference between writing rules and learning them from examples, where you already use AI every day, the short history of the field, and why all of today's AI is 'narrow'."
+description: "Artificial intelligence explained from scratch: the difference between writing rules and learning them from examples, where you already use AI every day, the short history of the field, and the difference between narrow AI, general-purpose AI and AGI."
 number: 1
 stage: 1
 date: 2026-11-28
@@ -68,20 +68,20 @@ AI is not new. The ideas go back more than seventy years; what changed recently 
 - **1997:** IBM's Deep Blue beats the world chess champion, Garry Kasparov.
 - **2012:** a deep neural network wins the ImageNet image-recognition contest by a wide margin. This starts the **deep learning** boom.
 - **2016:** DeepMind's AlphaGo beats one of the world's best players at Go, a game long thought too complex for computers.
-- **2017:** researchers at Google publish the **transformer**, the design that every large language model now uses.
+- **2017:** researchers at Google publish the **transformer**, the design that almost every large language model now uses.
 - **2022:** ChatGPT puts a capable AI chat assistant in front of millions of people, and **generative AI** becomes part of everyday life.
 
 Lesson 1.3 tells this history properly, with its two "AI winters" and the reasons deep learning took off when it did.
 
-## Narrow AI and general AI
+## Narrow AI, general-purpose AI and AGI
 
-Every AI system in use today is **narrow AI** (also called **weak AI**): it is built for a specific task or family of tasks. A chess program cannot drive a car, and a face-unlock model cannot write an email.
+Most AI systems in use today are **narrow AI** (also called **weak AI**): each is built for a specific task or family of tasks. A chess program cannot drive a car, and a face-unlock model cannot write an email.
 
 **Artificial general intelligence (AGI)** means a system that could learn and do *any* intellectual task a person can, at a human level or above. It does not exist yet, and experts disagree about when, or whether, it will.
 
 <figure class="anim" data-anim="narrow-general" aria-label="Left: six separate boxes, each doing one task, with blinking lights. Right: a single dashed circle with a question mark."><figcaption>Narrow AI: many separate systems, each strong at one job. General AI: one system for any job, still a research goal.</figcaption></figure>
 
-Large language models blur this line a little: one model can write, summarise, translate, explain and write code. They are much more *general* than earlier systems, but they still have clear limits (lesson 1.12), so most researchers do not consider them AGI.
+Large language models sit between the two. One model can write, summarise, translate, explain and write code, so they are called **general-purpose AI**. They are far broader than earlier systems, but they still have clear limits (lesson 1.12), and most researchers do not consider them AGI. Lesson 1.23 returns to this.
 
 ## What AI is not
 
@@ -123,7 +123,8 @@ Notice what moved. The human effort went from **explaining how to decide** to **
 | **Model** | What learning produces: a set of learned rules, stored as numbers. |
 | **Data** | The examples the model learns from. |
 | **Expert system** | Older AI built from many hand-written rules. |
-| **Narrow AI** | AI built for one task or a family of tasks; all AI today. |
+| **Narrow AI** | AI built for one task or a family of tasks; most AI in use today. |
+| **General-purpose AI** | One model that handles many kinds of task, such as a large language model. Not the same as AGI. |
 | **AGI** | Hypothetical AI that can do any intellectual task a person can. |
 
 ## Check yourself

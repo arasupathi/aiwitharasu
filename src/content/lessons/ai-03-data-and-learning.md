@@ -56,7 +56,7 @@ The four numbers $w_1, w_2, w_3, b$ are the parameters. Different values give di
 
 ## The training loop
 
-How does the computer find good parameter values? Almost every machine-learning method uses the same loop:
+How does the computer find good parameter values? Neural networks, and many other methods, use the same loop:
 
 1. **Predict.** Use the current parameters to predict the label for some examples.
 2. **Compare.** Look at the right answers.
@@ -77,6 +77,8 @@ Here the model is a straight line (two parameters: slope and starting height), a
 Two practical details. A real dataset is too large to use all at once, so each step works on a small group of examples called a **batch**: a few dozen to a few thousand at a time. One full pass through all the training examples is called an **epoch**, and training usually takes several.
 
 That is all "training" means: **repeatedly adjusting parameters to reduce the error on the examples.** Training a large language model is the same loop, with far more parameters, far more data, and thousands of computer chips running for weeks.
+
+Not every method learns this way. A decision tree is built by choosing one question after another, and k-nearest neighbours does no training at all: it keeps the examples and compares each new case with them (lesson 1.2 lists these methods). The loop is the one to know well, because every neural network, and so every language model, is trained with it.
 
 ## A worked example: reading a small dataset
 
@@ -100,6 +102,16 @@ Go through it the way a practitioner would.
 
 So before any training, three decisions have already shaped the result: which examples were collected, which columns were recorded, and which column was chosen as the answer.
 
+## Patterns are not causes
+
+A model learns which things go together. Going together is called **correlation**. It is a different thing from **causation**, where one thing produces another, and a model cannot tell you which of the two it has found.
+
+In the school table, low attendance goes with needing help. That pattern is useful for prediction: it tells the school which students to look at first. It does not show that raising attendance would raise the marks. Both may come from something else, such as illness or trouble at home, and that something is not in the table.
+
+A well-known case from outside AI: ice-cream sales and drownings rise and fall together. Ice cream does not cause drowning. Hot weather brings more of both.
+
+So use a model to predict, and be careful about using it to decide what to change. Finding out what would really change an outcome takes an experiment, or at least a careful study, and not a pattern alone.
+
 ## Common misunderstandings
 
 **"The model finds the truth in the data."** It finds whatever pattern best predicts the label in these examples, true cause or coincidence alike.
@@ -118,6 +130,8 @@ So before any training, three decisions have already shaped the result: which ex
 | **Feature** | an input fact the model looks at |
 | **Label / target** | the answer the model must learn to predict |
 | **Dataset** | the whole collection of examples |
+| **Correlation** | two things going together in the data |
+| **Causation** | one thing producing another; a pattern alone does not show it |
 | **Parameter / weight** | an adjustable number inside the model |
 | **Loss** | one number measuring how wrong the predictions are |
 | **Gradient descent** | the method of adjusting parameters downhill on the loss |
@@ -133,5 +147,6 @@ So before any training, three decisions have already shaped the result: which ex
 3. What would happen in the line-fitting animation if the learning rate were far too large?
 4. In the school table, name one feature you would remove before training and say why.
 5. The school only has records for students who stayed the whole year. How could that distort what a model learns?
+6. A shop's model finds that customers who phone the help line often are more likely to cancel. Does that show the calls cause the cancelling? What else could explain the pattern?
 
 Next: **Train a model by hand** — the training loop with real numbers, small enough to check with a pencil.
