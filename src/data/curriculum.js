@@ -12,6 +12,7 @@ export const curriculum = [
       'Tell AI, machine learning, deep learning and generative AI apart',
       'Describe how a model learns from data and how we check it',
       'Spot the main risks and use AI tools sensibly',
+      'Explain in plain words how embeddings, retrieval and agents work',
     ],
     sections: [
       { title: 'The big picture', lessons: ['01-basics-of-ai', 'ai-02-ai-ml-deep-learning-genai', 'ai-14-a-short-history-of-ai'] },
@@ -19,6 +20,8 @@ export const curriculum = [
       { title: "Today's AI", lessons: ['ai-07-generative-ai-and-llms', 'ai-15-the-ai-landscape-today', 'ai-08-limits-and-responsible-ai'] },
       { title: 'Using AI well', lessons: ['ai-12-using-ai-tools-well', 'ai-13-how-to-judge-an-ai-claim', 'ai-16-ai-at-work'] },
       { title: 'Review', lessons: ['ai-09-key-terms-cheat-sheet'] },
+      { title: "Inside today's AI products", lessons: ['ai-17-ai-in-everyday-life', 'ai-18-embeddings-in-plain-words', 'ai-19-answering-from-your-documents', 'ai-20-from-chatbots-to-agents', 'ai-21-three-ways-to-adapt-a-model', 'ai-22-pictures-voice-and-video'] },
+      { title: 'Choosing and thinking clearly', lessons: ['ai-23-choosing-an-ai-tool', 'ai-24-agi-hype-and-myths'] },
     ],
     courses: [],
     practice: [{ label: 'See how text becomes tokens', href: '/practice/tokenizer/' }],
