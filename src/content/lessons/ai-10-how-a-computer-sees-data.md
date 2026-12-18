@@ -76,7 +76,7 @@ Three consequences are worth knowing:
 
 Lesson 6.2 builds a small tokenizer step by step.
 
-Those numbers are still only labels: token 4,117 is not "bigger" than token 212 in any useful sense. So the model's first step is to swap each one for a list of a few hundred or a few thousand numbers that it learns during training, called an **embedding**. In an embedding, words used in similar ways end up with similar numbers. That is where meaning starts to appear, and lesson 6.3 is about it.
+Those numbers are still only labels: token 4,117 is not "bigger" than token 212 in any useful sense. So the model's first step is to swap each one for a list of a few hundred or a few thousand numbers that it learns during training, called an **embedding**. In an embedding, words used in similar ways end up with similar numbers. That is where meaning starts to appear, and lesson 1.17 explains it in plain words and lesson 6.3 goes deeper.
 
 ## Tables: the trap with categories
 

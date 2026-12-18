@@ -66,13 +66,15 @@ How does the computer find good parameter values? Almost every machine-learning 
 
 <figure class="anim" data-anim="training-loop" aria-label="A dot travels round a loop of four steps: predict, compare, measure the error, adjust. Beside it, a bar chart of the error shrinks with each round."><figcaption>The training loop. Each round the parameters change a little, and the error gets smaller.</figcaption></figure>
 
-The method for step 4 is usually **gradient descent**. The **gradient** tells you, for each parameter, which direction increases the loss; you take a small step the other way. Imagine standing on a hillside in fog and walking downhill by feeling the slope under your feet. The size of each step is set by the **learning rate**: too small and training takes for ever; too big and you overshoot the bottom of the valley.
+The method for step 4 is usually **gradient descent**. The **gradient** tells you, for each parameter, which direction increases the loss; you take a small step the other way. Imagine standing on a hillside in fog and walking downhill by feeling the slope under your feet. The size of each step is set by the **learning rate**: too small and training takes for ever; too big and you overshoot the bottom of the valley. The learning rate is not learned by the model. A person chooses it before training starts, and settings of that kind are called **hyperparameters**.
 
 ## Watching a model learn
 
 Here the model is a straight line (two parameters: slope and starting height), and the data are house sizes and prices. The line starts in a bad position. Each step of gradient descent nudges it to reduce the errors (the orange lines), until it settles where the total error is as small as it can be.
 
 <figure class="anim" data-anim="line-fit" aria-label="Blue data points with a line that starts tilted the wrong way and, step by step, rotates and moves until it runs through the middle of the points, while the average squared error shown beside it falls."><figcaption>Gradient descent fitting a line. The orange lines are the errors; training makes their squared sizes as small as possible on average.</figcaption></figure>
+
+Two practical details. A real dataset is too large to use all at once, so each step works on a small group of examples called a **batch**: a few dozen to a few thousand at a time. One full pass through all the training examples is called an **epoch**, and training usually takes several.
 
 That is all "training" means: **repeatedly adjusting parameters to reduce the error on the examples.** Training a large language model is the same loop, with far more parameters, far more data, and thousands of computer chips running for weeks.
 
@@ -120,7 +122,9 @@ So before any training, three decisions have already shaped the result: which ex
 | **Loss** | one number measuring how wrong the predictions are |
 | **Gradient descent** | the method of adjusting parameters downhill on the loss |
 | **Learning rate** | how big each adjustment step is |
+| **Batch** | the small group of examples used in one training step |
 | **Epoch** | one full pass through all the training examples |
+| **Hyperparameter** | a setting a person chooses before training, such as the learning rate |
 
 ## Check yourself
 

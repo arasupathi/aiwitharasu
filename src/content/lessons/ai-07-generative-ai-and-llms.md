@@ -40,6 +40,7 @@ This explains several things you may have noticed:
 - Answers appear word by word: they really are being produced that way.
 - Asking the same question twice can give different answers, because the next token is **sampled** from the probabilities, not always the single top choice. A setting called **temperature** controls how adventurous that choice is.
 - The model can write fluent text about things it does not actually know, because it is choosing *likely-sounding* tokens. This is called **hallucination** (lesson 1.12).
+- The model knows nothing about events after its training ended. That date is its **knowledge cutoff**. Ask about something more recent and it can only guess, unless the product gives it a search tool or you paste the information in.
 
 ## Step 3: the context window
 
@@ -57,10 +58,16 @@ When you press Send in a chat app, the app builds one big input and sends all of
 
 - The **system prompt**: hidden instructions from the app maker, such as the assistant's role and rules.
 - The **conversation so far**, re-sent every time, because the model itself remembers nothing between calls.
-- Optionally, **retrieved documents**: passages found by searching your files or the web, so the model can answer from real sources. This is called **retrieval-augmented generation (RAG)**.
+- Optionally, **retrieved documents**: passages found by searching your files or the web, so the model can answer from real sources. This is called **retrieval-augmented generation (RAG)**, and lesson 1.18 follows it step by step.
 - **Your new message**, often called the **prompt**.
 
-The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lessons 6.8 and 6.9).
+The model then generates the reply. Some assistants can also call **tools**, such as a calculator, a search engine or your calendar, and some can work through multi-step tasks on their own; such systems are called **AI agents** (lesson 1.19 here, then lessons 6.8 and 6.9).
+
+### Models that think first
+
+Many current models can be set to **reason** before they answer. Such a model first writes out working notes for itself: it restates the problem, tries steps and checks them. Only then does it write the reply you see. Products often hide these notes or show them folded away.
+
+Nothing new is happening underneath. The notes are produced by the same next-token prediction, and they become part of the text the model reads while it writes the answer. This helps most on problems with several steps, such as a calculation, a plan or a piece of code. The price is time and tokens: a reasoning answer is slower and costs more, so for a simple question it is wasted.
 
 ## How an LLM is made, in three stages
 
@@ -99,7 +106,7 @@ Follow a model as it answers "What is the capital of France?". The numbers are i
 
 **Step 5.** After "Paris" and a full stop, the most likely next token is a special one meaning "stop". The answer is complete: "The capital of France is Paris."
 
-Three things are worth noticing. The model never looked anything up: it produced the sentence one piece at a time. It did not plan the sentence in advance: each token was chosen knowing only the text so far. And it would follow exactly the same procedure for a capital it has rarely seen, producing an equally fluent sentence that may be wrong.
+Three things are worth noticing. The model never looked anything up: it produced the sentence one piece at a time. Nothing was written down in advance: the text appeared one token at a time, each chosen from the text so far. (Researchers who study the inside of these models have found signs that some planning ahead does happen in the calculation, but the output is still produced a token at a time.) And it would follow exactly the same procedure for a capital it has rarely seen, producing an equally fluent sentence that may be wrong.
 
 ## Common misunderstandings
 
@@ -123,6 +130,8 @@ Three things are worth noticing. The model never looked anything up: it produced
 | **System prompt** | instructions from the app maker that come before your messages |
 | **Context window** | how many tokens the model can take into account at once |
 | **Temperature** | how random the choice of next token is |
+| **Knowledge cutoff** | the date a model's training data ends; it knows nothing later by itself |
+| **Reasoning model** | a model that writes working notes for itself before giving its answer |
 | **Hallucination** | fluent, confident output that is not true |
 | **RAG** | finding relevant documents and adding them to the prompt |
 | **Fine-tuning** | further training of a model on specific examples |

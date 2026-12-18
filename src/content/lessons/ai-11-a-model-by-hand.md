@@ -135,7 +135,7 @@ Everything a large model does in training is on this page. Only the amounts chan
 | Number of steps | 3 | hundreds of thousands or more |
 | The loop | predict, measure, adjust | predict, measure, adjust |
 
-There is one gradient for each parameter, and all of them are computed and applied together in each step. The method for working them all out efficiently is called backpropagation, which lesson 1.8 introduces.
+There is one gradient for each parameter, and all of them are computed and applied together in each step. One more difference: here every step used all three examples. A large model uses a different small **batch** of examples for each step, because the whole dataset is far too big to go through every time. The method for working them all out efficiently is called backpropagation, which lesson 1.8 introduces.
 
 ## Key terms from this lesson
 

@@ -67,7 +67,7 @@ Follow a single purchase and count the models. The details differ from shop to s
 5. **The site promises delivery on Thursday.** A model estimated the time from past deliveries, the same task as the project in lesson 4.11. *Predictive.*
 6. **You ask the help chat where your parcel is.** A language model drafts the answer, using your order record. *Generative, with retrieval (lesson 1.18).*
 
-Six models, of which you spoke to one. Five of them made a prediction; four of those you never saw.
+Six models. Four of them made a prediction and two generated text. You knowingly spoke to only one, the help chat.
 
 ## Common misunderstandings
 

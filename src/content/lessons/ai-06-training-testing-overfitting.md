@@ -33,7 +33,7 @@ To know how a model will do on new data, we hide some data from it during traini
 <figure class="anim" data-anim="data-split" aria-label="Twenty grey squares are shuffled, then split into fourteen blue training squares, three green validation squares and three orange test squares."><figcaption>Shuffle, then split. A common split is about 70% training, 15% validation and 15% test.</figcaption></figure>
 
 - **Training set**: what the model learns from.
-- **Validation set**: used while building the model, to compare settings (for example, how deep a tree may grow) and to decide when to stop training.
+- **Validation set**: used while building the model, to compare settings (for example, how deep a tree may grow) and to decide when to stop training. Such settings, chosen by people and not learned by the model, are called **hyperparameters**.
 - **Test set**: used **once, at the end**, to estimate real-world performance. If you keep adjusting the model to look good on the test set, it stops being an honest test.
 
 Two cautions. **Shuffle first**, so each set is a fair mix; but for data over time (sales, sensor readings), test on the most recent period instead, because the future is what you will really predict. And when data is scarce, **cross-validation** rotates which part is held out, so every example gets used for both training and checking.
@@ -67,6 +67,8 @@ For **classification**, the simplest measure is **accuracy**: the share of predi
 - **Recall**: of all the real fraud, how much did the model catch? (Low recall means fraud slips through.)
 
 There is usually a trade-off: flagging more payments catches more fraud (higher recall) but also annoys more genuine customers (lower precision). Which matters more is a **business** decision, not a technical one.
+
+The setting that moves this trade-off is the **threshold**. Most classifiers do not answer "fraud" or "genuine" directly. They give a score, such as "72% likely to be fraud", and a cut-off decides at what score a payment is flagged. Lower the threshold and more payments are flagged: recall rises and precision falls. Raise it and the opposite happens. The model is the same; only the cut-off moved.
 
 A **confusion matrix** lays this out as a small table:
 
@@ -135,6 +137,8 @@ The three numbers tell different stories. 93% sounds excellent. But 5 genuine em
 | **Regularisation** | techniques that discourage overly complex models |
 | **Accuracy** | share of predictions that are right |
 | **Precision / recall** | how many alarms were real / how many real cases were caught |
+| **Threshold** | the score above which a classifier says "yes" |
+| **Hyperparameter** | a setting chosen by people, not learned by the model |
 | **Drift** | the world changing so a model slowly gets worse |
 
 ## Check yourself

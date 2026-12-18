@@ -64,7 +64,7 @@ AI is not new. The ideas go back more than seventy years; what changed recently 
 
 - **1950:** the mathematician Alan Turing asks whether machines can think, and proposes a test based on conversation.
 - **1956:** a summer workshop at Dartmouth College gives the field its name, "artificial intelligence".
-- **1960s–1980s:** **expert systems**, programs built from thousands of hand-written rules, have some success but are expensive to build and break easily outside their narrow area.
+- **1970s–1980s:** **expert systems**, programs built from thousands of hand-written rules, have some success but are expensive to build and break easily outside their narrow area.
 - **1997:** IBM's Deep Blue beats the world chess champion, Garry Kasparov.
 - **2012:** a deep neural network wins the ImageNet image-recognition contest by a wide margin. This starts the **deep learning** boom.
 - **2016:** DeepMind's AlphaGo beats one of the world's best players at Go, a game long thought too complex for computers.

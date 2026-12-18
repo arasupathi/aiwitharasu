@@ -10,7 +10,7 @@ So far, generative AI in this stage has meant text. But the same years that prod
 
 ## Pictures: from noise to an image
 
-A language model builds text one token at a time. Most image generators work differently. They use **diffusion**: start with a picture of pure random noise, like an untuned television, and remove the noise a little at a time until an image is left.
+A language model builds text one token at a time. Most image generators work differently. They use **diffusion**: start with a picture of pure random noise, like an untuned television, and remove the noise a little at a time until an image is left. (A few newer image tools instead build the picture piece by piece, the way a language model builds text. Diffusion is still the most common method, and it is the one this lesson follows.)
 
 How does a network learn to do that? By practising the opposite.
 
@@ -26,7 +26,7 @@ This is the training loop of lesson 1.5 with a new task. A network that can pred
 Two consequences follow, and you may have seen both.
 
 - **The same prompt gives a different picture each time**, because each run starts from different noise.
-- **The picture is built to look right, not to be right.** Counts, written words inside the image, and the way objects connect can come out wrong, because nothing in the process checks them.
+- **The picture is built to look right, not to be right.** Counts, long passages of writing inside the image, and the way objects connect can come out wrong, because nothing in the process checks them. Short text such as a shop sign used to come out garbled; current tools usually get it right, and longer text is still unreliable.
 
 ## Voice: hearing and speaking
 
@@ -68,7 +68,7 @@ Prompt: **"a red bicycle leaning on a tree by a river, early morning"**.
 | Halfway | A tree trunk, a band of water, a red shape with two circles | Settling what the objects are and where they sit |
 | End | A detailed picture with spokes, bark and reflections | Adding fine texture |
 
-Large structure first, detail last. Run it again and the tree may be on the other side, because the starting noise was different. Ask for "a bicycle with a sign reading OPEN" and the letters may come out garbled: the network learned what signs look like, not how to spell.
+Large structure first, detail last. Run it again and the tree may be on the other side, because the starting noise was different. Ask for "three bicycles" and you may get two or four: the network learned what bicycles look like, not how to count.
 
 ## Common misunderstandings
 

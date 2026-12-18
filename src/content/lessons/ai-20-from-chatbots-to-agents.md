@@ -16,6 +16,8 @@ A tool is an ordinary piece of software that the model is allowed to ask for: a 
 
 The model never runs anything itself. It still only writes text. What changes is that some of its text is a **request**, in a fixed format, such as "search the calendar for free rooms tomorrow at 10". The application around the model reads that request, runs the real tool, and gives the result back to the model as more text. This is called **tool use** or **function calling**, and [lesson 6.8](/learn/llm-08-tool-use/) shows it in code.
 
+Every tool has to be connected to the model's application somehow. A widely used standard for that connection is the **Model Context Protocol (MCP)**: a tool is written once as an MCP server, and any application that supports the standard can use it. Stage 11 of this site is about it.
+
 Tools fix two weaknesses from lesson 1.13 at once. A calculator gives exact arithmetic. A search gives current facts.
 
 ## The loop
@@ -90,6 +92,7 @@ Notice what the model had to get right: the date for "tomorrow", the number of s
 | **Tool** | a piece of ordinary software the model may ask the application to run |
 | **Tool use / function calling** | the model writing a request, in a fixed format, for a tool to be run |
 | **Agent loop** | decide, act, observe, repeated until the goal is met or a limit is reached |
+| **MCP** | Model Context Protocol, a standard way to connect tools and data to AI applications |
 | **Step limit** | a cap on how many laps an agent may take |
 | **Human approval** | a person confirming an action before it takes effect |
 

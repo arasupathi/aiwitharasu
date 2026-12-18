@@ -25,7 +25,7 @@ When you type a question into a chat assistant, it passes through several layers
 
 | Layer | What it is | Who is in it |
 |---|---|---|
-| **Chips** | Processors designed for the arithmetic of neural networks | Nvidia is the best-known maker. Several large technology companies now also design their own. |
+| **Chips** | Processors suited to the arithmetic of neural networks, mostly **GPUs** (graphics processing units) | Nvidia is the best-known maker. Several large technology companies now also design their own. |
 | **Data centres** | Buildings holding many thousands of those chips, with power and cooling | The large cloud companies, and specialist firms that rent out computing power |
 | **Models** | The trained neural networks themselves | A small number of labs, described below |
 | **Applications** | Products built on a model: assistants, coding tools, search, features in other software | Thousands of companies, from the labs themselves to small start-ups |
