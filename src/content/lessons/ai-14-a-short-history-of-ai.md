@@ -10,6 +10,13 @@ AI can look as if it appeared in 2022. In fact the field is more than seventy ye
 
 Knowing the history is useful for a practical reason. The field has been through two long periods of disappointment after promising too much. That makes it easier to listen to today's claims calmly.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/history-of-ai.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/history-of-ai.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: seventy years of AI in about three minutes. The height of the ribbon is a rough sketch of interest in the field, not a measurement. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 <figure class="anim3d" data-anim3d="timeline-3d" aria-label="A timeline from 1950 to today laid out along a floor. Twelve markers appear one after another, each with its year, from Turing's question in 1950 to ChatGPT in 2022. An orange ribbon runs along the line, rising in the 1950s and 1960s, dropping over two blue bands that mark the AI winters, and climbing steeply after 2012."><figcaption>Twelve moments in the history of AI. Drag to turn it. The blue bands are the two AI winters. The height of the ribbon is a rough sketch of how much interest and money the field had, not a measurement.</figcaption></figure>
 
 ## 1950 to 1969: the question and the name
