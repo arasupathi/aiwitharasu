@@ -89,7 +89,7 @@ export default {
   'ai-18-embeddings-in-plain-words': [
     { q: 'How does a model come to place "mango" near "banana"?', o: ['A person types the numbers in', 'It learns from text that the two words are used in similar sentences', 'They have similar spellings', 'By alphabetical order'], a: 1, e: 'Words that keep the same company end up close together.' },
     { q: 'Two words have the numbers (0.9, 0.1) and (0.8, 0.2). What is the straight-line distance between them?', o: ['About 0.02', 'About 0.14', 'About 1.0', 'About 2.0'], a: 1, e: 'Differences 0.1 and 0.1; squares 0.01 and 0.01; sum 0.02; square root about 0.14.' },
-    { q: 'Can you get the original text back from its embedding?', o: ['Yes, exactly', 'No: it keeps the gist and loses the wording', 'Only for short words', 'Only with a password'], a: 1, e: 'An embedding is a position that stands for meaning, not a compressed copy.' },
+    { q: 'A team wants to share the embeddings of confidential documents, "because they are only numbers". Is that safe?', o: ['Yes, nothing can be learned from the numbers', 'No: short passages can often be reconstructed from their embeddings, so protect them like the documents', 'Yes, as long as the documents are long', 'No, because embeddings cannot be copied'], a: 1, e: 'An embedding cannot be read directly, but researchers have rebuilt short texts from embeddings. Treat them as private.' },
   ],
   'ai-19-answering-from-your-documents': [
     { q: 'What is a chunk?', o: ['A kind of model', 'A passage of a document, a few paragraphs long, stored as one unit', 'A wrong answer', 'A password'], a: 1, e: 'Documents are split into chunks so that the search can return just the relevant passages.' },
