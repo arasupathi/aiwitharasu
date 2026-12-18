@@ -109,7 +109,7 @@ export default {
   'ai-22-pictures-voice-and-video': [
     { q: 'Which model turns recorded speech into written words?', o: ['Text to speech', 'Speech to text', 'A diffusion model', 'A video model'], a: 1, e: 'Speech to text hears. Text to speech speaks.' },
     { q: 'What is a multimodal model?', o: ['A model with many users', 'A model that works with more than one kind of content, such as text and images', 'A model with several names', 'A very small model'], a: 1, e: 'Pictures are turned into embeddings so the model can work on them together with words.' },
-    { q: 'A generated picture of a shop sign has garbled letters. Why?', o: ['The model learned what signs look like, not how to spell', 'The screen is broken', 'The prompt was too long', 'Letters are forbidden'], a: 0, e: 'The picture is built to look right. Nothing in the process checks that it is right.' },
+    { q: 'A prompt asks for three bicycles and the picture shows four. Why?', o: ['The model learned what bicycles look like, not how to count', 'The screen is broken', 'The prompt was too long', 'Numbers are forbidden in prompts'], a: 0, e: 'The picture is built to look right. Nothing in the process checks the count.' },
   ],
   'ai-23-choosing-an-ai-tool': [
     { q: 'Which way of getting AI suits highly confidential material best?', o: ['A personal chat account', 'A model you run yourself, or an approved tool', 'Any tool with a good logo', 'A public forum'], a: 1, e: 'A model on your own computer sends nothing anywhere. Otherwise use what has been approved.' },
