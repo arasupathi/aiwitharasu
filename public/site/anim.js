@@ -896,7 +896,7 @@
 
   /* ---------- runner ---------- */
 
-  /* ---------- 1.17 to 1.24: ideas behind today's AI products ---------- */
+  /* ---------- 1.16 to 1.23: ideas behind today's AI products ---------- */
 
   FIG['ai-day'] = function (svg) {
     view(svg, 640, 270);
@@ -1054,7 +1054,7 @@
     T(svg, 165, 34, 'What people say', 'tx tx-b tx-mut'); T(svg, 475, 34, 'What is happening', 'tx tx-b tx-mut');
     E('rect', { x: 20, y: 50, width: 290, height: 130, rx: 10, 'class': 'f-acc-l s-acc' }, svg); E('rect', { x: 330, y: 50, width: 290, height: 130, rx: 10, 'class': 'f-grn-l s-grn' }, svg);
     arrow(svg, 312, 115, 328, 115);
-    var M = [['“It understands me,', 'the way a person does.”', 'It predicts likely text.', 'Often useful, sometimes wrong.'], ['“It is learning', 'from our conversation.”', 'Its numbers are fixed.', 'Only the text it reads changes.'], ['“It looked that up', 'for me.”', 'Only if a search tool is attached.', 'Otherwise it writes from training.'], ['“One AI can now', 'do everything.”', 'Every system today is narrow:', 'built and tested for certain tasks.']];
+    var M = [['“It understands me,', 'the way a person does.”', 'It predicts likely text.', 'Often useful, sometimes wrong.'], ['“It is learning', 'from our conversation.”', 'Its numbers are fixed.', 'Only the text it reads changes.'], ['“It looked that up', 'for me.”', 'Only if a search tool is attached.', 'Otherwise it writes from training.'], ['“One AI can now', 'do everything.”', 'One model can do many tasks,', 'and still fails at some easy ones.']];
     var l1 = T(svg, 165, 108, '', 'tx tx-b'), l2 = T(svg, 165, 130, '', 'tx tx-b'), r1 = T(svg, 475, 108, '', 'tx tx-s tx-b'), r2 = T(svg, 475, 130, '', 'tx tx-s');
     var D = M.map(function (m, i) { return E('circle', { cx: 290 + i * 20, cy: 210, r: 5, 'class': 'f-mut-l' }, svg); });
     return {
