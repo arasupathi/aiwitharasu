@@ -95,6 +95,22 @@ Two points come out of the table. Each label **includes** the ones inside it: th
 
 **"ChatGPT is AI, so AI is ChatGPT."** A chat assistant is one product, built on one kind of model, in one corner of the field.
 
+## Key terms from this lesson
+
+| Term | Plain meaning |
+|---|---|
+| **Artificial intelligence (AI)** | the whole field: any technique that makes a computer do something we would call intelligent |
+| **Symbolic AI (rule-based AI)** | AI built from rules that people wrote; it does not learn from data |
+| **Machine learning (ML)** | the part of AI where the system learns its rules from examples |
+| **Deep learning** | the part of machine learning that uses neural networks with many layers |
+| **Generative AI** | the part of deep learning that creates new content: text, images, audio, video or code |
+| **Predictive AI** | AI whose output is a label, a number or a ranking |
+| **Large language model (LLM)** | a generative model for text |
+| **Foundation model** | a very large model trained on broad data that can be adapted to many tasks |
+| **Multimodal model** | a model that handles more than one kind of input or output, such as text and images |
+| **Computer vision** | AI that works with images and video |
+| **Natural language processing (NLP)** | AI that works with human language |
+
 ## Check yourself
 
 1. Is a spam filter that learned from examples "AI", "machine learning", or both? Why?
