@@ -10,6 +10,13 @@ The last lesson described the training loop in words: predict, measure the error
 
 Nothing here needs more than adding, multiplying and one division. If you follow it once, "training a model" will never be a vague phrase again.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/a-model-by-hand.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/a-model-by-hand.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four and a half minutes on training a tiny model by hand, with three points and one adjustable number. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## The data
 
 We want to predict the monthly rent of a flat from its number of rooms. We have three past examples:

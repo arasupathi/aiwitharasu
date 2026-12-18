@@ -8,6 +8,13 @@ date: 2026-11-28
 
 Lesson 1.1 said that machine learning learns rules from examples. This lesson opens that up: what does an "example" look like to a computer, and what does "learning" actually do?
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/data-and-learning.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/data-and-learning.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four and a half minutes on how a machine learns from examples, features and labels, and the training loop. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Examples, features and labels
 
 Suppose we want to predict the price of a flat. We collect past sales. Each sale is one **example** (also called a **row**, **record** or **sample**).

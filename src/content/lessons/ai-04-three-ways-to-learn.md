@@ -8,6 +8,13 @@ date: 2026-11-28
 
 Machine-learning methods fall into a few families, depending on **what kind of feedback** the system gets while it learns. Knowing which family a problem belongs to is usually the first decision in any AI project.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/three-ways-to-learn.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/three-ways-to-learn.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four minutes on supervised, unsupervised, reinforcement and self-supervised learning. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Supervised learning: learning from answers
 
 In **supervised learning**, every training example comes with the right answer (a label), as in lesson 1.5. The model learns to map inputs to answers, and is then used on new inputs. It is called "supervised" because the labels act like a teacher marking each answer.

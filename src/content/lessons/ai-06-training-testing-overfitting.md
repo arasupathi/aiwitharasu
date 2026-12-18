@@ -8,6 +8,13 @@ date: 2026-11-28
 
 A model that scores perfectly on the examples it learned from may still be useless. What matters is how well it does on **new** examples it has never seen. This lesson is about measuring that honestly.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/training-testing-overfitting.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/training-testing-overfitting.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four minutes on training and inference, splitting the data, overfitting, and scoring a model. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Training and inference: two different moments
 
 A model's life has two very different phases.

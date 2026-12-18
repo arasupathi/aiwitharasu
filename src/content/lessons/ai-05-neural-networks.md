@@ -8,6 +8,13 @@ date: 2026-11-28
 
 Neural networks power almost every headline AI system: image recognition, speech, translation and large language models. The name comes from a loose analogy with brain cells, but an artificial neural network is simply a lot of small, simple calculations wired together.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/neural-networks.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/neural-networks.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four and a half minutes on what a neuron does, how layers are wired, and how a network learns. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## One artificial neuron
 
 A **neuron** (also called a **unit** or **node**) does three things:
