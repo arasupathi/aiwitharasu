@@ -10,6 +10,13 @@ A model is arithmetic. It adds and multiplies, and nothing else. So before any l
 
 This step is easy to skip past, but it decides a great deal. A model never sees your photo or your sentence. It sees the numbers you made from them, and it can only learn what those numbers still contain.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/how-a-computer-sees-data.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/how-a-computer-sees-data.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: how pictures, sound, text and tables become numbers, in about five and a half minutes. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Pictures: a grid of brightness values
 
 Zoom far enough into any digital picture and you find small squares of a single colour. Each square is a **pixel**.
