@@ -896,6 +896,178 @@
 
   /* ---------- runner ---------- */
 
+  /* ---------- 1.17 to 1.24: ideas behind today's AI products ---------- */
+
+  FIG['ai-day'] = function (svg) {
+    view(svg, 640, 270);
+    var S = [['7:00', 'Unlock phone', 'Is this face the owner’s?', 'predicts: a yes or a no'], ['8:30', 'Route to work', 'Which road is fastest right now?', 'predicts: a number of minutes'], ['10:00', 'Inbox', 'Is this email spam?', 'predicts: a category'], ['13:00', 'Card payment', 'Does this payment look like fraud?', 'predicts: a risk score'], ['18:00', 'Draft a reply', 'Which words should come next?', 'generates: new text'], ['21:00', 'Pick a film', 'What will this person enjoy?', 'predicts: a ranking']];
+    E('line', { x1: 50, y1: 78, x2: 590, y2: 78, 'class': 's-line', 'stroke-width': 3 }, svg);
+    var N = S.map(function (s, i) {
+      var x = 50 + i * 108;
+      T(svg, x, 40, s[0], 'tx tx-s tx-mut');
+      var c = E('circle', { cx: x, cy: 78, r: 9, 'class': 'f-surf s-line', 'stroke-width': 2 }, svg);
+      T(svg, x, 108, s[1], 'tx tx-s tx-b');
+      return c;
+    });
+    var dot = E('circle', { r: 7, cy: 78, 'class': 'f-acc' }, svg);
+    E('rect', { x: 90, y: 138, width: 460, height: 112, rx: 10, 'class': 'f-surf s-line' }, svg);
+    T(svg, 320, 160, 'the question a model answers', 'tx tx-s tx-mut');
+    var q = T(svg, 320, 192, '', 'tx tx-b tx-big'), k = T(svg, 320, 228, '', 'tx tx-b tx-blu');
+    return {
+      period: 15, still: 13.6,
+      draw: function (t) {
+        var i = Math.min(5, Math.floor(t / 2.4)), u = ease(seg(t - i * 2.4, 0, 0.6)), x0 = 50 + Math.max(0, i - 1) * 108, x1 = 50 + i * 108;
+        dot.setAttribute('cx', i ? lerp(x0, x1, u) : x1);
+        N.forEach(function (c, j) { c.setAttribute('class', j < i || (j === i && u > 0.9) ? 'f-blu-l s-blu' : 'f-surf s-line'); });
+        q.textContent = S[i][2]; k.textContent = S[i][3];
+        k.setAttribute('class', i === 4 ? 'tx tx-b tx-acc' : 'tx tx-b tx-blu');
+        vis(q, seg(t - i * 2.4, 0.5, 0.9)); vis(k, seg(t - i * 2.4, 1.0, 1.4));
+      }
+    };
+  };
+
+  FIG['meaning-map'] = function (svg) {
+    view(svg, 640, 290);
+    E('rect', { x: 20, y: 20, width: 380, height: 250, rx: 10, 'class': 'f-surf s-line' }, svg);
+    T(svg, 210, 262, 'two of the many numbers, drawn as a map (illustration)', 'tx tx-s tx-mut');
+    var W = [['mango', 90, 80, 0], ['banana', 130, 110, 0], ['apple', 80, 130, 0], ['bus', 300, 90, 1], ['car', 330, 130, 1], ['train', 280, 140, 1], ['happy', 170, 210, 2], ['glad', 215, 225, 2]], cls = ['f-grn', 'f-blu', 'f-pur'];
+    var D = W.map(function (w) { var g = E('g', {}, svg); E('circle', { cx: w[1], cy: w[2], r: 6, 'class': cls[w[3]] }, g); if (w[0] === 'mango') T(g, w[1] - 10, w[2] + 4, w[0], 'tx tx-s tx-b', 'end'); else T(g, w[1] + 10, w[2] + 4, w[0], 'tx tx-s tx-b', 'start'); return g; });
+    var L = [0, 1, 2].map(function (i) { return E('line', { x1: 150, y1: 70, x2: W[i][1], y2: W[i][2], 'class': 's-acc', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, svg); });
+    var ng = E('g', {}, svg); E('circle', { cx: 150, cy: 70, r: 7, 'class': 'f-acc' }, ng); T(ng, 162, 62, 'papaya', 'tx tx-s tx-b tx-acc', 'start');
+    var h = T(svg, 420, 60, '', 'tx tx-b', 'start'), a = T(svg, 420, 90, '', 'tx tx-s', 'start'), b = T(svg, 420, 110, '', 'tx tx-s', 'start'), c = T(svg, 420, 150, '', 'tx tx-s tx-b tx-acc', 'start'), d = T(svg, 420, 170, '', 'tx tx-s', 'start');
+    return {
+      period: 13, still: 11,
+      draw: function (t) {
+        D.forEach(function (g, i) { vis(g, seg(t, 0.4 + i * 0.5, 0.8 + i * 0.5)); });
+        var ph = t < 5 ? 0 : t < 8 ? 1 : 2;
+        h.textContent = ph === 0 ? 'Each word gets numbers' : ph === 1 ? 'A new word arrives' : 'Its neighbours say what it is';
+        a.textContent = ph === 0 ? 'Words used in similar' : ph === 1 ? '“papaya” gets its own' : 'Closest: mango, banana,';
+        b.textContent = ph === 0 ? 'ways land close together.' : ph === 1 ? 'numbers, and a place.' : 'apple. So: a fruit.';
+        c.textContent = ph === 2 ? 'close in numbers' : ''; d.textContent = ph === 2 ? '= close in meaning' : '';
+        vis(ng, seg(t, 5.2, 5.8)); L.forEach(function (l, i) { vis(l, seg(t, 8.2 + i * 0.4, 8.6 + i * 0.4)); });
+      }
+    };
+  };
+
+  FIG['rag-flow'] = function (svg) {
+    view(svg, 640, 290);
+    box(svg, 20, 16, 600, 34, 'Question: “How many days of leave can I carry over?”', 'f-surf s-blu', 'tx tx-s tx-b');
+    var st = [['1  Search', 'your documents'], ['2  Pick', 'the best passages'], ['3  Add them', 'to the prompt'], ['4  Answer', 'and show the source']], B = st.map(function (s, i) { return box(svg, 20 + i * 155, 70, 135, 46, s[0] + '\n' + s[1], 'f-surf s-line', 'tx tx-s tx-b'); });
+    [0, 1, 2].forEach(function (i) { arrow(svg, 157 + i * 155, 93, 173 + i * 155, 93); });
+    var docs = [0, 1, 2, 3, 4].map(function (i) { return box(svg, 30 + i * 118, 140, 106, 34, ['Travel rules', 'Leave policy', 'IT handbook', 'Leave policy', 'Canteen menu'][i] + '\n' + ['page 2', 'section 4', 'page 9', 'section 1', 'this week'][i], 'f-surf s-line', 'tx tx-s'); });
+    var pas = box(svg, 60, 190, 520, 34, 'Leave policy, section 4: “Up to 10 unused days carry over to the next year.”', 'f-grn-l s-grn', 'tx tx-s');
+    var ans = box(svg, 60, 236, 520, 34, 'Answer: “You can carry over up to 10 days.”  [Leave policy, section 4]', 'f-blu-l s-blu', 'tx tx-s tx-b');
+    T(svg, 320, 286, 'example document and figures, for illustration', 'tx tx-s tx-mut');
+    return {
+      period: 13, still: 11.5,
+      draw: function (t) {
+        var k = t < 2.5 ? 0 : t < 5.5 ? 1 : t < 8 ? 2 : 3;
+        B.forEach(function (b, i) { b.r.setAttribute('class', i === k ? 'f-acc-l s-acc' : i < k ? 'f-blu-l s-blu' : 'f-surf s-line'); });
+        docs.forEach(function (d, i) { vis(d.g, seg(t, 0.5 + i * 0.25, 0.8 + i * 0.25) * (t > 3 && i !== 1 && i !== 3 ? 1 - 0.7 * seg(t, 3, 3.6) : 1)); d.r.setAttribute('class', t > 3.4 && (i === 1 || i === 3) ? 'f-grn-l s-grn' : 'f-surf s-line'); });
+        vis(pas.g, seg(t, 5.6, 6.2)); vis(ans.g, seg(t, 8.4, 9));
+      }
+    };
+  };
+
+  FIG['agent-steps'] = function (svg) {
+    view(svg, 640, 300);
+    box(svg, 20, 14, 600, 34, 'Goal: “Book a room for six people tomorrow at 10, and tell the team.”', 'f-surf s-blu', 'tx tx-s tx-b');
+    ['The model decides', 'A tool runs', 'The result comes back'].forEach(function (s, i) { T(svg, 120 + i * 200, 72, s, 'tx tx-s tx-b tx-mut'); });
+    var R = [['Which rooms are free?', 'calendar: search rooms', 'Room B, 8 seats, is free'], ['Book Room B', 'calendar: book 10:00', 'Booked, 10:00 to 11:00'], ['Tell the team', 'draft a message', 'Waits for you to press Send']];
+    var C = R.map(function (r, i) { return r.map(function (s, j) { return box(svg, 25 + j * 200, 84 + i * 56, 190, 42, s, j === 1 ? 'f-pur-l s-pur' : j === 2 ? 'f-grn-l s-grn' : 'f-surf s-line', 'tx tx-s' + (j === 0 ? ' tx-b' : '')); }); });
+    var done = box(svg, 170, 256, 300, 32, 'Goal met: the loop stops', 'f-blu-l s-blu', 'tx tx-s tx-b');
+    var n = T(svg, 612, 277, '', 'tx tx-s tx-b tx-acc', 'end');
+    return {
+      period: 15, still: 13.5,
+      draw: function (t) {
+        C.forEach(function (row, i) { row.forEach(function (b, j) { vis(b.g, seg(t, 0.6 + i * 3.6 + j * 1.1, 1.0 + i * 3.6 + j * 1.1)); }); });
+        n.textContent = t < 0.6 ? '' : 'step ' + Math.min(3, 1 + Math.floor((t - 0.6) / 3.6)) + ' of 3';
+        vis(done.g, seg(t, 11.6, 12.2));
+      }
+    };
+  };
+
+  FIG['adapt-three'] = function (svg) {
+    view(svg, 640, 290);
+    var K = [['Prompting', 'you change', 'the words you send', 'minutes', 'f-blu-l s-blu'], ['Retrieval', 'you change', 'the documents it reads', 'days', 'f-grn-l s-grn'], ['Fine-tuning', 'you change', 'the model’s own numbers', 'weeks, and data', 'f-pur-l s-pur']];
+    var G = K.map(function (k, i) {
+      var x = 20 + i * 207, g = E('g', {}, svg);
+      E('rect', { x: x, y: 16, width: 193, height: 258, rx: 10, 'class': 'f-surf s-line' }, g);
+      T(g, x + 96, 42, k[0], 'tx tx-b tx-big');
+      var inp = box(g, x + 16, 58, 161, 34, i === 0 ? 'a better request' : 'your request', i === 0 ? k[4] : 'f-surf s-line', 'tx tx-s');
+      var doc = box(g, x + 16, 100, 161, 34, i === 1 ? '+ passages found for it' : 'no documents added', i === 1 ? k[4] : 'f-surf s-line', 'tx tx-s' + (i === 1 ? '' : ' tx-mut'));
+      arrow(g, x + 96, 136, x + 96, 150);
+      var mod = box(g, x + 16, 152, 161, 40, i === 2 ? 'model, retrained' : 'model, unchanged', i === 2 ? k[4] : 'f-surf s-line', 'tx tx-s tx-b');
+      T(g, x + 96, 218, k[1], 'tx tx-s tx-mut'); T(g, x + 96, 236, k[2], 'tx tx-s tx-b'); var e = T(g, x + 96, 260, 'effort: ' + k[3], 'tx tx-s tx-acc');
+      return { g: g, hot: [inp, doc, mod][i], e: e };
+    });
+    return {
+      period: 12, still: 10,
+      draw: function (t) {
+        G.forEach(function (o, i) { vis(o.g, seg(t, 0.4 + i * 2.6, 1.0 + i * 2.6)); var p = seg(t, 1.2 + i * 2.6, 1.6 + i * 2.6); o.hot.r.setAttribute('stroke-width', 1 + 2.5 * p * (0.6 + 0.4 * Math.sin(t * 4))); vis(o.e, seg(t, 8.2 + i * 0.4, 8.6 + i * 0.4)); });
+      }
+    };
+  };
+
+  FIG['speech-chain'] = function (svg) {
+    view(svg, 640, 250);
+    function wave(x, cls) { var a = []; for (var i = 0; i < 14; i++) a.push(E('rect', { x: x + i * 7, y: 100, width: 4, height: 10, rx: 2, 'class': cls }, svg)); return a; }
+    var w1 = wave(20, 'f-blu'), w2 = wave(522, 'f-grn');
+    T(svg, 68, 60, 'you speak', 'tx tx-s tx-mut'); T(svg, 570, 60, 'it speaks', 'tx tx-s tx-mut');
+    var b1 = box(svg, 132, 82, 104, 46, 'speech\nto text', 'f-surf s-line', 'tx tx-s tx-b'), b2 = box(svg, 268, 82, 104, 46, 'language\nmodel', 'f-pur-l s-pur', 'tx tx-s tx-b'), b3 = box(svg, 404, 82, 104, 46, 'text\nto speech', 'f-surf s-line', 'tx tx-s tx-b');
+    arrow(svg, 120, 105, 130, 105); arrow(svg, 238, 105, 266, 105); arrow(svg, 374, 105, 402, 105); arrow(svg, 510, 105, 520, 105);
+    var q = box(svg, 90, 160, 220, 34, '“Will it rain tomorrow?”', 'f-blu-l s-blu', 'tx tx-s tx-b'), a = box(svg, 330, 160, 220, 34, '“Yes, after four o’clock.”', 'f-grn-l s-grn', 'tx tx-s tx-b');
+    T(svg, 320, 226, 'three models in a row; newer systems do it in one model (example sentences)', 'tx tx-s tx-mut');
+    return {
+      period: 11, still: 9.5,
+      draw: function (t) {
+        w1.forEach(function (r, i) { var on = t < 3 ? 1 : 0.25, h = 6 + 26 * on * Math.abs(Math.sin(t * 6 + i * 0.9)); A(r, { y: 105 - h / 2, height: h }); });
+        w2.forEach(function (r, i) { var on = t > 7.2 ? 1 : 0.1, h = 6 + 26 * on * Math.abs(Math.sin(t * 6 + i * 1.1)); A(r, { y: 105 - h / 2, height: h }); });
+        var k = t < 3 ? 0 : t < 5 ? 1 : t < 7.2 ? 2 : 3;
+        b1.r.setAttribute('class', k === 1 ? 'f-acc-l s-acc' : 'f-surf s-line'); b3.r.setAttribute('class', k === 3 ? 'f-acc-l s-acc' : 'f-surf s-line'); b2.r.setAttribute('stroke-width', k === 2 ? 3.5 : 1);
+        vis(q.g, seg(t, 3.4, 4)); vis(a.g, seg(t, 6, 6.6));
+      }
+    };
+  };
+
+  FIG['choose-flow'] = function (svg) {
+    view(svg, 640, 310);
+    var Q = [box(svg, 20, 20, 250, 40, 'Is the material confidential?', 'f-surf s-line', 'tx tx-s tx-b'), box(svg, 20, 100, 250, 40, 'Do you need exact, current facts?', 'f-surf s-line', 'tx tx-s tx-b'), box(svg, 20, 180, 250, 40, 'Is the task simple and frequent?', 'f-surf s-line', 'tx tx-s tx-b')];
+    var R = [box(svg, 350, 20, 270, 40, 'an approved tool, or a model\nyou run yourself', 'f-pur-l s-pur', 'tx tx-s'), box(svg, 350, 100, 270, 40, 'a tool that searches\nand shows its sources', 'f-grn-l s-grn', 'tx tx-s'), box(svg, 350, 180, 270, 40, 'a small, fast model', 'f-blu-l s-blu', 'tx tx-s'), box(svg, 350, 250, 270, 40, 'a large, more capable model', 'f-acc-l s-acc', 'tx tx-s')];
+    [0, 1, 2].forEach(function (i) { arrow(svg, 272, 40 + i * 80, 348, 40 + i * 80); T(svg, 310, 32 + i * 80, 'yes', 'tx tx-s tx-grn'); if (i < 2) { arrow(svg, 145, 62 + i * 80, 145, 98 + i * 80); T(svg, 166, 84 + i * 80, 'no', 'tx tx-s tx-mut'); } });
+    arrow(svg, 145, 222, 145, 270); arrow(svg, 145, 270, 348, 270); T(svg, 166, 250, 'no', 'tx tx-s tx-mut');
+    var cas = T(svg, 320, 304, '', 'tx tx-s tx-b tx-acc');
+    var P = [['a summary of a client contract', [1, 0, 0], 0], ['today’s exchange rate', [0, 1, 0], 1], ['sorting 500 support emails by topic', [0, 0, 1], 2], ['a plan for a difficult report', [0, 0, 0], 3]];
+    return {
+      period: 16, still: 15,
+      draw: function (t) {
+        var i = Math.min(3, Math.floor(t / 4)), u = t - i * 4, p = P[i], end = p[2], stop = end === 3 ? 3 : end;
+        cas.textContent = 'Example: ' + p[0];
+        Q.forEach(function (q, j) { q.r.setAttribute('class', j <= stop && u > 0.4 + j * 0.7 ? 'f-acc-l s-acc' : 'f-surf s-line'); });
+        R.forEach(function (r, j) { vis(r.g, j === end && u > 0.9 + stop * 0.7 ? 1 : 0.55); r.r.setAttribute('stroke-width', j === end && u > 0.9 + stop * 0.7 ? 3 : 1); });
+      }
+    };
+  };
+
+  FIG['myth-reality'] = function (svg) {
+    view(svg, 640, 250);
+    T(svg, 165, 34, 'What people say', 'tx tx-b tx-mut'); T(svg, 475, 34, 'What is happening', 'tx tx-b tx-mut');
+    E('rect', { x: 20, y: 50, width: 290, height: 130, rx: 10, 'class': 'f-acc-l s-acc' }, svg); E('rect', { x: 330, y: 50, width: 290, height: 130, rx: 10, 'class': 'f-grn-l s-grn' }, svg);
+    arrow(svg, 312, 115, 328, 115);
+    var M = [['“It understands me,', 'the way a person does.”', 'It predicts likely text.', 'Often useful, sometimes wrong.'], ['“It is learning', 'from our conversation.”', 'Its numbers are fixed.', 'Only the text it reads changes.'], ['“It looked that up', 'for me.”', 'Only if a search tool is attached.', 'Otherwise it writes from training.'], ['“One AI can now', 'do everything.”', 'Every system today is narrow:', 'built and tested for certain tasks.']];
+    var l1 = T(svg, 165, 108, '', 'tx tx-b'), l2 = T(svg, 165, 130, '', 'tx tx-b'), r1 = T(svg, 475, 108, '', 'tx tx-s tx-b'), r2 = T(svg, 475, 130, '', 'tx tx-s');
+    var D = M.map(function (m, i) { return E('circle', { cx: 290 + i * 20, cy: 210, r: 5, 'class': 'f-mut-l' }, svg); });
+    return {
+      period: 16, still: 3,
+      draw: function (t) {
+        var i = Math.min(3, Math.floor(t / 4)), u = t - i * 4, m = M[i];
+        l1.textContent = m[0]; l2.textContent = m[1]; r1.textContent = m[2]; r2.textContent = m[3];
+        vis(l1, seg(u, 0.2, 0.6)); vis(l2, seg(u, 0.2, 0.6)); vis(r1, seg(u, 1.6, 2.0)); vis(r2, seg(u, 1.9, 2.3));
+        D.forEach(function (d, j) { d.setAttribute('class', j === i ? 'f-acc' : 'f-mut-l'); });
+      }
+    };
+  };
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.anim[data-anim]').forEach(function (fig) {
     var make = FIG[fig.getAttribute('data-anim')];
