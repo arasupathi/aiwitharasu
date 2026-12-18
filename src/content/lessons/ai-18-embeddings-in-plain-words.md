@@ -1,7 +1,7 @@
 ---
 title: "Embeddings: how a machine captures meaning"
 description: "A word, a sentence or a picture can be turned into a list of numbers so that similar meanings land close together. What an embedding is, how closeness is measured, what it makes possible, and a worked example by hand."
-number: 18
+number: 17
 stage: 1
 date: 2026-12-18
 ---

@@ -1,7 +1,7 @@
 ---
 title: "From chatbots to agents: AI that uses tools"
 description: "A chatbot answers. An agent takes steps: it decides what to do, uses a tool, looks at the result and decides again. What tools are, how the loop works, why errors add up, and where a person must stay in control."
-number: 20
+number: 19
 stage: 1
 date: 2026-12-18
 ---

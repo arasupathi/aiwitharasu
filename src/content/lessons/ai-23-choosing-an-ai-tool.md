@@ -1,7 +1,7 @@
 ---
 title: "Choosing an AI tool or model"
 description: "A practical way to pick: start from the task, ask where your data will go, decide whether you need current facts, match the size of the model to the job, and test on your own examples before you commit."
-number: 23
+number: 22
 stage: 1
 date: 2026-12-18
 ---
@@ -29,7 +29,7 @@ Most people start with the first two. The last two matter once you are building 
 
 **2. Where will the data go?** Whatever you type into a cloud service is sent to its maker (lesson 1.13). Before using one for anything private, find out three things from its terms: is your content kept, is it used to train future models, and who can see it? Paid plans for organisations often give stronger promises than personal ones, and a model you run yourself sends nothing anywhere. If you work for an employer, the answer to this question is usually already written down: use what has been approved.
 
-**3. Do you need facts that are exact or current?** A plain language model writes from what it learned, up to its training date. For today's prices, a recent event or your own documents, choose a tool that **searches and shows its sources**, or one that reads the documents you give it (lesson 1.19).
+**3. Do you need facts that are exact or current?** A plain language model writes from what it learned, up to its training date. For today's prices, a recent event or your own documents, choose a tool that **searches and shows its sources**, or one that reads the documents you give it (lesson 1.18).
 
 **4. How hard is the task, and how often will you do it?** Models come in families of sizes (lesson 1.11). A large model reasons better and costs more per token. A small one is faster and cheaper and is enough for sorting, extracting and short summaries. For a task done ten times, the difference is nothing. For one done a million times, it decides the bill.
 

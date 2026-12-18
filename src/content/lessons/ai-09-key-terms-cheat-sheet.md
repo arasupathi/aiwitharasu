@@ -1,18 +1,18 @@
 ---
 title: "Key terms cheat sheet, and the life of an AI project"
 description: "Every important term from Stage 1 in one place, grouped by topic and explained in one line each, plus the six steps every AI project goes through, from defining the problem to monitoring the model in use."
-number: 16
+number: 24
 stage: 1
 date: 2026-11-28
 ---
 
-This page pulls the first fifteen lessons of Stage 1 together. First, the life cycle that connects all the ideas; then a cheat sheet of the terms, grouped by topic, to come back to whenever a word is unfamiliar. For even more terms, see the full [glossary](/glossary/).
+This page pulls Stage 1 together. First, the life cycle that connects all the ideas; then a cheat sheet of the terms, grouped by topic, to come back to whenever a word is unfamiliar. For even more terms, see the full [glossary](/glossary/).
 
 <figure class="lesson-video" style="margin:1.5rem 0">
 <video controls preload="none" playsinline poster="/video/life-of-an-ai-project.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
 <source src="/video/life-of-an-ai-project.mp4" type="video/mp4">
 </video>
-<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on the six steps every AI project goes through, and a review of Stage 1. The lesson below covers the same ground in more depth.</figcaption>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on the six steps every AI project goes through, and a review of Stage 1. The lesson below covers the same ground in more depth. The video calls this lesson 1.16, its number when it was recorded; it is now lesson 1.24.</figcaption>
 </figure>
 
 ## The life of an AI project
@@ -138,7 +138,7 @@ You now have the vocabulary and the big ideas. From here, the roadmap goes:
 
 ### Inside today's AI products
 
-These terms come from the lessons after this one, 1.17 to 1.24.
+These terms come from lessons 1.16 to 1.23.
 
 | Term | One-line meaning |
 |---|---|
@@ -160,4 +160,4 @@ These terms come from the lessons after this one, 1.17 to 1.24.
 2. What is the difference between a parameter and a hyperparameter?
 3. Pick five terms from the cheat sheet and explain each one to a friend in a single sentence, without looking.
 
-Next: **AI in everyday life**: where AI already works, mostly out of sight.
+That completes Stage 1. Next, Stage 2 begins with **Start here: how to use this Python course**.

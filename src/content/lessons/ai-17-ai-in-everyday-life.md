@@ -1,7 +1,7 @@
 ---
 title: "AI in everyday life: where it already works"
 description: "Most of the AI you use never shows a chat box. A tour of the models behind an ordinary day, how to tell predictive AI from generative AI, and one online order followed from search to delivery."
-number: 17
+number: 16
 stage: 1
 date: 2026-12-18
 ---
@@ -65,7 +65,7 @@ Follow a single purchase and count the models. The details differ from shop to s
 3. **You read "summary of 2,000 reviews".** A language model wrote that summary. *Generative.*
 4. **You pay.** A fraud model scores the payment before it is accepted. *Predictive.*
 5. **The site promises delivery on Thursday.** A model estimated the time from past deliveries, the same task as the project in lesson 4.11. *Predictive.*
-6. **You ask the help chat where your parcel is.** A language model drafts the answer, using your order record. *Generative, with retrieval (lesson 1.19).*
+6. **You ask the help chat where your parcel is.** A language model drafts the answer, using your order record. *Generative, with retrieval (lesson 1.18).*
 
 Six models, of which you spoke to one. Five of them made a prediction; four of those you never saw.
 

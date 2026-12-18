@@ -97,4 +97,4 @@ A practical way to begin tomorrow: write down what you did at work last week as 
 3. A manager proposes that an AI tool should send replies to customer complaints without anyone reading them first. Which of the two questions should worry them, and what would you suggest instead?
 4. Why does it still make sense to learn a task that a tool can already do?
 
-Next: **Key terms and the life of an AI project**, a review of the lessons so far.
+Next: **AI in everyday life**: where AI already works, mostly out of sight.

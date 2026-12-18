@@ -1,7 +1,7 @@
 ---
 title: "Pictures, voice and video: how AI makes media"
 description: "Lesson 1.10 covered text. This one covers the rest: how an image generator turns noise into a picture, how machines hear and speak, why video is harder, and how to live with media that can be faked."
-number: 22
+number: 21
 stage: 1
 date: 2026-12-18
 ---
@@ -44,7 +44,7 @@ A video is a sequence of pictures, typically 24 or more for each second. Generat
 
 ## One model for several kinds of input
 
-A **multimodal** model accepts more than one kind of content. You can give it a photo of a receipt and ask for the total, or a chart and ask what it shows. Inside, the picture is cut into patches and each patch becomes an embedding (lesson 1.18), so that pictures and words end up as the same kind of numbers and the model can work on both together. [Lesson 6.15](/learn/llm-17-multimodal-models/) shows how.
+A **multimodal** model accepts more than one kind of content. You can give it a photo of a receipt and ask for the total, or a chart and ask what it shows. Inside, the picture is cut into patches and each patch becomes an embedding (lesson 1.17), so that pictures and words end up as the same kind of numbers and the model can work on both together. [Lesson 6.15](/learn/llm-17-multimodal-models/) shows how.
 
 ## Living with media that can be faked
 

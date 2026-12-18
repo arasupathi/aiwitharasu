@@ -77,7 +77,7 @@ A **confusion matrix** lays this out as a small table:
 
 ## After launch: drift
 
-The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.16).
+The world changes. Prices rise, customers behave differently, new kinds of fraud appear. A model trained on last year's data slowly becomes less accurate. This is called **drift**, and it is why models are **monitored** after launch and **retrained** from time to time (lesson 1.24).
 
 ## A worked example: scoring a spam filter
 

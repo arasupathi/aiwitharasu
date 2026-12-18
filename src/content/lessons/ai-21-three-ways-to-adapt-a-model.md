@@ -1,7 +1,7 @@
 ---
 title: "Three ways to adapt a model: prompting, retrieval, fine-tuning"
 description: "A general model has to be fitted to your task. There are three ways to do it: change the words you send, change the documents it reads, or change the model itself. What each one does, what it costs, and the order to try them in."
-number: 21
+number: 20
 stage: 1
 date: 2026-12-18
 ---
@@ -21,7 +21,7 @@ There are three ways to adapt a model, and they differ in what they change.
 | **Good for** | Tone, format, role, steps to follow | Facts: private, detailed or recent | A consistent style or skill that instructions cannot pin down |
 | **What you need** | Clear writing and a few examples | Your documents, and a search system | Hundreds or thousands of good example answers |
 | **When the facts change** | Rewrite the prompt | Update the document | Train again |
-| **Covered in** | Lessons 1.13 and 6.7 | Lessons 1.19 and Stage 10 | Lesson 6.11 |
+| **Covered in** | Lessons 1.13 and 6.7 | Lessons 1.18 and Stage 10 | Lesson 6.11 |
 
 **Prompting** is what lesson 1.13 taught: say what you want, for whom, in what shape, and show an example. Products do the same thing at larger scale with a **system prompt** (lesson 1.10): a page of standing instructions sent with every request.
 

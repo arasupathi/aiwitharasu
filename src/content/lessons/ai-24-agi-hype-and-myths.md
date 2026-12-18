@@ -1,7 +1,7 @@
 ---
 title: "AGI, hype and myths: what AI is not"
 description: "Does it understand? Is it conscious? Is human-level AI around the corner? What can and cannot be said about the biggest claims, six common myths set against what is actually happening, and a way to read a dramatic headline."
-number: 24
+number: 23
 stage: 1
 date: 2026-12-18
 ---
@@ -51,7 +51,7 @@ So the words alone are not evidence. Beyond that, honesty requires admitting a l
 | "It is learning from me as we talk." | Its parameters are fixed when training ends. Within a conversation only the text in its context window changes. Products that remember you do so by saving notes and showing them to the model again. |
 | "It looked that up." | A plain model writes from training. It searches only if the product gives it a search tool, and then it shows sources. |
 | "It is objective, because it is a machine." | It learned from human text and human decisions, and repeats their patterns (lesson 1.12). |
-| "Bigger models are better at everything." | Larger models are more capable on average. They still fail, and for many tasks a small one is enough (lesson 1.23). |
+| "Bigger models are better at everything." | Larger models are more capable on average. They still fail, and for many tasks a small one is enough (lesson 1.22). |
 | "It will replace all jobs soon." | It changes tasks inside jobs, at different speeds in different work (lesson 1.15). Nobody knows the pace. |
 | "It is just autocomplete, so it is useless." | It is next-token prediction, and that turns out to be enough for a great deal of useful work. Both halves of the sentence are true. |
 
@@ -94,4 +94,4 @@ What survives is still interesting: a model can now answer written medical quest
 3. Someone says, "It is just autocomplete." What is right about that, and what does it leave out?
 4. Find a recent headline about AI and put it through the five steps of the worked example.
 
-That completes Stage 1. Next, Stage 2 begins with **Start here: how to use this Python course**.
+Next: **Key terms and the life of an AI project**, the review of this stage.

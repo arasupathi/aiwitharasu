@@ -1,7 +1,7 @@
 ---
 title: "Answering from your own documents: RAG in plain words"
 description: "How a chat assistant can answer from your files and show where the answer came from: the search step, the passages added to the prompt, what it fixes, where it still fails, and one question followed through."
-number: 19
+number: 18
 stage: 1
 date: 2026-12-18
 ---
@@ -21,7 +21,7 @@ Recall from lesson 1.10 that a model can use only what is in its **context windo
 **Before any question: prepare the documents.** This is done once, and again when documents change.
 
 1. Split each document into passages of a few paragraphs, called **chunks**.
-2. Turn every chunk into an embedding (lesson 1.18).
+2. Turn every chunk into an embedding (lesson 1.17).
 3. Store the chunks and their embeddings in a database built for this, a **vector database**.
 
 **At each question: retrieve, then generate.**
