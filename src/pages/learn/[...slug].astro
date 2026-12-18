@@ -10,13 +10,18 @@ import { stageColours } from '../../lib/course.js';
 export async function getStaticPaths() {
   const lessons = (await getCollection('lessons', ({ data }) => !data.draft))
     .sort((a, b) => a.data.stage - b.data.stage || a.data.number - b.data.number);
-  return lessons.map((lesson, i) => ({
+  const pages = lessons.map((lesson, i) => ({
     params: { slug: lesson.id },
-    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] },
+    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1], quizPage: false },
   }));
+  // Stage 1 quizzes sit on their own page, /learn/<lesson>/quiz/, built from this same file.
+  const quizPages = pages
+    .filter((p) => p.props.lesson.data.stage === 1 && quizzes[p.props.lesson.id])
+    .map((p) => ({ params: { slug: `${p.props.lesson.id}/quiz` }, props: { ...p.props, quizPage: true } }));
+  return [...pages, ...quizPages];
 }
 
-const { lesson, prev, next } = Astro.props;
+const { lesson, prev, next, quizPage } = Astro.props;
 const { Content, headings } = await render(lesson);
 const toc = headings.filter((h) => h.depth === 2);
 const stage = stages.find((s) => s.number === lesson.data.stage);
@@ -26,6 +31,8 @@ const date = lesson.data.date.toLocaleDateString('en-GB', { day: 'numeric', mont
 const minutes = (l) => Math.max(1, Math.round(((l.body ?? '').split(/\s+/).filter(Boolean).length) / 200));
 const mins = minutes(lesson);
 const quiz = quizzes[lesson.id];
+// Stage 1 quizzes sit on their own page, /learn/<lesson>/quiz/. Other stages keep the quiz under the lesson.
+const quizOnOwnPage = lesson.data.stage === 1;
 const quizJson = quiz ? JSON.stringify(quiz).replace(/</g, '\\u003c') : '';
 const nextLabel = next ? `${next.data.stage}.${next.data.number}` : '';
 const place = placeOf(lesson.id);
@@ -38,9 +45,39 @@ const secIds = place ? place.section.lessons : [lesson.id];
 const secPos = secIds.indexOf(lesson.id) + 1;
 const secNum = place ? place.stage.sections.indexOf(place.section) + 1 : 1;
 const crumbs = [{ label: 'Learn', href: '/learn/' }, { label: `Stage ${lesson.data.stage}`, href: `/learn/stage-${lesson.data.stage}/` }, { label: lesson.data.title }];
+const quizCrumbs = [{ label: 'Learn', href: '/learn/' }, { label: `Stage ${lesson.data.stage}`, href: `/learn/stage-${lesson.data.stage}/` }, { label: lesson.data.title, href: `/learn/${lesson.id}/` }, { label: 'Quiz' }];
+const need = quiz ? Math.ceil(quiz.length * 0.8) : 0;
 const arrowL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
 const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 ---
+{quizPage ? (
+<Base title={`Quiz: ${lesson.data.title}`} description={`${quiz.length} questions on lesson ${label}, ${lesson.data.title}.`} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: quiz for ${lesson.data.title}`} stage={lesson.data.stage} crumbs={quizCrumbs}>
+  <article class="lesson col" style={`--c:${colour}`}>
+    <a class="ls-back" href={`/learn/${lesson.id}/`}>← Back to lesson {label}</a>
+    <header class="card lesson-head">
+      <span class="kick">Quiz · Lesson {label}</span>
+      <h1>{lesson.data.title}</h1>
+      <p class="lead">{quiz.length} questions. Score {need} or more to complete the lesson. You can try as often as you like.</p>
+    </header>
+    <section class="quiz" data-quiz-id={lesson.id} aria-labelledby="quiz-title">
+      <div class="quiz-head"><h2 id="quiz-title">Check your understanding</h2><span class="quiz-best" hidden></span></div>
+      <p class="muted">Pick one answer for each question. The explanation appears as soon as you answer. Stuck? Ask Chitti for a hint.</p>
+      <div class="quiz-list"></div>
+      <div class="quiz-result" hidden></div>
+      <script type="application/json" is:inline set:html={quizJson}></script>
+    </section>
+    <script is:inline src="/site/quiz.js" defer></script>
+    <p><a class="ls-back" href={`/learn/${lesson.id}/`}>← Read lesson {label} again</a></p>
+    {next && (
+      <a class="next-card" href={`/learn/${next.id}/`}>
+        <span class="eyebrow">Up next · Lesson {nextLabel}{next.data.stage !== lesson.data.stage && nextStage ? ` · starts Stage ${nextStage.number}: ${nextStage.title}` : ''}</span>
+        <strong>{next.data.title}</strong>
+        <span class="muted">{next.data.description}</span>
+      </a>
+    )}
+  </article>
+</Base>
+) : (
 <Base title={lesson.data.title} description={lesson.data.description} image={`/og/stage-${lesson.data.stage}.jpg`} imageAlt={`AI with Arasu, Stage ${lesson.data.stage}: ${lesson.data.title}`} stage={lesson.data.stage} crumbs={crumbs} bodyClass="has-lessonbar">
   <article class="lesson col" style={`--c:${colour}`}>
     <a class="ls-back" href={`/learn/stage-${lesson.data.stage}/${place ? `#section-${secNum}` : ''}`}>← Stage {lesson.data.stage}{place && ` / ${place.section.title}`}</a>
@@ -82,7 +119,17 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
       <h2 id="recap-title">In short</h2>
       <p>{lesson.data.description}</p>
     </section>
-    {quiz && (
+    {quiz && quizOnOwnPage && (
+      <section class="quiz quiz-cta" data-quiz-link={lesson.id} aria-labelledby="quiz-title">
+        <div class="quiz-head"><h2 id="quiz-title">Check your understanding</h2><span class="quiz-best" hidden></span></div>
+        <p class="muted">{quiz.length} questions on the next page. Score {Math.ceil(quiz.length * 0.8)} or more to complete this lesson.</p>
+        <p style="margin-top:14px"><a class="btn-dark" href={`/learn/${lesson.id}/quiz/`}>Take the quiz <span aria-hidden="true">→</span></a></p>
+        <script is:inline>
+          (function () { try { var b = document.querySelector('.quiz-cta'), s = JSON.parse(localStorage.getItem('aiwa:quiz') || '{}')[b.getAttribute('data-quiz-link')], n = b.querySelector('.quiz-best'); if (s && n) { n.hidden = false; n.textContent = 'Your best so far: ' + s.best + ' / ' + s.total; } } catch (e) { /* storage blocked */ } })();
+        </script>
+      </section>
+    )}
+    {quiz && !quizOnOwnPage && (
       <section class="quiz" data-quiz-id={lesson.id} aria-labelledby="quiz-title">
         <div class="quiz-head"><h2 id="quiz-title">Check your understanding</h2><span class="quiz-best" hidden></span></div>
         <p class="muted">{quiz.length} quick questions. Score {Math.ceil(quiz.length * 0.8)} or more to complete this lesson. Stuck? Ask Chitti for a hint.</p>
@@ -113,3 +160,4 @@ const arrowR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 
     </div>
   </nav>
 </Base>
+)}
