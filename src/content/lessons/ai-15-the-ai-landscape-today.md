@@ -10,6 +10,13 @@ News about AI is a stream of company names, model names and version numbers, and
 
 Names in this lesson were checked on 12 December 2026. Treat them as examples of each kind, not as a ranking.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/the-ai-landscape.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/the-ai-landscape.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on who builds what in AI: the five layers, open and closed models, and where the money goes. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Five layers
 
 When you type a question into a chat assistant, it passes through several layers, and each is a business of its own.

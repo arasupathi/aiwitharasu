@@ -10,6 +10,13 @@ date: 2026-12-12
 
 This lesson gives you a way to answer that for your own work. It makes no forecasts. Nobody knows how fast things will change, and anyone who gives you a date and a percentage is guessing.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/ai-at-work.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/ai-at-work.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on why AI changes tasks before jobs, three zones for sorting tasks, and what is worth learning. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## A job is a bundle of tasks
 
 Take an accountant. In a week she records transactions, checks them against bank statements, writes emails to clients, explains a tax rule to someone anxious, notices that a set of figures looks wrong, and decides what to tell a client who wants to do something unwise.

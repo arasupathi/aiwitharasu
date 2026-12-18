@@ -10,6 +10,13 @@ date: 2026-12-08
 
 You do not need mathematics beyond percentages for any of this.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/how-to-judge-an-ai-claim.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/how-to-judge-an-ai-claim.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on accuracy and base rates, benchmarks, demos, and six questions for any AI claim. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## "95% accurate" depends on what is rare
 
 Take a test for an illness, and suppose it is good:

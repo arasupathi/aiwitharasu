@@ -8,6 +8,13 @@ date: 2026-11-28
 
 Chat assistants, writing tools and coding assistants are built on **large language models (LLMs)**. They can seem almost magical, but the core mechanism is surprisingly simple to describe. This lesson gives you the whole picture in plain language; [Stage 6](/learn/how-llms-are-trained/) goes inside each part.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/generative-ai-and-llms.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/generative-ai-and-llms.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five and a half minutes on how a chat assistant produces an answer: tokens, next-token prediction and the context window. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## What is a large language model?
 
 An LLM is a deep neural network (a **transformer**, lesson 1.8) trained on a huge amount of text to do one thing: **predict what comes next**. "Large" refers to its size: billions of parameters (the adjustable numbers inside it, explained in lesson 6.5), trained on a large share of the public text that exists, using enormous computing power.

@@ -8,6 +8,13 @@ date: 2026-11-28
 
 This page pulls Stage 1 together. First, the life cycle that connects all the ideas; then a cheat sheet of the terms, grouped by topic, to come back to whenever a word is unfamiliar. For even more terms, see the full [glossary](/glossary/).
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/life-of-an-ai-project.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/life-of-an-ai-project.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on the six steps every AI project goes through, and a review of Stage 1. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## The life of an AI project
 
 Every AI project, from a small spam filter to a large language model, goes round the same cycle.

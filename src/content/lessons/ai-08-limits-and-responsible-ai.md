@@ -8,6 +8,13 @@ date: 2026-11-28
 
 AI systems are powerful and genuinely useful. They also fail in ways that are easy to miss, precisely because the output often looks confident and polished. Knowing the main failure modes is part of using AI well, whether you are building it or just using it.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/limits-and-responsible-ai.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/limits-and-responsible-ai.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about five minutes on where AI goes wrong: bias, made-up answers, privacy and security, and how to use it responsibly. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Bias: models learn what the data shows
 
 A model learns patterns from its training data, including patterns we would not choose. If one group is rare in the data, or past decisions in the data were unfair, the model repeats that.

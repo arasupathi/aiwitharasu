@@ -10,6 +10,13 @@ Most people's first contact with AI is a chat assistant. It can draft, summarise
 
 This lesson is about habits, not tricks. The products change every few months; these habits have stayed useful through all of them.
 
+<figure class="lesson-video" style="margin:1.5rem 0">
+<video controls preload="none" playsinline poster="/video/using-ai-tools-well.jpg" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#0a0f2c">
+<source src="/video/using-ai-tools-well.mp4" type="video/mp4">
+</video>
+<figcaption style="font-size:.9rem;line-height:1.5;opacity:.75;margin-top:.6rem">Video: about four and a half minutes on asking clearly, treating the first answer as a draft, what to check and what never to paste in. The lesson below covers the same ground in more depth.</figcaption>
+</figure>
+
 ## Why the wording of a request matters
 
 Recall from lesson 1.10 what a language model does: it continues text with what is likely to come next. Your request is the start of that text. A vague start can be continued in thousands of reasonable ways, and the model has to pick one without knowing which you wanted.
