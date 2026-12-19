@@ -1034,6 +1034,105 @@
     };
   };
 
+  /* ---------- maths stage: matrices ---------- */
+  function mtx(svg, x, y, M, cw, ch, hcls) {
+    var R = M.length, C = M[0].length, w = C * cw, h = R * ch, hl = [], tx = [], r, c;
+    for (r = 0; r < R; r++) { hl.push([]); for (c = 0; c < C; c++) hl[r].push(E('rect', { x: x + c * cw + 2, y: y + r * ch + 2, width: cw - 4, height: ch - 4, rx: 5, 'class': hcls || 'f-blu-l', opacity: 0 }, svg)); }
+    E('path', { d: 'M' + (x + 3) + ',' + (y - 2) + ' h-7 v' + (h + 4) + ' h7', 'class': 's-ink', fill: 'none', 'stroke-width': 1.8 }, svg);
+    E('path', { d: 'M' + (x + w - 3) + ',' + (y - 2) + ' h7 v' + (h + 4) + ' h-7', 'class': 's-ink', fill: 'none', 'stroke-width': 1.8 }, svg);
+    for (r = 0; r < R; r++) { tx.push([]); for (c = 0; c < C; c++) tx[r].push(T(svg, x + c * cw + cw / 2, y + r * ch + ch / 2 + 5, String(M[r][c]).replace('-', '\u2212'), 'tx tx-b')); }
+    return { hl: hl, tx: tx, w: w, h: h };
+  }
+
+  FIG['mat-table'] = function (svg) {
+    view(svg, 640, 290);
+    var M = [[1200, 3, 10], [1000, 2, 4], [800, 2, 20], [1500, 4, 2]], x = 120, y = 70, cw = 78, ch = 42, r, c;
+    var rowH = E('rect', { x: x - 2, y: y + ch, width: 3 * cw + 4, height: ch, rx: 6, 'class': 'f-blu-l', opacity: 0 }, svg);
+    var colH = E('rect', { x: x + 2 * cw, y: y - 2, width: cw, height: 4 * ch + 4, rx: 6, 'class': 'f-acc-l', opacity: 0 }, svg);
+    var m = mtx(svg, x, y, M, cw, ch, 'f-grn-l');
+    ['area', 'bedrooms', 'age'].forEach(function (h, i) { T(svg, x + i * cw + cw / 2, y - 14, h, 'tx tx-s tx-mut'); });
+    for (r = 0; r < 4; r++) T(svg, x - 16, y + r * ch + ch / 2 + 5, 'house ' + (r + 1), 'tx tx-s tx-mut', 'end');
+    T(svg, x + 1.5 * cw, y + 4 * ch + 28, '4 rows \u00d7 3 columns: a 4 \u00d7 3 matrix', 'tx tx-s');
+    var a1 = T(svg, 400, 110, 'One row = one house', 'tx tx-b tx-blu', 'start'), a2 = T(svg, 400, 132, 'the vector (1000, 2, 4)', 'tx', 'start');
+    var b1 = T(svg, 400, 110, 'One column = one feature', 'tx tx-b tx-acc', 'start'), b2 = T(svg, 400, 132, 'every house\u2019s age', 'tx', 'start');
+    var c1 = T(svg, 400, 110, 'One entry: row 2, column 3', 'tx tx-b tx-grn', 'start'), c2 = T(svg, 400, 132, 'written a\u2082\u2083 = 4', 'tx', 'start');
+    return {
+      period: 12, still: 9.5,
+      draw: function (t) {
+        var A = seg(t, 0.5, 1) * (1 - seg(t, 3.6, 4)), B = seg(t, 4.2, 4.7) * (1 - seg(t, 7.6, 8)), C = seg(t, 8.2, 8.7);
+        vis(rowH, A); vis(a1, A); vis(a2, A); vis(colH, B); vis(b1, B); vis(b2, B); vis(m.hl[1][2], C); vis(c1, C); vis(c2, C);
+      }
+    };
+  };
+
+  FIG['mat-vec'] = function (svg) {
+    view(svg, 640, 290);
+    var cw = 46, ch = 46, y = 60;
+    var A = mtx(svg, 70, y, [[2, 1], [1, 3]], cw, ch, 'f-blu-l'), V = mtx(svg, 200, y, [[1], [2]], cw, ch, 'f-acc-l');
+    T(svg, 275, y + ch + 5, '=', 'tx tx-b tx-big');
+    var Rm = mtx(svg, 305, y, [[4], [7]], cw, ch, 'f-grn-l');
+    T(svg, 116, y - 16, 'matrix', 'tx tx-s tx-mut'); T(svg, 223, y - 16, 'vector', 'tx tx-s tx-mut'); T(svg, 328, y - 16, 'result', 'tx tx-s tx-mut');
+    var l1 = T(svg, 70, 205, 'Row 1 \u00b7 vector:  2 \u00d7 1 + 1 \u00d7 2 = 4', 'tx tx-b', 'start'), l2 = T(svg, 70, 235, 'Row 2 \u00b7 vector:  1 \u00d7 1 + 3 \u00d7 2 = 7', 'tx tx-b', 'start');
+    T(svg, 410, 80, 'Each row of the matrix', 'tx tx-s', 'start'); T(svg, 410, 98, 'is dotted with the vector.', 'tx tx-s', 'start');
+    T(svg, 410, 126, 'Two rows in, so two', 'tx tx-s', 'start'); T(svg, 410, 144, 'numbers come out.', 'tx tx-s', 'start');
+    return {
+      period: 11, still: 9,
+      draw: function (t) {
+        var p1 = seg(t, 0.6, 1.1), p2 = seg(t, 4.2, 4.7), on1 = p1 * (1 - p2), d1 = seg(t, 2.4, 2.9), d2 = seg(t, 6, 6.5), end = seg(t, 8, 8.5);
+        vis(A.hl[0][0], on1); vis(A.hl[0][1], on1); vis(A.hl[1][0], p2 * (1 - end)); vis(A.hl[1][1], p2 * (1 - end));
+        vis(V.hl[0][0], Math.max(on1, p2) * (1 - end)); vis(V.hl[1][0], Math.max(on1, p2) * (1 - end));
+        vis(l1, p1); vis(l2, p2); vis(Rm.tx[0][0], d1); vis(Rm.hl[0][0], d1 * (1 - p2) + end); vis(Rm.tx[1][0], d2); vis(Rm.hl[1][0], d2);
+      }
+    };
+  };
+
+  FIG['mat-mul'] = function (svg) {
+    view(svg, 640, 290);
+    var cw = 46, ch = 46, y = 50, a = [[1, 2], [3, 4]], b = [[5, 6], [7, 8]], cc = [[19, 22], [43, 50]];
+    var A = mtx(svg, 40, y, a, cw, ch, 'f-blu-l'), B = mtx(svg, 165, y, b, cw, ch, 'f-acc-l');
+    T(svg, 284, y + ch + 5, '=', 'tx tx-b tx-big');
+    var C = mtx(svg, 312, y, cc, 54, ch, 'f-grn-l');
+    T(svg, 86, y - 16, 'A', 'tx tx-b tx-blu'); T(svg, 211, y - 16, 'B', 'tx tx-b tx-acc'); T(svg, 366, y - 16, 'A \u00d7 B', 'tx tx-b tx-grn');
+    var cap = T(svg, 40, 195, '', 'tx tx-b', 'start'), calc = T(svg, 40, 225, '', 'tx tx-b tx-big', 'start');
+    T(svg, 450, 80, 'Row from A,', 'tx tx-s', 'start'); T(svg, 450, 98, 'column from B,', 'tx tx-s', 'start'); T(svg, 450, 116, 'dot product.', 'tx tx-s', 'start');
+    return {
+      period: 16, still: 15,
+      draw: function (t) {
+        var k = Math.min(3, Math.floor(t / 3.5)), lt = t - k * 3.5, i = k >> 1, j = k & 1, r, c, done = t >= 14;
+        for (r = 0; r < 2; r++) for (c = 0; c < 2; c++) {
+          vis(A.hl[r][c], !done && r === i ? 1 : 0); vis(B.hl[r][c], !done && c === j ? 1 : 0);
+          var idx = r * 2 + c, shown = idx < k || (idx === k && lt > 1.6) || done;
+          vis(C.tx[r][c], shown ? 1 : 0); vis(C.hl[r][c], !done && idx === k && lt > 1.6 ? 1 : 0);
+        }
+        cap.textContent = done ? 'Every entry is one row \u00b7 one column.' : 'Row ' + (i + 1) + ' of A \u00b7 column ' + (j + 1) + ' of B';
+        calc.textContent = done ? '' : a[i][0] + ' \u00d7 ' + b[0][j] + ' + ' + a[i][1] + ' \u00d7 ' + b[1][j] + ' = ' + cc[i][j];
+      }
+    };
+  };
+
+  FIG['mat-transform'] = function (svg) {
+    view(svg, 640, 290);
+    var P = plane(svg, 50, 258, 42, 0, 5, 0, 5);
+    var sq = E('polygon', { 'class': 'f-grn-l s-grn', 'stroke-width': 1.6, opacity: 0.85 }, svg);
+    var e1 = dynArrow(svg, 's-blu', 3.2), e2 = dynArrow(svg, 's-acc', 3.2);
+    mtx(svg, 372, 40, [[2, 1], [1, 3]], 40, 34);
+    T(svg, 345, 79, 'A =', 'tx tx-b', 'end');
+    var l1 = T(svg, 330, 150, '(1, 0) lands on (2, 1): column 1', 'tx tx-s tx-blu', 'start'), l2 = T(svg, 330, 174, '(0, 1) lands on (1, 3): column 2', 'tx tx-s tx-acc', 'start');
+    var l3 = T(svg, 330, 212, '', 'tx tx-b tx-grn', 'start'), l4 = T(svg, 330, 234, 'The determinant of A is 5.', 'tx tx-s', 'start');
+    function mp(x, y, s) { return P(lerp(x, 2 * x + y, s), lerp(y, x + 3 * y, s)); }
+    return {
+      period: 12, still: 8,
+      draw: function (t) {
+        var s = ease(seg(t, 2, 6)) * (1 - ease(seg(t, 10.5, 12)));
+        var pts = [mp(0, 0, s), mp(1, 0, s), mp(1, 1, s), mp(0, 1, s)];
+        sq.setAttribute('points', pts.map(function (q) { return q[0] + ',' + q[1]; }).join(' '));
+        e1.set(pts[0], pts[1]); e2.set(pts[0], pts[3]);
+        vis(l1, seg(t, 5.5, 6.2)); vis(l2, seg(t, 5.5, 6.2)); vis(l4, seg(t, 7, 7.6));
+        l3.textContent = 'area of the green shape: ' + f1(1 + 4 * s);
+      }
+    };
+  };
+
   FIG['meaning-map'] = function (svg) {
     view(svg, 640, 290);
     E('rect', { x: 20, y: 20, width: 380, height: 250, rx: 10, 'class': 'f-surf s-line' }, svg);
