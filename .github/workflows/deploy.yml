@@ -7,9 +7,11 @@ name: Deploy to GitHub Pages
 #   - name: Install, build, and upload your site
 #     uses: withastro/action@v6
 
+# Publishing is switched off while the repository is private: this runs only when started by hand.
+# To publish on every upload again, add back under 'on:':
+#   push:
+#     branches: [ main ]
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
