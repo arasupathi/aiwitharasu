@@ -1,14 +1,14 @@
 ---
 title: "Probability: measuring chance"
 description: "Probability is a number from 0 (impossible) to 1 (certain) that says how likely something is. ML models rarely say \"yes\" or \"no\"; they say \"spam with probability 0.93\"."
-number: 10
+number: 11
 stage: 3
 date: 2026-11-27
 ---
 
 Probability is a number from 0 (impossible) to 1 (certain) that says how likely something is. ML models rarely say "yes" or "no"; they say "spam with probability 0.93".
 
-### 8.1 The basic rule
+### The basic rule
 
 When all outcomes are equally likely:
 
@@ -22,7 +22,7 @@ $$
 - **AND, for independent events** (one doesn't affect the other): multiply. Two coins both heads = 1/2 × 1/2 = 1/4.
 - **OR:** P(A or B) = P(A) + P(B) − P(A and B). Subtract the overlap so it isn't counted twice. From a pack of 52 cards, P(king or heart) = 4/52 + 13/52 − 1/52 = 16/52 = 4/13.
 
-### 8.2 Counting
+### Counting
 
 - **Factorial:** n! = n × (n − 1) × … × 1. The number of ways to arrange 4 books on a shelf is 4! = 24.
 - **Combinations:** the number of ways to choose r items from n, when order doesn't matter.
@@ -35,7 +35,7 @@ Choosing 2 students from 5 for a team: 5! ÷ (2! × 3!) = 120 ÷ 12 = 10 ways.
 
 <figure class="anim3d" data-anim3d="dice-joint-3d" aria-label="A six by six grid of equal bars, one for each outcome of rolling two dice. For each possible sum from 2 to 12 in turn, the bars with that sum rise and change colour. They always lie along a diagonal, and the diagonal for 7 is the longest."><figcaption>Two dice, 36 equally likely outcomes. Drag to turn it. To find the probability of a sum, count the raised bars and divide by 36. The outcomes for one sum always form a diagonal.</figcaption></figure>
 
-### 8.3 Conditional probability
+### Conditional probability
 
 P(A | B) means "the probability of A, given that we know B happened". The bar | reads "given".
 
@@ -57,7 +57,7 @@ $$
 
 Notice that P(A | B) and P(B | A) are different numbers. Mixing them up is the most common probability mistake.
 
-### 8.4 Bayes' rule
+### Bayes' rule
 
 Bayes' rule flips a conditional probability around. It updates a belief when new evidence arrives.
 

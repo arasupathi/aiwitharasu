@@ -1,14 +1,14 @@
 ---
 title: "Random variables and distributions"
 description: "A random variable is a number that comes out of a chance event, like the face of a die. A distribution lists every value it can take and how likely each one is. ML..."
-number: 11
+number: 12
 stage: 3
 date: 2026-11-27
 ---
 
 A **random variable** is a number that comes out of a chance event, like the face of a die. A **distribution** lists every value it can take and how likely each one is. ML assumes data comes from some distribution and tries to learn it.
 
-### 9.1 Expected value (the mean)
+### Expected value (the mean)
 
 The **expected value** E\[X\] is the long-run average. Multiply each value by its probability and add.
 
@@ -20,7 +20,7 @@ $$
 
 For plain data, the mean is the class 7 average: add up and divide by the count. The Greek letter μ ("mu") is often used for it.
 
-### 9.2 Variance and standard deviation
+### Variance and standard deviation
 
 **Variance** measures spread: the average of the squared distances from the mean. **Standard deviation** σ ("sigma") is its square root, back in the original units.
 
@@ -28,21 +28,23 @@ $$
 \text{Var}(X) = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu)^2, \qquad \sigma = \sqrt{\text{Var}(X)}
 $$
 
+**n or n − 1?** The formula above divides by n. That is right when your numbers are the whole population. When they are only a sample, statisticians divide by n − 1 instead, which corrects a small underestimate; this is the **sample variance**, used in lesson 3.13. For large n the two are almost equal.
+
 **Worked example.** Marks 4, 6, 8. Mean = 6. Distances: −2, 0, 2. Squares: 4, 0, 4. Variance = 8/3 ≈ 2.67. Standard deviation ≈ 1.63.
 
 Marks of 5, 6, 7 would have a smaller variance; marks of 0, 6, 12 a much larger one.
 
-### 9.3 Covariance and correlation
+### Covariance and correlation
 
 **Covariance** says whether two variables move together. Multiply their distances from their own means, then average.
 
 **Worked example.** Study hours x = 1, 2, 3 and marks y = 2, 4, 6. Means are 2 and 4. Products of distances: (−1)(−2) = 2, (0)(0) = 0, (1)(2) = 2. Covariance = 4/3 ≈ 1.33. Positive, so more hours go with more marks.
 
-**Correlation** divides covariance by both standard deviations to get a number from −1 to 1. Here it is exactly 1, because the points lie on a perfect straight line. The **covariance matrix** holds every pair's covariance; PCA (Chapter 5) takes its eigenvectors.
+**Correlation** divides covariance by both standard deviations to get a number from −1 to 1. Here it is exactly 1, because the points lie on a perfect straight line. The **covariance matrix** holds every pair's covariance; PCA (lesson 3.8) takes its eigenvectors.
 
 <figure class="anim3d" data-anim3d="gaussian-3d" aria-label="A bell-shaped hill over an x and y floor, with dots for samples. With zero correlation the hill is round. As the correlation rises to 0.85 the hill stretches into a ridge along a rising line, and as it falls to minus 0.85 the ridge swings to a falling line."><figcaption>Correlation as a shape. Drag to turn it. The height shows how likely each pair (x, y) is. Correlation squeezes the round hill into a ridge, and its sign decides which way the ridge runs.</figcaption></figure>
 
-### 9.4 Common distributions
+### Common distributions
 
 | Distribution | What it models | Key formula or fact |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ Marks of 5, 6, 7 would have a smaller variance; marks of 0, 6, 12 a much larger 
 
 **Binomial worked example.** Toss a coin 3 times. P(exactly 2 heads) = C(3, 2) × (1/2)² × (1/2)¹ = 3 × 1/8 = 3/8.
 
-### 9.5 The normal distribution
+### The normal distribution
 
 The bell curve peaks at the mean and falls away evenly on both sides. Its formula looks scary but uses only school pieces: e, π, a square and a square root.
 
@@ -67,7 +69,7 @@ For smooth (continuous) quantities, probability is the **area under the curve** 
 
 **Worked example.** Heights have mean 160 cm and σ = 10 cm. About 68% of people are between 150 and 170 cm. About 95% are between 140 and 180 cm.
 
-**Why ML needs it:** linear regression assumes errors are normal. Gaussian mixture models, from MML Chapter 11, are several bell curves added together.
+**Why ML needs it:** the probability view of linear regression (lesson 3.16) assumes the errors follow a normal distribution. Gaussian mixture models, from MML Chapter 11, are several bell curves added together.
 
 ### Try it
 

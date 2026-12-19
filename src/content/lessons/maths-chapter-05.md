@@ -1,14 +1,14 @@
 ---
 title: "Matrix decompositions: eigenvectors and SVD"
 description: "A matrix moves most arrows to new directions. A few special arrows only get longer or shorter. Those are eigenvectors, and they reveal what the matrix really does."
-number: 7
+number: 8
 stage: 3
 date: 2026-11-27
 ---
 
 A matrix moves most arrows to new directions. A few special arrows only get longer or shorter. Those are **eigenvectors**, and they reveal what the matrix really does.
 
-### 5.1 Eigenvectors and eigenvalues
+### Eigenvectors and eigenvalues
 
 An eigenvector **v** of matrix A is an arrow that A only stretches, never turns. The stretch amount is the **eigenvalue** λ (Greek "lambda").
 
@@ -24,7 +24,7 @@ $$
 - Try **v** = (1, −1): A**v** = (2 − 1, 1 − 2) = (1, −1) = 1 × (1, −1). Eigenvector, λ = 1.
 - Try **v** = (1, 0): A**v** = (2, 1). That is not a multiple of (1, 0), so it is not an eigenvector.
 
-### 5.2 How to find eigenvalues (2 × 2)
+### How to find eigenvalues (2 × 2)
 
 Solve this equation, which turns into a class 10 quadratic:
 
@@ -34,11 +34,11 @@ $$
 
 For A = \[\[2, 1\], \[1, 2\]\]: (2 − λ)(2 − λ) − 1 × 1 = 0. That gives (2 − λ)² = 1, so 2 − λ = ±1, and λ = 1 or λ = 3. These match what we found by trying.
 
-### 5.3 Eigendecomposition
+### Eigendecomposition
 
 If you know a matrix's eigenvectors and eigenvalues, you can rebuild it. The matrix is "turn to the eigenvector directions, stretch by the eigenvalues, turn back". Breaking a matrix into simple pieces like this is called a **decomposition**, like writing 12 = 2 × 2 × 3.
 
-### 5.4 SVD: every matrix is rotate, stretch, rotate
+### SVD: every matrix is rotate, stretch, rotate
 
 Eigenvectors only work nicely for some square matrices. The **singular value decomposition (SVD)** works for every matrix, any shape:
 
@@ -54,11 +54,11 @@ $$
 
 **Why ML needs it:** keep only the biggest singular values and you keep most of the information. A photo stored as a matrix can be shrunk this way with little visible loss. Recommendation systems use the same trick.
 
-### 5.5 PCA: the most important direction in data
+### PCA: the most important direction in data
 
-Imagine heights and weights of 100 students plotted as dots. The cloud is long and thin, tilted upward. **Principal component analysis (PCA)** finds the direction along which the cloud is longest. That direction is the top eigenvector of the data's covariance matrix (Chapter 9), which you can get from the SVD.
+Imagine heights and weights of 100 students plotted as dots. The cloud is long and thin, tilted upward. **Principal component analysis (PCA)** finds the direction along which the cloud is longest. That direction is the top eigenvector of the data's covariance matrix (lesson 3.12), which you can get from the SVD.
 
-Project every dot onto that one line (Chapter 4's shadow) and two numbers per student become one, with little information lost. This is how ML squeezes data with hundreds of features down to a few.
+Project every dot onto that one line (lesson 3.7's shadow) and two numbers per student become one, with little information lost. This is how ML squeezes data with hundreds of features down to a few.
 
 <figure class="anim3d" data-anim3d="pca-3d" aria-label="A long, thin, tilted cloud of blue points in 3D. Three arrows appear: a long orange one along the cloud (PC1), a shorter green one (PC2) and a tiny purple one (PC3). Then a green plane appears and all the points flatten onto it."><figcaption>PCA in 3D: find the directions of greatest spread, then drop the one with almost none. Drag to turn the cloud and see how flat it really is.</figcaption></figure>
 

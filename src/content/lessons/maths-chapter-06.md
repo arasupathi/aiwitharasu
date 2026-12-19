@@ -1,20 +1,20 @@
 ---
 title: "Calculus basics: how fast things change"
 description: "The derivative tells you how fast a function's output changes when you nudge its input. ML uses it to find which way to adjust a model to reduce its error."
-number: 8
+number: 9
 stage: 3
 date: 2026-11-27
 ---
 
 The **derivative** tells you how fast a function's output changes when you nudge its input. ML uses it to find which way to adjust a model to reduce its error.
 
-### 6.1 Slope of a curve
+### Slope of a curve
 
-A straight line has one slope everywhere (Chapter 1). A curve, like a hill, is steeper in some places than others. The derivative is the slope at one exact point.
+A straight line has one slope everywhere (lesson 3.4). A curve, like a hill, is steeper in some places than others. The derivative is the slope at one exact point.
 
 **Everyday example.** A car's speedometer shows how fast distance is changing *right now*. Speed is the derivative of distance with respect to time.
 
-### 6.2 Finding a slope by nudging
+### Finding a slope by nudging
 
 Take f(x) = x². What is the slope at x = 3?
 
@@ -30,7 +30,7 @@ $$
 
 We write the derivative as f′(x) or df/dx ("the change in f per change in x").
 
-### 6.3 Rules, so you never nudge by hand
+### Rules, so you never nudge by hand
 
 | Function | Derivative | Example |
 | --- | --- | --- |
@@ -43,9 +43,9 @@ We write the derivative as f′(x) or df/dx ("the change in f per change in x").
 
 **Worked example.** f(x) = 3x² + 5x − 2. Derivative = 3 × 2x + 5 + 0 = 6x + 5. At x = 1 the slope is 11.
 
-Check the first rule against 6.2: x² → 2x, and at x = 3 that gives 6.
+Check the first rule against the nudging result above: x² → 2x, and at x = 3 that gives 6.
 
-### 6.4 The chain rule
+### The chain rule
 
 When one function is inside another, multiply the slopes, outside first, then inside.
 
@@ -61,9 +61,9 @@ $$
 
 **Gear analogy:** if gear A turns 3 times for each turn of gear B, and B turns 2 times for each turn of C, then A turns 3 × 2 = 6 times for each turn of C.
 
-**Why ML needs it:** a neural network is functions inside functions inside functions. The chain rule is how we get its slopes. That process is backpropagation (Chapter 7).
+**Why ML needs it:** a neural network is functions inside functions inside functions. The chain rule is how we get its slopes. That process is backpropagation (lesson 3.10).
 
-### 6.5 Slope zero means top or bottom
+### Slope zero means top or bottom
 
 At the bottom of a valley or the top of a hill, the ground is flat: the derivative is 0.
 
@@ -71,7 +71,7 @@ At the bottom of a valley or the top of a hill, the ground is flat: the derivati
 
 Finding the lowest error is the whole goal of training a model.
 
-Looking ahead to chapter 7: for a function of two inputs, "slope zero" has a third possibility besides a top and a bottom.
+Looking ahead to lesson 3.10: for a function of two inputs, "slope zero" has a third possibility besides a top and a bottom.
 
 <figure class="anim3d" data-anim3d="flat-points-3d" aria-label="A surface that changes between three shapes: a bowl, a dome and a saddle. In each one a flat grey square, the tangent plane, sits at the centre point, where the slope is zero."><figcaption>Three kinds of flat point. Drag to turn it. At a valley bottom, a hilltop and a saddle the slope is zero. Setting the derivative to zero finds all three, so you still have to check which one you have.</figcaption></figure>
 

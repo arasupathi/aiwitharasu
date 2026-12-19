@@ -1,7 +1,7 @@
 ---
 title: "Information theory: entropy, cross-entropy and KL divergence"
 description: "The loss function used to train almost every classifier and language model comes from information theory. Learn what surprise, entropy, cross-entropy and KL divergence mean, compute each in a few lines of Python, and see why minimising cross-entropy makes a model honest."
-number: 15
+number: 14
 stage: 3
 date: 2026-11-29
 ---

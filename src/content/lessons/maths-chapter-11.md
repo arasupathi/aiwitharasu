@@ -1,7 +1,7 @@
 ---
 title: "Putting it together: linear regression"
 description: "One small problem uses all four topics. Three students studied 1, 2 and 3 hours and scored 2, 3 and 5 marks. We want a line ŷ = wx + b that predicts marks from hours."
-number: 13
+number: 16
 stage: 3
 date: 2026-11-27
 ---
@@ -14,7 +14,7 @@ One small problem uses all four topics. Three students studied 1, 2 and 3 hours 
 | B | 2 | 3 |
 | C | 3 | 5 |
 
-### 11.1 The error to minimise (Chapters 1 and 6)
+### The error to minimise (lessons 3.4 and 3.9)
 
 We measure how bad a line is with the **mean squared error** (MSE): square each miss, then average.
 
@@ -22,9 +22,9 @@ $$
 L(w, b) = \frac{1}{n} \sum_{i=1}^{n} \big( w x_i + b - y_i \big)^2
 $$
 
-Squaring makes every miss positive and punishes big misses more. L is a bowl in w and b, so it is **convex** (Chapter 10): there is exactly one best line.
+Squaring makes every miss positive and punishes big misses more. L is a bowl in w and b, so it is **convex** (lesson 3.15): there is exactly one best line.
 
-### 11.2 Solving it with matrices (Chapters 2–3)
+### Solving it with matrices (lessons 3.5 to 3.6)
 
 Stack the data into a matrix X (a column of 1s for b, then the hours) and a vector **y**:
 
@@ -40,15 +40,15 @@ This last equation is called the **normal equation**.
 
 **Best line: ŷ = 1.5x + 0.33.** Each extra hour of study adds about 1.5 marks.
 
-### 11.3 The geometry (Chapter 4)
+### The geometry (lesson 3.7)
 
-Predictions are 1.83, 3.33 and 4.83. Misses are 0.17, −0.33 and 0.17. MSE = (0.028 + 0.111 + 0.028) ÷ 3 ≈ 0.056.
+Predictions are 1.83, 3.33 and 4.83. Misses (prediction minus actual mark) are −0.17, 0.33 and −0.17. MSE = (0.028 + 0.111 + 0.028) ÷ 3 ≈ 0.056.
 
 The prediction vector is the **projection** (shadow) of **y** onto the space that X can reach. The miss vector is **orthogonal** to that space. That is exactly why the normal equation works.
 
 <figure class="anim3d" data-anim3d="regression-plane" aria-label="Points floating in 3D above a floor of two input features, with a flat plane fitted through them and short vertical lines from each point to the plane."><figcaption>Linear regression with two inputs. Drag to turn it. The model is a flat plane, and the short vertical lines are the errors. The best plane makes the sum of their squares as small as possible.</figcaption></figure>
 
-### 11.4 Solving it with gradient descent (Chapters 7 and 10)
+### Solving it with gradient descent (lessons 3.10 and 3.15)
 
 For big data, inverting XᵀX is too slow, so we walk downhill instead. The gradient of L is:
 
@@ -64,11 +64,11 @@ $$
 
 Repeat a few hundred times and you arrive at w = 1.5, b = 0.33, the same answer as the matrix method.
 
-### 11.5 The probability view (Chapters 8–9)
+### The probability view (lessons 3.11 to 3.12)
 
 Assume each real mark = the line's prediction + a random error from a **normal distribution** with mean 0. Ask: which line makes the data we saw most probable? This is called **maximum likelihood**. Working it out gives exactly the MSE above. So "least squares" is not an arbitrary choice; it follows from assuming bell-curve errors.
 
-### 11.6 Where each topic showed up
+### Where each topic showed up
 
 | Topic | Its job in linear regression |
 | --- | --- |

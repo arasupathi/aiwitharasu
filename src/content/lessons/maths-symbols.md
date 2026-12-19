@@ -1,7 +1,7 @@
 ---
 title: "Maths symbols: how to read every sign used on this site"
 description: "A reference for the symbols that appear in the lessons: sums and products, vectors and matrices, derivatives and gradients, probability, and the Greek letters. Each one comes with how to say it aloud, what it means, a small example and the matching line of Python."
-number: 2.5
+number: 3
 stage: 3
 date: 2026-11-29
 ---
@@ -102,7 +102,7 @@ The difference between $\max$ and $\arg\max$ comes up all the time. A classifier
 |---|---|---|---|
 | $\Delta x$ | delta x | A change in x | from 3 to 5, $\Delta x = 2$ |
 | $\frac{dy}{dx}$ or $f'(x)$ | d y by d x, or f prime of x | The derivative: how fast y changes as x changes (the slope) | if $y = x^2$ then $\frac{dy}{dx} = 2x$ |
-| $\frac{\partial f}{\partial x}$ | partial f by partial x | The slope in the x direction, with every other input held fixed | chapter 7 |
+| $\frac{\partial f}{\partial x}$ | partial f by partial x | The slope in the x direction, with every other input held fixed | lesson 3.10 |
 | $\nabla f$ | grad f, or nabla f | The gradient: all the partial derivatives collected in one vector. It points uphill | $\nabla L$ is what training follows downhill |
 | $\int$ | the integral of | The area under a curve: a sum of infinitely many thin slices | $\int_0^1 x\,dx = \tfrac{1}{2}$ |
 | $\lim$ | the limit | The value something approaches | $\lim_{x \to 0}$ |
@@ -121,7 +121,7 @@ The difference between $\max$ and $\arg\max$ comes up all the time. A classifier
 | $\rho$ | rho | Correlation, from −1 to 1 | |
 | $X \sim \mathcal{N}(\mu, \sigma^2)$ | X is distributed as a normal | X follows a bell curve with that mean and variance | heights of adults |
 | $\hat{y}$ | y hat | An estimate or a prediction, as opposed to the true value $y$ | the model's output |
-| $H(p)$ | the entropy of p | Average surprise, a measure of uncertainty | chapter 13 |
+| $H(p)$ | the entropy of p | Average surprise, a measure of uncertainty | lesson 3.14 |
 
 The vertical bar in $P(A \mid B)$ always reads "given". The hat in $\hat{y}$ always means "estimated".
 

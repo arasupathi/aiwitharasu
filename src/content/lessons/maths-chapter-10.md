@@ -1,18 +1,18 @@
 ---
 title: "Optimization: finding the best answer"
 description: "Training a model means finding the weights that make the error as small as possible. That is optimization, and its main tool is gradient descent: walk downhill, one..."
-number: 12
+number: 15
 stage: 3
 date: 2026-11-27
 ---
 
 Training a model means finding the weights that make the error as small as possible. That is **optimization**, and its main tool is gradient descent: walk downhill, one small step at a time.
 
-### 10.1 The goal
+### The goal
 
-We have an error function (also called **loss** or **cost**) that depends on the model's weights. We want the weights at its lowest point. In Chapter 6 we found a minimum by setting the derivative to 0. That works for x² − 4x + 5, but not for a model with a million weights, where no one can solve the equations directly.
+We have an error function (also called **loss** or **cost**) that depends on the model's weights. We want the weights at its lowest point. In lesson 3.9 we found a minimum by setting the derivative to 0. That works for x² − 4x + 5, but not for a model with a million weights, where no one can solve the equations directly.
 
-### 10.2 Gradient descent
+### Gradient descent
 
 Start anywhere. Find the slope. Step a little in the downhill direction. Repeat.
 
@@ -20,7 +20,7 @@ $$
 x_{\text{new}} = x_{\text{old}} - \eta \, f'(x_{\text{old}})
 $$
 
-η ("eta") is the **learning rate**: how big each step is. With many weights, replace f′ by the gradient ∇f (Chapter 7).
+η ("eta") is the **learning rate**: how big each step is. With many weights, replace f′ by the gradient ∇f (lesson 3.10).
 
 **Worked example.** Minimise f(x) = (x − 3)². Slope f′(x) = 2(x − 3). Start at x = 0 with η = 0.1.
 
@@ -33,7 +33,7 @@ $$
 
 Each step closes 20% of the remaining gap to 3. Keep going and x reaches 3, the true minimum.
 
-### 10.3 Choosing the learning rate
+### Choosing the learning rate
 
 - **Too small** (η = 0.001): correct, but painfully slow.
 - **Just right** (η = 0.1 above): steady progress.
@@ -43,7 +43,7 @@ In real ML, the learning rate is one of the first settings people tune.
 
 **Stochastic gradient descent (SGD):** with millions of data points, computing the full gradient each step is slow. SGD estimates it from a small random batch instead. The path is noisier but far faster.
 
-### 10.4 Convexity: one valley or many?
+### Convexity: one valley or many?
 
 A function is **convex** if it is shaped like a bowl. The straight line between any two points on its graph never dips below the graph.
 
@@ -56,7 +56,7 @@ A function is **convex** if it is shaped like a bowl. The straight line between 
 
 <figure class="anim3d" data-anim3d="two-valleys-3d" aria-label="A surface with two valleys separated by a low ridge. Two balls start close together on either side of the ridge and roll downhill. One ends in the deeper valley, the global minimum, and the other in the shallower valley, a local minimum."><figcaption>A loss that is not convex. Drag to turn it. Both balls follow the same rule, step downhill, yet they finish in different valleys. Where gradient descent ends depends on where it starts.</figcaption></figure>
 
-### 10.5 Lagrange multipliers: the best answer under a rule
+### Lagrange multipliers: the best answer under a rule
 
 Sometimes the answer must obey a condition (a **constraint**). Lagrange multipliers handle this.
 

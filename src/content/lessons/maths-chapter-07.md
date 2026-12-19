@@ -1,14 +1,14 @@
 ---
 title: "Many variables: gradients and backpropagation"
 description: "Real models have millions of knobs (weights), not one x. The gradient collects the slope for every knob into one vector, and backpropagation computes it with the..."
-number: 9
+number: 10
 stage: 3
 date: 2026-11-27
 ---
 
 Real models have millions of knobs (weights), not one x. The **gradient** collects the slope for every knob into one vector, and backpropagation computes it with the chain rule.
 
-### 7.1 Partial derivatives
+### Partial derivatives
 
 When a function has two inputs, f(x, y), take the slope for one input while holding the other still. That is a **partial derivative**, written with a curly ∂.
 
@@ -20,9 +20,9 @@ When a function has two inputs, f(x, y), take the slope for one input while hold
 
 **Picture it:** you stand on a hillside. ∂f/∂x is the slope if you step east; ∂f/∂y is the slope if you step north.
 
-<figure class="anim3d" data-anim3d="slice-3d" aria-label="A curved surface over x and y. An upright orange sheet cuts through it at a fixed y, leaving an orange curve on the surface. A black tangent line touches the curve at a moving point, and its slope is shown as the partial derivative with respect to x."><figcaption>A partial derivative is the slope of a slice. Drag to turn it. Freeze y and the surface becomes an ordinary curve, the kind chapter 6 handled. Its slope is ∂f/∂x.</figcaption></figure>
+<figure class="anim3d" data-anim3d="slice-3d" aria-label="A curved surface over x and y. An upright orange sheet cuts through it at a fixed y, leaving an orange curve on the surface. A black tangent line touches the curve at a moving point, and its slope is shown as the partial derivative with respect to x."><figcaption>A partial derivative is the slope of a slice. Drag to turn it. Freeze y and the surface becomes an ordinary curve, the kind lesson 3.9 handled. Its slope is ∂f/∂x.</figcaption></figure>
 
-### 7.2 The gradient
+### The gradient
 
 Put all the partial derivatives into one vector. That is the gradient, written ∇f ("nabla f" or "grad f").
 
@@ -35,11 +35,11 @@ In the example, ∇f at (1, 2) is (8, 7).
 **Two facts that power all of ML:**
 
 1. The gradient points in the direction of **steepest climb**.
-2. So **minus** the gradient points steepest **downhill**. To reduce error, step that way (Chapter 10).
+2. So **minus** the gradient points steepest **downhill**. To reduce error, step that way (lesson 3.15).
 
 <figure class="anim3d" data-anim3d="gradient-arrows" aria-label="A bowl-shaped surface. Small black arrows on it all point uphill, longer where it is steeper. Then at one point an orange arrow points uphill and a green arrow points straight downhill."><figcaption>The gradient at every point of a surface. Drag to turn it. Orange is the gradient (uphill); green is minus the gradient, the direction gradient descent steps.</figcaption></figure>
 
-### 7.3 Vector and matrix calculus (the shorthand)
+### Vector and matrix calculus (the shorthand)
 
 When the inputs form a vector **w** = (w₁, w₂, …, wₙ), we still take one partial derivative per component. A few results come up again and again:
 
@@ -51,7 +51,7 @@ When the inputs form a vector **w** = (w₁, w₂, …, wₙ), we still take one
 
 When the output is also a vector, the table of all partial derivatives is called the **Jacobian** matrix. You don't need to compute big ones by hand; libraries such as PyTorch do it. You only need to recognise the names.
 
-### 7.4 Backpropagation, worked by hand
+### Backpropagation, worked by hand
 
 A tiny network with two weights:
 

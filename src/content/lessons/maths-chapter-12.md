@@ -1,12 +1,12 @@
 ---
 title: "Statistics: what a sample can tell you"
 description: "You never see all the data, only a sample. Statistics tells you how far to trust a number worked out from it. Learn the standard error, confidence intervals and hypothesis tests by simulating them in Python, and apply them to comparing two models."
-number: 14
+number: 13
 stage: 3
 date: 2026-11-29
 ---
 
-Probability (chapters 8 and 9) starts from a known rule and asks what data to expect. **Statistics** runs the other way: you have data, and ask what it says about the rule that produced it.
+Probability (lessons 3.11 and 3.12) starts from a known rule and asks what data to expect. **Statistics** runs the other way: you have data, and ask what it says about the rule that produced it.
 
 Every number in machine learning is a statistic. "The model is 91% accurate" was measured on **one** test set. A different test set would give a slightly different number. This chapter is about how different, and when a difference between two numbers is real.
 
@@ -46,7 +46,7 @@ The spread of the sample means is called the **standard error**. It has a simple
 
 $$\text{standard error of the mean} = \frac{s}{\sqrt{n}}$$
 
-where $s$ is the standard deviation of the sample and $n$ is its size. Check the formula against a simulation:
+where $s$ is the standard deviation of the sample and $n$ is its size. Here $s$ is the sample version, which divides by $n - 1$ (lesson 3.12); in the code that is `ddof=1`. Check the formula against a simulation:
 
 ```python
 for n in (25, 100, 400, 1600):
@@ -70,7 +70,7 @@ An estimate alone hides its uncertainty. A **confidence interval** reports a ran
 
 $$\text{estimate} \pm 1.96 \times \text{standard error}$$
 
-gives a **95% confidence interval**. The 1.96 comes from the normal distribution (chapter 9): about 95% of values lie within 1.96 standard deviations of the mean. Sample means follow a normal distribution closely once the sample is reasonably large, whatever the shape of the data. That fact is the **central limit theorem**.
+gives a **95% confidence interval**. The 1.96 comes from the normal distribution (lesson 3.12): about 95% of values lie within 1.96 standard deviations of the mean. Sample means follow a normal distribution closely once the sample is reasonably large, whatever the shape of the data. That fact is the **central limit theorem**.
 
 What does "95%" mean? If you repeated the whole procedure many times, about 95% of the intervals would contain the true value. Test that claim directly:
 
