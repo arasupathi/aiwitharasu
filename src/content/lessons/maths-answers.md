@@ -23,6 +23,11 @@ date: 2026-11-27
 3. √(36 + 64) = 10.
 4. 8 − 3 = 5.
 5. 2 − 2 = 0, so the two arrows are at right angles.
+6. 3 + 4 = 7.
+7. 2**a** = (4, 2), so 2**a** − **b** = (4 − 1, 2 − 3) = (3, −1).
+8. (5, 7) = 5 × (1, 0) + 7 × (0, 1).
+9. No. (2, 4) is 2 × (1, 2), so every combination is a multiple of (1, 2), of the form (k, 2k). For (3, 5) that would need 5 = 2 × 3.
+10. 0.5 × 4 + 2 × 1 − 1 × 3 = 2 + 2 − 3 = 1.
 
 **Lesson 3.6: Matrices**
 
