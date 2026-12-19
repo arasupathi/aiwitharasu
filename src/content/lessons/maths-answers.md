@@ -36,6 +36,11 @@ date: 2026-11-27
 3. &#91;\[1, 3\], \[2, 4\]\].
 4. 3 × 2 − 1 × 4 = 2.
 5. x = 3, y = 2.
+6. 2 × 4. The inside numbers (3 and 3) match, and the outside numbers give the shape.
+7. &#91;\[1, 3\], \[4, 4\]\].
+8. The determinant is 2 × 1 − 1 × 1 = 1, so the inverse is &#91;\[1, −1\], \[−1, 2\]\].
+9. No. The determinant is 2 × 2 − 4 × 1 = 0. The first column is 2 × the second, so the rank is 1.
+10. W**x** = (1 × 3 + 2 × 1, 0 × 3 − 1 × 1) = (5, −1). Adding the bias gives (6, 0).
 
 **Lesson 3.7: Analytic geometry**
 
