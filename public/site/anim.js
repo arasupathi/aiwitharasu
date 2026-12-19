@@ -926,6 +926,114 @@
     };
   };
 
+  /* ---------- maths stage: vectors ---------- */
+  function plane(svg, ox, oy, u, x0, x1, y0, y1) {
+    var g = E('g', {}, svg), i;
+    for (i = x0; i <= x1; i++) E('line', { x1: ox + i * u, y1: oy - y0 * u, x2: ox + i * u, y2: oy - y1 * u, 'class': i === 0 ? 's-mut' : 's-line', 'stroke-width': i === 0 ? 1.3 : 0.7 }, g);
+    for (i = y0; i <= y1; i++) E('line', { x1: ox + x0 * u, y1: oy - i * u, x2: ox + x1 * u, y2: oy - i * u, 'class': i === 0 ? 's-mut' : 's-line', 'stroke-width': i === 0 ? 1.3 : 0.7 }, g);
+    for (i = x0; i <= x1; i++) if (i !== 0) T(g, ox + i * u, oy + 14, String(i).replace('-', '\u2212'), 'tx tx-s tx-mut');
+    for (i = y0; i <= y1; i++) if (i !== 0) T(g, ox - 8, oy - i * u + 4, String(i).replace('-', '\u2212'), 'tx tx-s tx-mut', 'end');
+    return function (x, y) { return [ox + x * u, oy - y * u]; };
+  }
+  function dynArrow(svg, cls, w, dash) {
+    var l = E('line', { 'class': cls, 'stroke-width': w || 2.8, 'stroke-linecap': 'round', 'stroke-dasharray': dash || null }, svg), h = E('path', { 'class': cls.replace('s-', 'f-') }, svg);
+    return {
+      set: function (a, b) {
+        var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy), s = 11;
+        if (len < 3) { vis(l, 0); vis(h, 0); return; } vis(l, 1); vis(h, 1);
+        var ang = Math.atan2(dy, dx), bx = b[0] - Math.cos(ang) * 6, by = b[1] - Math.sin(ang) * 6;
+        A(l, { x1: a[0], y1: a[1], x2: bx, y2: by });
+        h.setAttribute('d', 'M' + b[0] + ',' + b[1] + ' L' + (b[0] - s * Math.cos(ang - 0.42)) + ',' + (b[1] - s * Math.sin(ang - 0.42)) + ' L' + (b[0] - s * Math.cos(ang + 0.42)) + ',' + (b[1] - s * Math.sin(ang + 0.42)) + ' Z');
+      },
+      vis: function (o) { vis(l, o); vis(h, o); }
+    };
+  }
+  function f1(n) { var r = Math.round(n * 10) / 10; if (r === 0) r = 0; return String(r).replace('-', '\u2212'); }
+
+  FIG['vec-add'] = function (svg) {
+    view(svg, 640, 290);
+    var P = plane(svg, 50, 255, 40, 0, 6, 0, 5);
+    var bg = dynArrow(svg, 's-acc-l', 2, '5 4'), a = dynArrow(svg, 's-blu'), b = dynArrow(svg, 's-acc'), c = dynArrow(svg, 's-grn', 3.2);
+    var la = T(svg, 0, 0, 'a', 'tx tx-b tx-blu'), lb = T(svg, 0, 0, 'b', 'tx tx-b tx-acc'), lc = T(svg, 0, 0, 'a + b', 'tx tx-b tx-grn');
+    var t1 = T(svg, 330, 70, 'a = (3, 1)', 'tx tx-b tx-blu', 'start'), t2 = T(svg, 330, 98, 'b = (1, 3)', 'tx tx-b tx-acc', 'start');
+    var t3 = T(svg, 330, 140, 'Move b so it starts', 'tx', 'start'), t3b = T(svg, 330, 158, 'where a ends.', 'tx', 'start');
+    var t4 = T(svg, 330, 200, 'a + b = (3 + 1, 1 + 3)', 'tx tx-b', 'start'), t5 = T(svg, 330, 222, '= (4, 4)', 'tx tx-b tx-grn tx-big', 'start');
+    return {
+      period: 13, still: 11,
+      draw: function (t) {
+        var ga = ease(seg(t, 0.4, 1.6)), gb = ease(seg(t, 2, 3.2)), sl = ease(seg(t, 4.2, 6.2)), gc = ease(seg(t, 6.8, 8.2));
+        a.set(P(0, 0), P(3 * ga, 1 * ga)); a.vis(ga > 0 ? 1 : 0);
+        var o = [3 * sl, 1 * sl]; b.set(P(o[0], o[1]), P(o[0] + 1 * gb, o[1] + 3 * gb)); b.vis(gb > 0 ? 1 : 0);
+        bg.set(P(0, 0), P(1, 3)); bg.vis(sl > 0 ? 0.9 : 0);
+        c.set(P(0, 0), P(4 * gc, 4 * gc)); c.vis(gc > 0 ? 1 : 0);
+        var pa = P(1.7, 0.2), pb = P(o[0] + 0.9, o[1] + 1.5), pc = P(3.0, 2.25);
+        A(la, { x: pa[0], y: pa[1] }); vis(la, ga); A(lb, { x: pb[0], y: pb[1] }); vis(lb, gb); A(lc, { x: pc[0], y: pc[1] }); vis(lc, gc);
+        vis(t1, ga); vis(t2, gb); vis(t3, seg(t, 4, 4.5)); vis(t3b, seg(t, 4, 4.5)); vis(t4, seg(t, 7, 7.6)); vis(t5, seg(t, 8.2, 8.8));
+      }
+    };
+  };
+
+  FIG['vec-scale'] = function (svg) {
+    view(svg, 640, 290);
+    var P = plane(svg, 170, 185, 34, -4, 5, -2, 4);
+    var base = dynArrow(svg, 's-mut', 2, '5 4'), v = dynArrow(svg, 's-blu', 3.2);
+    var k1 = T(svg, 370, 80, '', 'tx tx-b tx-big', 'start'), k2 = T(svg, 370, 112, '', 'tx tx-b tx-blu', 'start'), k3 = T(svg, 370, 160, '', 'tx', 'start'), k4 = T(svg, 370, 215, 'dashed: the original (2, 1)', 'tx tx-s tx-mut', 'start');
+    var KT = [0, 1.5, 3.5, 5, 7, 8.5, 10.5, 12, 14], KV = [1, 1, 2, 2, 0.5, 0.5, -1, -1, 1];
+    return {
+      period: 14, still: 4,
+      draw: function (t) {
+        var k = 1, i; for (i = 0; i < KT.length - 1; i++) if (t >= KT[i] && t <= KT[i + 1]) k = lerp(KV[i], KV[i + 1], ease(seg(t, KT[i], KT[i + 1])));
+        base.set(P(0, 0), P(2, 1)); v.set(P(0, 0), P(2 * k, 1 * k));
+        k1.textContent = 'k = ' + f1(k); k2.textContent = f1(k) + ' \u00d7 (2, 1) = (' + f1(2 * k) + ', ' + f1(k) + ')';
+        k3.textContent = Math.abs(k - 2) < 0.05 ? 'twice as long, same direction' : Math.abs(k - 0.5) < 0.05 ? 'half as long, same direction' : Math.abs(k + 1) < 0.05 ? 'same length, opposite direction' : Math.abs(k - 1) < 0.05 ? 'unchanged' : '';
+      }
+    };
+  };
+
+  FIG['vec-dot'] = function (svg) {
+    view(svg, 640, 290);
+    var P = plane(svg, 170, 190, 40, -3, 3, -1, 4);
+    var a = dynArrow(svg, 's-blu', 3.2), b = dynArrow(svg, 's-acc', 3.2);
+    T(svg, P(3.25, 0.75)[0], P(3.25, 0.75)[1], 'a', 'tx tx-b tx-blu'); var lb = T(svg, 0, 0, 'b', 'tx tx-b tx-acc');
+    var v1 = T(svg, 360, 70, '', 'tx tx-b tx-big', 'start'), v2 = T(svg, 360, 100, '', 'tx tx-b', 'start'), v3 = T(svg, 360, 124, '', 'tx tx-s', 'start');
+    E('line', { x1: 360, y1: 180, x2: 600, y2: 180, 'class': 's-line', 'stroke-width': 10, 'stroke-linecap': 'round' }, svg);
+    var bar = E('line', { x1: 480, y1: 180, x2: 480, y2: 180, 'class': 's-grn', 'stroke-width': 10 }, svg);
+    E('line', { x1: 480, y1: 166, x2: 480, y2: 194, 'class': 's-ink', 'stroke-width': 1.6 }, svg);
+    T(svg, 480, 212, '0', 'tx tx-s tx-mut'); T(svg, 366, 212, 'negative', 'tx tx-s tx-mut', 'start'); T(svg, 596, 212, 'positive', 'tx tx-s tx-mut', 'end');
+    var KT = [0, 1.5, 4.5, 6, 9, 10.5, 14], KV = [0, 0, 90, 90, 180, 180, 0], base = Math.atan2(1, 3);
+    return {
+      period: 14, still: 5,
+      draw: function (t) {
+        var r = 0, i; for (i = 0; i < KT.length - 1; i++) if (t >= KT[i] && t <= KT[i + 1]) r = lerp(KV[i], KV[i + 1], ease(seg(t, KT[i], KT[i + 1])));
+        var ph = base + r * Math.PI / 180, bx = 3 * Math.cos(ph), by = 3 * Math.sin(ph), d = 3 * bx + 1 * by;
+        a.set(P(0, 0), P(3, 1)); b.set(P(0, 0), P(bx, by)); var q = P(bx * 1.13, by * 1.13); A(lb, { x: q[0], y: q[1] + 4 });
+        v1.textContent = 'a \u00b7 b = ' + f1(d); v2.textContent = r < 3 ? 'same direction' : Math.abs(r - 90) < 3 ? 'right angle' : r > 177 ? 'opposite directions' : r < 90 ? 'partly the same way' : 'partly opposed';
+        v3.textContent = r < 3 ? 'largest positive value' : Math.abs(r - 90) < 3 ? 'exactly zero' : r > 177 ? 'largest negative value' : r < 90 ? 'positive, shrinking' : 'negative, growing';
+        A(bar, { x2: 480 + d / 9.49 * 116, 'class': d >= 0 ? 's-grn' : 's-acc' });
+      }
+    };
+  };
+
+  FIG['vec-combo'] = function (svg) {
+    view(svg, 640, 290);
+    var P = plane(svg, 50, 258, 37, 0, 6, 0, 6);
+    var C = [[2, 1], [1, 2], [1, 1], [2, 0.5]], dots = C.map(function (c) { var q = P(2 * c[0] + c[1], c[0] + 2 * c[1]); return E('circle', { cx: q[0], cy: q[1], r: 6, 'class': 'f-grn' }, svg); });
+    var gu = dynArrow(svg, 's-blu-l', 2, '5 4'), gv = dynArrow(svg, 's-acc-l', 2, '5 4'), u = dynArrow(svg, 's-blu', 3.2), v = dynArrow(svg, 's-acc', 3.2);
+    T(svg, 330, 50, 'u = (2, 1)', 'tx tx-b tx-blu', 'start'); T(svg, 430, 50, 'v = (1, 2)', 'tx tx-b tx-acc', 'start');
+    var c1 = T(svg, 330, 100, '', 'tx tx-b tx-big', 'start'), c2 = T(svg, 330, 132, '', 'tx tx-b', 'start'), c3 = T(svg, 330, 156, '', 'tx tx-b tx-grn', 'start');
+    T(svg, 330, 210, 'Change a and b and you can', 'tx tx-s', 'start'); T(svg, 330, 228, 'reach any point on the plane.', 'tx tx-s', 'start');
+    return {
+      period: 15, still: 3,
+      draw: function (t) {
+        var i = Math.min(3, Math.floor(t / 3.5)), lt = t - i * 3.5, c = C[i], g1 = ease(seg(lt, 0.2, 1.1)), g2 = ease(seg(lt, 1.3, 2.2));
+        gu.set(P(0, 0), P(2, 1)); gv.set(P(0, 0), P(1, 2));
+        var m = [2 * c[0] * g1, c[0] * g1]; u.set(P(0, 0), P(m[0], m[1])); v.set(P(m[0], m[1]), P(m[0] + c[1] * g2, m[1] + 2 * c[1] * g2)); v.vis(g2 > 0 ? 1 : 0);
+        dots.forEach(function (d, j) { vis(d, j < i ? 0.35 : j === i ? seg(lt, 2.2, 2.5) : 0); });
+        c1.textContent = 'a = ' + f1(c[0]) + ',  b = ' + f1(c[1]); c2.textContent = f1(c[0]) + ' \u00d7 u + ' + f1(c[1]) + ' \u00d7 v'; c3.textContent = lt > 2.2 ? '= (' + f1(2 * c[0] + c[1]) + ', ' + f1(c[0] + 2 * c[1]) + ')' : '';
+      }
+    };
+  };
+
   FIG['meaning-map'] = function (svg) {
     view(svg, 640, 290);
     E('rect', { x: 20, y: 20, width: 380, height: 250, rx: 10, 'class': 'f-surf s-line' }, svg);
