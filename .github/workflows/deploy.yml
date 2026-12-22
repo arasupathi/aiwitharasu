@@ -1,17 +1,8 @@
 name: Deploy to GitHub Pages
 
-# SITE LOCKED: this publishes only the "under construction" page in the lock/ folder.
-# To open the full site again, replace the two steps of the build job with:
-#   - name: Checkout your repository using git
-#     uses: actions/checkout@v7
-#   - name: Install, build, and upload your site
-#     uses: withastro/action@v6
-
-# Publishing is switched off while the repository is private: this runs only when started by hand.
-# To publish on every upload again, add back under 'on:':
-#   push:
-#     branches: [ main ]
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -25,10 +16,8 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v7
-      - name: Upload only the under-construction page
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: lock
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
 
   deploy:
     needs: build
